@@ -70,28 +70,30 @@ function SaleText() {
 export default function Announcement() {
   return (
     <aside aria-label="Cyber Monday sale" className="sale-bar ann">
-      {/* Desktop: everything on one centred line */}
-      <div className="wrap hidden h-full items-center justify-center gap-5 lg:flex">
+      {/* Tablet and desktop: everything on one centred line */}
+      <div className="wrap hidden h-full items-center justify-center gap-4 md:flex lg:gap-5">
         <SaleText />
-        <span className="text-[13px] font-semibold text-white/80">Use code</span>
+        <span className="hidden text-[13px] font-semibold text-white/80 lg:inline">Use code</span>
         <CodeButton />
       </div>
 
-      {/* Mobile and tablet: sale text scrolls, the code stays put on the right */}
-      <div className="flex h-full items-center lg:hidden">
-        <div className="sale-marquee min-w-0 flex-1 overflow-hidden">
-          <div className="announcement-track flex w-max">
-            <div className="flex shrink-0 items-center pr-10">
-              <SaleText />
-            </div>
-            <div aria-hidden="true" className="flex shrink-0 items-center pr-10">
-              <SaleText />
-            </div>
-          </div>
-        </div>
-        <div className="shrink-0 pl-2 pr-3">
+      {/* Phone: two compact static lines, nothing scrolls */}
+      <div className="sale-mobile md:hidden">
+        <p className="sale-mobile-line">
+          <span className="sale-tag">
+            <Zap size={11} strokeWidth={2.6} fill="currentColor" aria-hidden="true" />
+            Cyber Monday
+          </span>
+          <span>
+            Up to <strong>30% off</strong> sitewide
+          </span>
+        </p>
+        <p className="sale-mobile-line">
+          <span>
+            + extra <strong>$53.78 off</strong> orders $180+
+          </span>
           <CodeButton compact />
-        </div>
+        </p>
       </div>
     </aside>
   );
