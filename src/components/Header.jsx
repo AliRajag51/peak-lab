@@ -6,7 +6,7 @@ const navigation = [
   { label: "Shop", href: "#shop" },
   { label: "Compounds", href: "#explore" },
   { label: "Peak Lab Standard", href: "#process" },
-  { label: "COAs", href: "#verify" },
+  { label: "COAs", href: "#tests" },
   { label: "Membership", href: "#membership" },
   { label: "FAQ", href: "#faq" },
 ];

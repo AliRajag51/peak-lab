@@ -154,7 +154,7 @@ export default function Footer() {
                 </button>
               </form>
 
-              <p className="mt-2 px-1 text-[11px] leading-relaxed text-muted">
+              <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink/75">
                 Join our newsletter for research updates and exclusive offers.
               </p>
             </div>
@@ -178,13 +178,13 @@ export default function Footer() {
                 />
               </a>
 
-              <p className="mt-4 max-w-[280px] text-[13px] leading-relaxed text-muted">
+              <p className="mt-4 max-w-[320px] text-[15px] leading-relaxed text-ink/80">
                 Precision-driven compounds for laboratory research. Committed to
                 quality, transparency, and independent verification.
               </p>
 
               {/* Contact Information */}
-              <ul className="mt-5 space-y-2.5 text-xs text-muted">
+              <ul className="mt-5 space-y-3 text-[14.5px] font-medium text-ink/85">
                 <li>
                   <a
                     href="tel:6055242800"
@@ -249,16 +249,16 @@ export default function Footer() {
             {/* Navigation Columns */}
             {footerLinks.map(({ title, links }) => (
               <nav key={title} aria-label={title}>
-                <h3 className="text-sm font-semibold tracking-[0.14em] ">
+                <h3 className="text-[15px] font-bold tracking-[0.1em] text-ink sm:text-[17px]">
                   {title}
                 </h3>
 
-                <ul className="mt-4 space-y-3">
+                <ul className="mt-5 space-y-3.5">
                   {links.map(([label, href]) => (
                     <li key={label}>
                       <a
                         href={`${baseUrl}${href}`}
-                        className="inline-block text-[13px] font-medium text-ink/75 transition-all duration-200 hover:translate-x-1 hover:text-blue"
+                        className="inline-block text-[15px] font-medium text-ink/90 transition-all duration-200 hover:translate-x-1 hover:text-blue"
                       >
                         {label}
                       </a>
@@ -275,7 +275,7 @@ export default function Footer() {
               {features.map(({ icon: Icon, text }) => (
                 <div
                   key={text}
-                  className="flex items-center gap-2 text-[11px] font-medium text-ink/70 sm:text-xs"
+                  className="flex items-center gap-2 text-[13px] font-semibold text-ink/85 sm:text-sm"
                 >
                   <Icon
                     size={16}
@@ -302,7 +302,7 @@ export default function Footer() {
                     : "smooth",
                 })
               }
-              className="group ml-auto inline-flex shrink-0 items-center gap-2.5 text-xs font-semibold text-muted transition-colors hover:text-blue"
+              className="group ml-auto inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold text-ink/85 transition-colors hover:text-blue"
             >
               Back to top
               <span className="grid size-8 place-items-center rounded-full border border-ink/10 bg-white transition-all duration-300 group-hover:border-blue group-hover:bg-blue group-hover:text-white">
@@ -312,7 +312,7 @@ export default function Footer() {
           </div>
 
           {/* Legal Disclaimer */}
-          <p className="mt-5 text-[11px] leading-relaxed text-muted">
+          <p className="mt-5 text-[12.5px] leading-relaxed text-ink/70">
             All products are for research and development use only. Not for
             human consumption. These statements have not been evaluated by the
             FDA, and products are not intended to diagnose, treat, cure or
@@ -323,7 +323,7 @@ export default function Footer() {
           </p>
 
           {/* Copyright */}
-          <div className="mt-5 flex flex-col justify-between gap-2 border-t border-ink/[0.06] pb-6 pt-4 text-[11px] text-muted sm:flex-row sm:items-center">
+          <div className="mt-5 flex flex-col justify-between gap-2 border-t border-ink/[0.06] pb-6 pt-4 text-[12.5px] text-ink/70 sm:flex-row sm:items-center">
             <span>
               © {new Date().getFullYear()} Peak Lab Peptides. All rights
               reserved.

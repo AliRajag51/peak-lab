@@ -39,7 +39,7 @@ export default function ProductCard({ product, index }) {
               src={product.image}
               alt={`${product.name} vial, Peak Lab Peptides`}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+              className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]${product.blend ? " mix-blend-multiply" : ""}`}
             />
           </a>
 

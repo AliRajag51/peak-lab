@@ -1,133 +1,199 @@
 import React, { useState } from "react";
+import { Check, ArrowUpRight, Sparkles } from "lucide-react";
 import { money } from "../data/products";
+
+const MEMBERS_URL = "https://peaklabpeptides.com/members/";
+const CONTACT_URL = "https://peaklabpeptides.com/contact-us/";
+
+const TIERS = [
+  {
+    key: "quarter",
+    name: "3-Month",
+    title: "3-Month Membership",
+    card: "silver",
+    price: "$149",
+    note: "Cancel anytime.",
+    perks: [
+      "The lowest prices on peptides",
+      "20% off every order site-wide",
+      "Priority restocks & member support",
+      "Typically pays for itself in 1 order",
+    ],
+    cta: { label: "Learn more", href: MEMBERS_URL, style: "btn-line-light" },
+  },
+  {
+    key: "yearly",
+    name: "Yearly",
+    title: "Yearly Membership",
+    card: "blue",
+    price: "$490",
+    period: "/year",
+    note: "Cancel anytime.",
+    perks: [
+      "Same as 3-Month Membership",
+      "Best value. Get 2 free months + 20% on every order",
+      "Typically pays for itself in 3-4 orders",
+    ],
+    cta: { label: "Learn more", href: MEMBERS_URL, style: "btn-white" },
+    featured: true,
+  },
+  {
+    key: "lifetime",
+    name: "Lifetime",
+    title: "Lifetime Membership",
+    card: "onyx",
+    price: "Let's talk",
+    note: "One membership, for good.",
+    perks: ["Same as Yearly Membership", "Price-matching any online price"],
+    cta: { label: "Contact us", href: CONTACT_URL, style: "btn-line-light" },
+  },
+];
+
+/* The physical-looking membership card at the top of each tier. */
+function MemberCard({ tier }) {
+  return (
+    <div className={`mcard mcard-${tier.card} tilt`} aria-hidden="true">
+      <svg className="mcard-peak" viewBox="0 0 36 24">
+        <path d="M1 23 L13 7 L17 12 L23 3 L35 23 Z" fill="currentColor" />
+      </svg>
+      <div className="flex items-start justify-between">
+        <img src="/assets/logo.png" alt="" className="mcard-logo" />
+        <span className="mcard-tag">Member</span>
+      </div>
+      <svg className="mcard-chip" viewBox="0 0 40 30">
+        <rect x=".5" y=".5" width="39" height="29" rx="6" />
+        <path d="M0 10h13M0 20h13M27 10h13M27 20h13M13 0v30M27 0v30" />
+      </svg>
+      <div className="mcard-foot mt-auto flex items-end justify-between">
+        <div>
+          <p className="mcard-label">Membership</p>
+          <p className="mcard-name">{tier.name}</p>
+        </div>
+        <p className="mcard-off">
+          20<span>%</span>
+          <small>off</small>
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function Membership() {
   const [order, setOrder] = useState(250);
   const savings = order * 0.2;
   const payback = Math.ceil(149 / savings);
+  const yearly = savings * 12;
+
   return (
-    <section id="" className=" py-12 scroll-mt-24">
-      <div className="wrap">
-        <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-10 md:mb-14">
-          <div className="reveal">
-            <p className="eyebrow text-blue-deep">Membership</p>
-            <h2 className="h-section mt-4">Price your next order.</h2>
-          </div>
-          <p className="reveal text-muted max-w-[40ch] leading-relaxed">
-            Members save 20% on every order site-wide, get priority restocks and
-            member support. Cancel anytime.
+    <section
+      id="membership"
+      aria-labelledby="membership-heading"
+      className="membership relative isolate overflow-hidden scroll-mt-24 px-4 py-16 text-white sm:px-6 md:py-24"
+    >
+      <div className="mx-auto max-w-7xl">
+        {/* Heading */}
+        <header className="reveal mx-auto flex max-w-3xl flex-col items-center text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.14em] text-[#8fd0ff] uppercase">
+            <Sparkles size={14} strokeWidth={2} aria-hidden="true" />
+            Peak Lab Membership
+          </span>
+          <h2
+            id="membership-heading"
+            className="font-display mt-5 text-[clamp(2.4rem,6vw,4.6rem)] font-bold leading-[1.02] tracking-[-0.045em]"
+          >
+            Research members
+            <br className="hidden sm:block" />{" "}
+            <span className="membership-20">save more.</span>
+          </h2>
+          <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-white/65 sm:text-[18px]">
+            Get access to the lowest prices on all peptides.
           </p>
+
+          {/* Member price example */}
+          <div className="mt-7 inline-flex flex-col items-center gap-3 rounded-[22px] border border-white/12 bg-white/[0.05] px-5 py-4 sm:flex-row sm:gap-5 sm:rounded-full sm:py-3 sm:pl-6 sm:pr-3">
+            <span className="text-[14px] font-semibold text-white/80">
+              BPC-157, TB-500 20mg Blend
+            </span>
+            <span className="flex items-center gap-3">
+              <span className="rounded-full bg-blue px-3.5 py-1.5 text-[14px] font-bold text-white tnum">
+                $57.60 <span className="font-semibold text-white/80">member</span>
+              </span>
+              <span className="text-[13px] text-white/45">vs.</span>
+              <span className="text-[14px] font-semibold text-white/55 line-through decoration-white/40 tnum">
+                $200 industry
+              </span>
+            </span>
+          </div>
+        </header>
+
+        {/* Tiers */}
+        <div className="mt-12 grid items-stretch gap-5 md:mt-16 lg:grid-cols-3 lg:gap-6">
+          {TIERS.map((tier, index) => (
+            <article
+              key={tier.key}
+              className={`mtier reveal${tier.featured ? " mtier-featured max-lg:order-first max-lg:mt-3" : ""}`}
+              style={{ "--rd": `${index * 90}ms` }}
+            >
+              {tier.featured && (
+                <span className="mtier-ribbon">Best value</span>
+              )}
+
+              <MemberCard tier={tier} />
+
+              <div className="mtier-body mt-7 flex flex-1 flex-col">
+                <h3 className="font-display text-[20px] font-bold tracking-[-0.02em] text-white">
+                  {tier.title}
+                </h3>
+                <p className="font-display mt-3 flex items-baseline gap-1.5 text-[clamp(2.6rem,4vw,3.4rem)] font-bold leading-none tracking-[-0.045em] tnum">
+                  {tier.price}
+                  {tier.period && (
+                    <span className="text-[16px] font-semibold tracking-normal text-white/50">
+                      {tier.period}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-2 text-[14px] text-white/55">{tier.note}</p>
+
+                <ul className="mt-6 flex-1 space-y-3 border-t border-white/10 pt-6 text-[15px] text-white/85">
+                  {tier.perks.map((perk) => (
+                    <li key={perk} className="flex items-start gap-3">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-blue text-white">
+                        <Check size={12} strokeWidth={3} aria-hidden="true" />
+                      </span>
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href={tier.cta.href}
+                  className={`btn ${tier.cta.style} mt-8 !h-14 w-full text-[15px]`}
+                >
+                  {tier.cta.label}
+                  <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
 
-        <div className="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-5">
-          <div className="grid sm:grid-cols-3 gap-4">
-            <article className="tier reveal rounded-[22px] bg-white border border-ink/[.08] p-6 flex flex-col">
-              <p className="eyebrow text-muted">3-Month</p>
-              <p className="font-display text-[40px] font-bold tracking-[-0.04em] mt-3 tnum">
-                $149
-              </p>
-              <p className="text-[13px] text-muted">Cancel anytime</p>
-              <ul className="mt-5 space-y-2.5 text-[14px] flex-1">
-                <li className="flex gap-2">
-                  <span className="text-blue-deep">✓</span>20% off every order
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue-deep">✓</span>Priority restocks
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue-deep">✓</span>Member support
-                </li>
-              </ul>
-              <a
-                href="https://peaklabpeptides.com/members/"
-                className="btn btn-line !h-12 mt-6 w-full"
-              >
-                Learn more
-              </a>
-            </article>
-            <article
-              className="tier tier-feature reveal rounded-[22px] text-white p-6 flex flex-col relative overflow-hidden"
-              style={{ "--rd": "80ms" }}
-            >
-              <span className="absolute top-5 right-5 text-[10px] font-bold tracking-[.14em] uppercase px-2.5 py-1 rounded-full bg-blue text-ink">
-                Best value
-              </span>
-              <p className="eyebrow text-white/55">Yearly</p>
-              <p className="font-display text-[40px] font-bold tracking-[-0.04em] mt-3 tnum">
-                $490
-                <span className="text-[16px] text-white/50 font-semibold tracking-normal">
-                  /yr
-                </span>
-              </p>
-              <p className="text-[13px] text-white/55">
-                2 months free · cancel anytime
-              </p>
-              <ul className="mt-5 space-y-2.5 text-[14px] flex-1 text-white/85">
-                <li className="flex gap-2">
-                  <span className="text-blue">✓</span>20% off every order
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue">✓</span>Priority restocks
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue">✓</span>Member support
-                </li>
-              </ul>
-              <a
-                href="https://peaklabpeptides.com/members/"
-                className="btn btn-white !h-12 mt-6 w-full"
-              >
-                Become a member
-              </a>
-            </article>
-            <article
-              className="tier reveal rounded-[22px] bg-white border border-ink/[.08] p-6 flex flex-col"
-              style={{ "--rd": "160ms" }}
-            >
-              <p className="eyebrow text-muted">Lifetime</p>
-              <p className="font-display text-[32px] font-bold tracking-[-0.04em] mt-3 leading-[1.25]">
-                Let's talk
-              </p>
-              <p className="text-[13px] text-muted">One membership, for good</p>
-              <ul className="mt-5 space-y-2.5 text-[14px] flex-1">
-                <li className="flex gap-2">
-                  <span className="text-blue-deep">✓</span>Everything in Yearly
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue-deep">✓</span>Price-matching any
-                  online price
-                </li>
-              </ul>
-              <a
-                href="https://peaklabpeptides.com/contact-us/"
-                className="btn btn-line !h-12 mt-6 w-full"
-              >
-                Contact us
-              </a>
-            </article>
-          </div>
-
-          <div
-            className="reveal rounded-[22px] bg-white border border-ink/[.08] p-6 flex flex-col"
-            style={{ "--rd": "220ms" }}
-          >
-            <p className="font-display font-bold text-[20px] tracking-[-0.02em]">
-              Savings calculator
+        {/* Savings calculator */}
+        <div
+          className="mcalc reveal mt-6 grid gap-6 rounded-[28px] p-6 sm:p-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
+          style={{ "--rd": "240ms" }}
+        >
+          <div>
+            <p className="font-display text-[22px] font-bold tracking-[-0.02em]">
+              What would you save?
             </p>
-            <p className="text-[13.5px] text-muted mt-1">
+            <p className="mt-1 text-[14px] text-white/55">
               Drag to your typical order size.
             </p>
             <div className="mt-6 flex items-baseline justify-between">
-              <label
-                htmlFor="calc"
-                className="text-[13px] font-semibold text-muted"
-              >
+              <label htmlFor="calc" className="text-[13px] font-semibold text-white/60">
                 Order size
               </label>
-              <span
-                className="font-display text-[26px] font-bold tracking-[-0.03em] tnum"
-                id="calcOrder"
-              >
+              <span className="font-display text-[30px] font-bold tracking-[-0.03em] tnum">
                 ${order}
               </span>
             </div>
@@ -140,46 +206,41 @@ export default function Membership() {
               value={order}
               onChange={(event) => setOrder(Number(event.target.value))}
               style={{ "--fill": `${((order - 50) / 950) * 100}%` }}
-              className="calc mt-3"
+              className="calc calc-dark mt-3"
               aria-describedby="calcOut"
             />
-            <div
-              className="mt-6 grid grid-cols-2 gap-3"
-              id="calcOut"
-              aria-live="polite"
-            >
-              <div className="rounded-2xl bg-ground p-4">
-                <p className="text-[11px] font-bold tracking-[.12em] uppercase text-muted">
-                  You save
+          </div>
+
+          <div id="calcOut" aria-live="polite" className="grid grid-cols-3 gap-3">
+            {[
+              { label: "You save", value: money(savings), sub: "per order", accent: true },
+              { label: "Per year", value: money(yearly), sub: "at 1 order a month" },
+              {
+                label: "3-Month pays off",
+                value: payback,
+                sub: payback === 1 ? "order" : "orders",
+              },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+                <p className="text-[10.5px] font-bold tracking-[0.12em] text-white/50 uppercase">
+                  {stat.label}
                 </p>
                 <p
-                  className="font-display text-[26px] font-bold tracking-[-0.03em] text-blue-deep tnum mt-1"
-                  id="calcSave"
+                  className={`font-display mt-1.5 text-[clamp(1.3rem,2.2vw,1.9rem)] font-bold tracking-[-0.03em] tnum ${
+                    stat.accent ? "text-[#4fb4ff]" : "text-white"
+                  }`}
                 >
-                  {money(savings)}
+                  {stat.value}
                 </p>
-                <p className="text-[12px] text-muted">per order</p>
+                <p className="text-[12px] text-white/50">{stat.sub}</p>
               </div>
-              <div className="rounded-2xl bg-ground p-4">
-                <p className="text-[11px] font-bold tracking-[.12em] uppercase text-muted">
-                  3-Month pays off
-                </p>
-                <p
-                  className="font-display text-[26px] font-bold tracking-[-0.03em] tnum mt-1"
-                  id="calcPay"
-                >
-                  {payback}
-                </p>
-                <p className="text-[12px] text-muted" id="calcPayLbl">
-                  {payback === 1 ? "order" : "orders"}
-                </p>
-              </div>
-            </div>
-            <p className="text-[11.5px] text-muted mt-4">
-              Based on 20% member savings against a $149 3-Month membership.
-            </p>
+            ))}
           </div>
         </div>
+        <p className="mt-4 text-center text-[12px] text-white/40">
+          Based on 20% member savings against a $149 3-Month membership.
+          Yearly figure assumes one order a month.
+        </p>
       </div>
     </section>
   );

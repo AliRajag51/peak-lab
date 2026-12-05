@@ -1,4 +1,4 @@
-export const products = [
+export const bestsellers = [
   {
     id: "bpc",
     name: "BPC-157",
@@ -27,10 +27,12 @@ export const products = [
     className: "Copper tripeptide",
     description:
       "Copper peptide complex, supplied lyophilised for laboratory research. Third-party tested by HPLC and mass spectrometry.",
-    sizes: [{ size: "50 mg", price: null }],
-    from: 31.47,
+    sizes: [
+      { size: "50 mg", price: 31.47 },
+      { size: "100 mg", price: 44.95 },
+    ],
     purity: "99%+",
-    url: "https://peaklabpeptides.com/shop/",
+    url: "https://peaklabpeptides.com/products/ghk-cu/",
   },
   {
     id: "glp",
@@ -42,9 +44,14 @@ export const products = [
     className: "GLP research compound",
     description:
       "From the Peak Lab GLPs collection, supplied lyophilised for laboratory research and third-party tested.",
-    sizes: [{ size: "10 mg", price: null }],
+    sizes: [
+      { size: "5 mg", price: 62.71 },
+      { size: "10 mg", price: 83.38 },
+      { size: "20 mg", price: 131.23 },
+      { size: "30 mg", price: 175.45 },
+    ],
     purity: "99%+",
-    url: "https://peaklabpeptides.com/product-category/glps/",
+    url: "https://peaklabpeptides.com/products/glp-3/",
   },
   {
     id: "mots",
@@ -61,9 +68,68 @@ export const products = [
       { size: "40 mg", price: 110.93 },
     ],
     purity: "99%+",
-    url: "https://peaklabpeptides.com/shop/",
+    url: "https://peaklabpeptides.com/products/mots-c-10mg/",
+  },
+  {
+    id: "dsip-atomizer",
+    name: "DSIP Research Atomizer",
+    image: "/assets/products/dsip-atomizer.webp",
+    blend: true,
+    category: "sprays",
+    sizes: [{ size: "Atomizer", price: 141.38 }],
+    purity: "99%+",
+    url: "https://peaklabpeptides.com/products/dsip-research-atomizer/",
   },
 ];
+
+// Newest additions to the Peak Lab store, newest first (prices from the live store).
+const atomizer = (id, name, price, slug) => ({
+  id,
+  name,
+  image: `/assets/products/${id}.webp`,
+  blend: true,
+  category: "sprays",
+  sizes: [{ size: "Atomizer", price }],
+  purity: "99%+",
+  url: `https://peaklabpeptides.com/products/${slug}/`,
+});
+
+const eloralintide = {
+  id: "glp-4e",
+  name: "GLP-4 Eloralintide",
+  image: "/assets/products/glp-4e.webp",
+  category: "glps",
+  sizes: [
+    { size: "5 mg", price: 108.5 },
+    { size: "10 mg", price: 162.75 },
+  ],
+  purity: "99%+",
+  url: "https://peaklabpeptides.com/products/glp-4-eloralintide/",
+};
+
+export const newArrivals = [
+  atomizer("glp-3-atomizer", "GLP-3 Research Atomizer", 196, "glp-3-research-atomizer"),
+  atomizer("cerebrolysin-atomizer", "Cerebrolysin Research Atomizer", 311.5, "cerebrolysin-research-atomizer"),
+  atomizer("glow-atomizer", "GLOW Blend 70mg Research Atomizer", 364.7, "glow-blend-70mg-research-atomizer"),
+  atomizer("klow-atomizer", "KLOW Blend 80mg Research Atomizer", 364, "klow-blend-80mg-research-atomizer"),
+  atomizer("epithalon-atomizer", "Epithalon 10mg Research Atomizer", 123.55, "epithalon-10mg-research-atomizer"),
+  atomizer("kpv-atomizer", "KPV 10mg Research Atomizer", 168, "kpv-10mg-research-atomizer"),
+  atomizer("sermorelin-atomizer", "Sermorelin 10mg Research Atomizer", 142.8, "sermorelin-10mg-research-atomizer"),
+  atomizer("dihexa-atomizer", "Dihexa Research Atomizer", 150, "dihexa-research-atomizer"),
+];
+
+// Every product the cart, quick view and drawer can look up.
+// Three research atomizers also sit in the bestseller grid.
+bestsellers.push(
+  ...["glow-atomizer", "klow-atomizer", "epithalon-atomizer"].map((id) =>
+    newArrivals.find((product) => product.id === id)
+  )
+);
+
+export const products = [...new Set([...bestsellers, eloralintide, ...newArrivals])];
+
+// The hero lineup only uses the products that have a cut-out vial.
+export const heroProducts = bestsellers.filter((product) => product.vial);
 export const money = (value) => `$${value.toFixed(2)}`;
 export const price = (product, size = product.sizes[0]) =>
   size.price == null

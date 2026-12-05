@@ -35,8 +35,12 @@ export default function QuickView() {
   const specs = [
     ["Purity", product.purity],
     ["Lab", "Bioviridian · College Station, TX"],
-    ["Form", "Lyophilised powder"],
-    ["Storage", "−20°C (−4°F) long term"],
+    ...(product.category === "sprays"
+      ? [["Form", "Research atomizer"]]
+      : [
+          ["Form", "Lyophilised powder"],
+          ["Storage", "−20°C (−4°F) long term"],
+        ]),
     ...(product.member ? [["Member price", product.member]] : []),
   ];
 

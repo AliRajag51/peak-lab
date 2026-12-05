@@ -17,7 +17,7 @@ export default function MobileMenu() {
         <a href="#shop" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Shop</a>
         <a href="#explore" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Compounds</a>
         <a href="#process" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Peak Lab Standard</a>
-        <a href="#verify" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">COAs</a>
+        <a href="#tests" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">COAs</a>
         <a href="#membership" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Membership</a>
         <a href="#faq" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">FAQ</a>
       </nav>

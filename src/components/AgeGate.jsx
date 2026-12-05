@@ -1,18 +1,46 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ShieldCheck, Pause, Play } from "lucide-react";
 import { useSite } from "../SiteContext";
 
-const vials = [
+// The original age-gate vial renders (with their own blue glow).
+const VIAL_SOURCES = [
   "/assets/bpc.png",
   "/assets/ghk.png",
-  "/assets/bpc.png",
   "/assets/glp.png",
 ];
 
-const columns = Array.from({ length: 3 }, (_, index) => [
-  ...vials.slice(index),
-  ...vials.slice(0, index),
-]);
+// EMC Peptides gate motion, scaled to the half-width panel: each vial rises
+// on its own sway angle, speed and bob rhythm, popping in once all have loaded.
+const VIAL_LAYOUT = [
+  { left: 8, size: 1.0, opacity: 0.92, duration: 28, delay: -2, drift: 9, tilt: 14, bob: "slow" },
+  { left: 19, size: 0.9, opacity: 0.9, duration: 26, delay: -16, drift: 8, tilt: -10, bob: "delayed" },
+  { left: 30, size: 1.0, opacity: 0.94, duration: 34, delay: -8, drift: 9, tilt: 9, bob: "base" },
+  { left: 41, size: 1.1, opacity: 0.95, duration: 38, delay: -22, drift: 8, tilt: 6, bob: "delayed" },
+  { left: 52, size: 0.95, opacity: 0.9, duration: 30, delay: -12, drift: 9, tilt: -13, bob: "slow" },
+  { left: 63, size: 1.0, opacity: 0.92, duration: 32, delay: -26, drift: 8, tilt: 10, bob: "base" },
+  { left: 73, size: 0.9, opacity: 0.86, duration: 30, delay: -19, drift: 8, tilt: -12, bob: "delayed" },
+  { left: 83, size: 0.95, opacity: 0.88, duration: 36, delay: -5, drift: 9, tilt: 11, bob: "slow" },
+  { left: 92, size: 0.9, opacity: 0.86, duration: 33, delay: -14, drift: 8, tilt: -11, bob: "base" },
+];
+
+const FLOATING_VIALS = VIAL_LAYOUT.map((layout, index) => ({
+  src: VIAL_SOURCES[index % VIAL_SOURCES.length],
+  bob: layout.bob,
+  style: {
+    left: `${layout.left}%`,
+    "--vial-width": `calc(clamp(80px, 8vw, 124px) * ${layout.size})`,
+    "--vial-duration": `${layout.duration}s`,
+    "--vial-delay": `${layout.delay}s`,
+    "--vial-opacity": 1,
+    "--vial-drift": `${layout.drift}px`,
+    "--vial-drift-negative": `${-layout.drift}px`,
+    "--vial-tilt": `${layout.tilt}deg`,
+    "--vial-tilt-negative": `${-layout.tilt}deg`,
+    "--vial-pop-delay": `${index * 45}ms`,
+    "--vial-rest-y": `${Math.round((-layout.delay / layout.duration) * 160)}cqh`,
+    "--vial-rest-tilt": `${layout.tilt / 2}deg`,
+  },
+}));
 
 const requirements = [
   {
@@ -55,6 +83,16 @@ export default function AgeGate() {
 
   const gateRef = useRef(null);
   const canEnter = checks.every(Boolean);
+
+  // Hold the vials back until every image has loaded, then pop them in.
+  const loadedVialsRef = useRef(new Set());
+  const [vialsReady, setVialsReady] = useState(false);
+  const markVialLoaded = useCallback((index) => {
+    loadedVialsRef.current.add(index);
+    if (loadedVialsRef.current.size === FLOATING_VIALS.length) {
+      setVialsReady(true);
+    }
+  }, []);
 
   // Focus management and background interaction
   useEffect(() => {
@@ -153,25 +191,22 @@ export default function AgeGate() {
     >
       {/* Animated Product Background */}
       <div className="gate-visual">
-        <div className="vrain" aria-hidden="true">
-          {columns.map((images, columnIndex) => (
-            <div className="vrain-col" key={columnIndex}>
-              <div className="vrain-track">
-                {[0, 1].map((stripIndex) => (
-                  <div className="vrain-strip" key={stripIndex}>
-                    {images.map((src) => (
-                      <img
-                        key={src}
-                        src={src}
-                        alt=""
-                        decoding="async"
-                        draggable={false}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div className="vfloat" aria-hidden="true">
+          {FLOATING_VIALS.map((vial, index) => (
+            <span className="vfloat-vial" style={vial.style} key={index}>
+              <span
+                className={`vfloat-reveal${vialsReady ? " is-ready" : ""}`}
+              >
+                <img
+                  src={vial.src}
+                  alt=""
+                  className={`vfloat-img vfloat-bob-${vial.bob}`}
+                  draggable={false}
+                  onLoad={() => markVialLoaded(index)}
+                  onError={() => markVialLoaded(index)}
+                />
+              </span>
+            </span>
           ))}
         </div>
 
@@ -215,7 +250,7 @@ export default function AgeGate() {
             alt="Peak Lab Peptides"
             width="104"
             height="55"
-            className="h-[52px] w-auto object-contain"
+            className="h-[60px] w-auto object-contain lg:h-[84px]"
           />
         </a>
 
@@ -276,14 +311,6 @@ export default function AgeGate() {
 
           {/* Action Buttons */}
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <a
-              href="https://www.google.com/"
-              className="btn btn-line"
-              rel="noopener noreferrer"
-            >
-              Exit
-            </a>
-
             <button
               type="submit"
               id="gateBtn"
@@ -292,6 +319,14 @@ export default function AgeGate() {
             >
               Enter Peak Lab
             </button>
+
+            <a
+              href="https://www.google.com/"
+              className="btn btn-line"
+              rel="noopener noreferrer"
+            >
+              Exit
+            </a>
           </div>
         </form>
       </section>
