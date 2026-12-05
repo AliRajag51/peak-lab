@@ -3741,3 +3741,173 @@ input[type="range"].calc-dark::-webkit-slider-thumb {
     font-size: 14px;
   }
 }
+
+
+/* ---------- Cart drawer: free-shipping meter and suggestions ---------- */
+.ship-meter {
+  border: 1px solid rgb(var(--blue) / 0.15);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgb(var(--blue) / 0.07), rgb(var(--blue) / 0.02));
+  padding: 14px 14px 16px;
+}
+.ship-meter.is-unlocked {
+  border-color: rgb(16 185 129 / 0.3);
+  background: linear-gradient(135deg, rgb(16 185 129 / 0.1), rgb(16 185 129 / 0.03));
+}
+.ship-track {
+  position: relative;
+  height: 8px;
+  margin: 16px 12px 4px 0;
+  border-radius: 999px;
+  background: rgb(var(--blue) / 0.12);
+}
+.ship-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(var(--blue)), #0b63d8);
+  transition: width 700ms var(--ease);
+}
+.ship-truck {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #0b63d8;
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(11 99 216 / 0.4);
+  transform: translate(-50%, -50%);
+  transition: left 700ms var(--ease), background 300ms;
+}
+.is-unlocked .ship-bar {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+.is-unlocked .ship-truck {
+  background: #059669;
+  box-shadow: 0 4px 12px rgb(5 150 105 / 0.4);
+}
+
+.upsell-panel {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  width: 236px;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid rgb(var(--ink) / 0.08);
+  background: #f5f8fc;
+  padding: 22px 14px;
+  box-shadow: -30px 0 60px -30px rgb(var(--ink) / 0.35);
+}
+.upsell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 16px;
+  background: #fff;
+  padding: 8px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.upsell:hover {
+  border-color: rgb(var(--blue) / 0.3);
+  box-shadow: 0 8px 20px rgb(var(--blue) / 0.1);
+}
+.upsell-media {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e2e3ee;
+}
+.upsell-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.upsell-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: rgb(var(--ink));
+}
+.upsell-price {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgb(var(--ink));
+}
+.upsell-price span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgb(var(--muted));
+}
+.upsell-add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+  padding: 0 11px 0 8px;
+  border-radius: 999px;
+  background: rgb(var(--ink));
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  transition: background 0.2s, transform 0.2s;
+}
+.upsell-add:hover {
+  background: rgb(var(--blue));
+}
+.upsell-add:active {
+  transform: scale(0.95);
+}
+.upsell-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+  scrollbar-width: none;
+}
+.upsell-scroll::-webkit-scrollbar {
+  display: none;
+}
+.upsell-row {
+  flex: none;
+  width: 250px;
+  scroll-snap-align: start;
+}
+.upsell-row .upsell-media {
+  width: 52px;
+  height: 52px;
+}
+@media (min-width: 1024px) {
+  /* Slide the drawer and its suggestions panel fully off-screen together */
+  .drawer {
+    transform: translateX(calc(104% + 260px));
+  }
+}
+
+/* Desktop panel cards: Add sits under the price to keep the panel narrow */
+.upsell-panel .upsell {
+  align-items: flex-start;
+}
+.upsell-panel .upsell-add {
+  height: 28px;
+  margin-top: 7px;
+  padding: 0 10px 0 7px;
+  font-size: 12px;
+}

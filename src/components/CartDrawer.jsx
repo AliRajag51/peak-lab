@@ -1,11 +1,50 @@
 import React, { useEffect, useRef } from "react";
-import { ShoppingBag, X, Minus, Plus, Trash2, Truck } from "lucide-react";
+import { ShoppingBag, X, Minus, Plus, Trash2, Truck, Check } from "lucide-react";
 
 import { useSite } from "../SiteContext";
-import { products, money } from "../data/products";
+import { products, bestsellers, money } from "../data/products";
+
+const FREE_SHIPPING = 200;
+
+/* Small product card used for the "Pairs well with" suggestions. */
+function Upsell({ product, onAdd, row }) {
+  const first = product.sizes[0];
+  const addButton = (
+    <button
+      type="button"
+      onClick={() => onAdd(product)}
+      className="upsell-add"
+      aria-label={`Add ${product.name}, ${first.size}, to cart`}
+    >
+      <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
+      <span>Add</span>
+    </button>
+  );
+  return (
+    <li className={row ? "upsell upsell-row" : "upsell"}>
+      <a href={product.url} className="upsell-media" aria-label={`View ${product.name}`}>
+        <img
+          src={product.image}
+          alt=""
+          loading="lazy"
+          className={product.blend ? "mix-blend-multiply" : undefined}
+        />
+      </a>
+      <div className="min-w-0 flex-1">
+        <p className="upsell-name">{product.name}</p>
+        <p className="upsell-price tnum">
+          {product.sizes.length > 1 && <span>From </span>}
+          {money(first.price)}
+        </p>
+        {!row && addButton}
+      </div>
+      {row && addButton}
+    </li>
+  );
+}
 
 export default function CartDrawer() {
-  const { cart, count, change, remove, drawerOpen, setDrawerOpen } = useSite();
+  const { cart, count, add, change, remove, drawerOpen, setDrawerOpen } = useSite();
 
   const closeRef = useRef(null);
 
@@ -38,7 +77,15 @@ export default function CartDrawer() {
 
   const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
 
-  const shippingProgress = Math.min(100, (subtotal / 200) * 100);
+  const shippingProgress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
+  const unlocked = subtotal >= FREE_SHIPPING;
+
+  // Four suggestions the shopper does not already have, bestsellers first.
+  const inCart = new Set(lines.map((line) => line.product.id));
+  const upsells = [...new Set([...bestsellers, ...products])]
+    .filter((product) => !inCart.has(product.id) && product.sizes[0].price != null)
+    .slice(0, 4);
+  const addUpsell = (product) => add(product.id, product.sizes[0].size);
 
   return (
     <>
@@ -57,6 +104,28 @@ export default function CartDrawer() {
         aria-hidden={!drawerOpen}
         inert={!drawerOpen}
       >
+        {/* Desktop: suggestions panel on the cart's left side */}
+        {upsells.length > 0 && (
+          <section className="upsell-panel hidden lg:flex" aria-label="Pairs well with">
+            <p className="text-[12px] font-bold tracking-[0.12em] text-blue-deep uppercase">
+              Complete your order
+            </p>
+            <h3 className="font-display mt-1 text-[19px] font-bold tracking-[-0.03em] text-ink">
+              Pairs well with
+            </h3>
+            <ul className="mt-4 flex flex-col gap-3">
+              {upsells.map((product) => (
+                <Upsell key={product.id} product={product} onAdd={addUpsell} />
+              ))}
+            </ul>
+            {!unlocked && subtotal > 0 && (
+              <p className="mt-auto pt-4 text-[12.5px] leading-relaxed text-muted">
+                Add <strong className="text-ink tnum">{money(FREE_SHIPPING - subtotal)}</strong> more to ship free.
+              </p>
+            )}
+          </section>
+        )}
+
         {/* Header */}
         <header className="flex shrink-0 items-center justify-between border-b border-ink/10 px-4 py-4 sm:px-5">
           <div className="flex items-center gap-2.5">
@@ -86,54 +155,43 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        {/* Free Shipping Progress */}
+        {/* Free Shipping Meter */}
         <div className="shrink-0 px-4 pt-4 sm:px-5">
-          <div className="rounded-xl border border-blue/10 bg-blue/[0.04] p-3.5">
-            <div className="flex items-center gap-2.5">
-              <Truck
-                size={19}
-                strokeWidth={1.7}
-                className="shrink-0 text-blue-deep"
-                aria-hidden="true"
-              />
-
-              <p
-                id="shipMsg"
-                className="text-xs font-medium leading-relaxed text-ink"
-              >
-                {subtotal === 0 ? (
-                  <>
-                    Free shipping on orders <strong>$200+</strong>
-                  </>
-                ) : subtotal < 200 ? (
-                  <>
-                    You're{" "}
-                    <strong className="text-blue-deep">
-                      {money(200 - subtotal)}
-                    </strong>{" "}
-                    away from free shipping.
-                  </>
+          <div className={`ship-meter${unlocked ? " is-unlocked" : ""}`}>
+            <div className="flex items-center justify-between gap-3">
+              <p id="shipMsg" className="text-[13.5px] font-semibold leading-snug text-ink">
+                {unlocked ? (
+                  <>You've unlocked <span className="text-blue-deep">free shipping!</span></>
+                ) : subtotal === 0 ? (
+                  <>Free shipping on orders <span className="text-blue-deep">{money(FREE_SHIPPING)}+</span></>
                 ) : (
-                  <strong className="text-blue-deep">
-                    Free shipping unlocked!
-                  </strong>
+                  <>
+                    You're <span className="text-blue-deep tnum">{money(FREE_SHIPPING - subtotal)}</span>{" "}
+                    away from free shipping
+                  </>
                 )}
               </p>
+              <span className="shrink-0 text-[12px] font-semibold text-muted tnum">
+                {money(Math.min(subtotal, FREE_SHIPPING))} / {money(FREE_SHIPPING)}
+              </span>
             </div>
 
             <div
               role="progressbar"
               aria-label="Free shipping progress"
-              aria-valuenow={shippingProgress}
+              aria-valuenow={Math.round(shippingProgress)}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="mt-3 h-1.5 overflow-hidden rounded-full bg-blue/10"
+              className="ship-track"
             >
+              <span className="ship-bar" style={{ width: `${shippingProgress}%` }} />
               <span
-                id="shipFill"
-                className="block h-full rounded-full bg-blue transition-[width] duration-700 ease-out"
-                style={{ width: `${shippingProgress}%` }}
-              />
+                className="ship-truck"
+                style={{ left: `${shippingProgress}%` }}
+                aria-hidden="true"
+              >
+                {unlocked ? <Check size={14} strokeWidth={3} /> : <Truck size={14} strokeWidth={2.2} />}
+              </span>
             </div>
           </div>
         </div>
@@ -260,6 +318,18 @@ export default function CartDrawer() {
             </div>
           )}
         </div>
+
+        {/* Suggestions on phones and tablets: a swipeable row */}
+        {upsells.length > 0 && (
+          <section className="upsell-strip shrink-0 border-t border-ink/10 px-4 py-3 sm:px-5 lg:hidden" aria-label="Pairs well with">
+            <p className="mb-2 text-[12px] font-bold tracking-[0.1em] text-ink uppercase">Pairs well with</p>
+            <ul className="upsell-scroll">
+              {upsells.map((product) => (
+                <Upsell key={product.id} product={product} onAdd={addUpsell} row />
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Cart Footer */}
         {lines.length > 0 && (

@@ -26,7 +26,9 @@ export function SiteProvider({ children }) {
     if (!product) return;
     const chosen = size || product.sizes[0].size;
     setCart(previous => ({ ...previous, [`${id}|${chosen}`]: (previous[`${id}|${chosen}`] || 0) + quantity }));
-    setToast({ product, size: chosen, quantity });
+    // Open the cart so the shopper sees the shipping meter and suggestions.
+    setQuickView(null);
+    setDrawerOpen(true);
   };
   const change = (key, delta) => setCart(previous => {
     const next = { ...previous }; next[key] = Math.max(0, (next[key] || 0) + delta); if (!next[key]) delete next[key]; return next;
