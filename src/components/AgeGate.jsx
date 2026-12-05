@@ -5,7 +5,7 @@ import { useSite } from "../SiteContext";
 const vials = [
   "/assets/bpc.png",
   "/assets/ghk.png",
-  "/assets/MOTS-C Peptide Vial Label Mockup-vial.png",
+  "/assets/bpc.png",
   "/assets/glp.png",
 ];
 
