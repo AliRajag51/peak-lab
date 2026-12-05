@@ -1,0 +1,162 @@
+import React, { useEffect, useState } from "react";
+import { Phone, ShoppingBag, Menu, X } from "lucide-react";
+import { useSite } from "../SiteContext";
+
+const navigation = [
+  { label: "Shop", href: "#shop" },
+  { label: "Compounds", href: "#explore" },
+  { label: "Peak Lab Standard", href: "#process" },
+  { label: "COAs", href: "#verify" },
+  { label: "Membership", href: "#membership" },
+  { label: "FAQ", href: "#faq" },
+];
+
+export default function Header() {
+  const { count, setDrawerOpen, setMenuOpen, menuOpen } = useSite();
+
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      const y = window.scrollY;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+
+      const progress = document.getElementById("progress");
+
+      if (progress) {
+        progress.style.transform = `scaleX(${range > 0 ? y / range : 0})`;
+      }
+
+      setScrolled(y > 20);
+
+      if (y > 420 && y > last + 4) {
+        setHidden(true);
+      } else if (y < last - 4 || y < 420) {
+        setHidden(false);
+      }
+
+      last = y;
+      frame = 0;
+    };
+
+    const scroll = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener("scroll", scroll, { passive: true });
+    update();
+
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <header
+      id="siteHeader"
+      className={`site-header${scrolled ? " is-scrolled" : ""}${
+        hidden && !menuOpen ? " is-hidden" : ""
+      }`}
+    >
+      <div className="wrap">
+        <div className="header-pill flex h-[64px] items-center justify-between gap-3 rounded-full pl-4 pr-2 sm:pl-5 sm:pr-2.5">
+          {/* Logo */}
+          <a
+            href="#top"
+            aria-label="Peak Lab Peptides home"
+            className="flex min-h-[44px] shrink-0 items-center"
+          >
+            <img
+              src="/assets/logo.png"
+              alt="Peak Lab Peptides"
+              width="104"
+              height="55"
+              className="h-[48px] w-auto object-contain sm:h-[52px]"
+            />
+          </a>
+
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-0.5 lg:flex"
+          >
+            {navigation.map(({ label, href }) => (
+              <a
+                key={href}
+                href={href}
+                className="whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold text-ink transition-colors duration-300 hover:bg-blue/[0.08] hover:text-blue-deep"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Header Actions */}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Phone */}
+            <a
+              href="tel:6055242800"
+              aria-label="Call Peak Lab Peptides"
+              className="group hidden items-center gap-2 rounded-full border border-blue/20 bg-blue/[0.04] px-3.5 py-2.5 text-[13px] font-semibold text-ink transition-all duration-300 hover:border-blue/40 hover:bg-blue/10 hover:text-blue-deep sm:inline-flex"
+            >
+              <Phone
+                size={16}
+                strokeWidth={1.8}
+                className="shrink-0 text-blue-deep transition-transform duration-300 group-hover:-rotate-12"
+                aria-hidden="true"
+              />
+
+              <span className="tnum whitespace-nowrap">605-524-2800</span>
+            </a>
+
+            {/* Cart */}
+            <button
+              type="button"
+              id="cartBtn"
+              aria-label={`Open cart, ${count} items`}
+              onClick={() => setDrawerOpen(true)}
+              className="group relative grid size-10 place-items-center rounded-full border border-blue bg-[linear-gradient(135deg,rgb(var(--blue)),rgb(var(--blue-deep)))] text-white transition-all duration-300 hover:shadow-[0_4px_16px_rgb(var(--blue)/0.25)] active:scale-95 sm:size-11"
+            >
+              <ShoppingBag
+                size={19}
+                strokeWidth={1.8}
+                className="transition-transform duration-300 group-hover:scale-110"
+                aria-hidden="true"
+              />
+
+              <span
+                id="cartCount"
+                className="cart-count tnum absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-ink px-1 text-[10px] font-bold text-white"
+              >
+                {count}
+              </span>
+            </button>
+
+            {/* Mobile Menu */}
+            <button
+              type="button"
+              id="menuBtn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white text-ink transition-all duration-300 hover:border-blue/30 hover:bg-blue/10 hover:text-blue-deep active:scale-95 sm:size-11 lg:hidden"
+            >
+              {menuOpen ? (
+                <X size={21} strokeWidth={1.8} />
+              ) : (
+                <Menu size={21} strokeWidth={1.8} />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

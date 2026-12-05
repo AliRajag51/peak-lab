@@ -1,0 +1,5403 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Peak Lab Peptides | Research-Grade Peptides, Third-Party Tested
+    </title>
+    <meta
+      name="description"
+      content="Research-grade peptides at 99%+ purity, third-party tested by US labs with HPLC and mass spectrometry. Same-day shipping on orders before 6pm ET. For research use only."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="assets/bpc-157.webp" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "rgb(var(--ink) / <alpha-value>)",
+              navy: "rgb(var(--navy) / <alpha-value>)",
+              blue: "rgb(var(--blue) / <alpha-value>)",
+              "blue-deep": "rgb(var(--blue-deep) / <alpha-value>)",
+              ground: "rgb(var(--ground) / <alpha-value>)",
+              soft: "rgb(var(--soft) / <alpha-value>)",
+              muted: "rgb(var(--muted) / <alpha-value>)",
+            },
+            fontFamily: {
+              display: ["Archivo", "system-ui", "sans-serif"],
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --ink: 10 16 36; /* #0A1024 navy-black, the label's cast */
+        --navy: 24 35 74; /* #18234A hover ink */
+        --blue: 30 155 255; /* #1E9BFF label blue */
+        --blue-deep: 0 92 194; /* #005CC2 blue as text on white: 5.6:1 */
+        --ground: 245 247 251; /* #F5F7FB section ground */
+        --soft: 232 241 252; /* #E8F1FC blue wash */
+        --muted: 84 92 114; /* #545C72 on white: 6.3:1 */
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --gut: clamp(16px, 4vw, 40px);
+        --ann-h: 36px;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        background: #fff;
+        color: rgb(var(--ink));
+        font-family: Inter, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      :focus-visible {
+        outline: 2px solid rgb(var(--blue));
+        outline-offset: 4px;
+        border-radius: 8px;
+      }
+      .wrap {
+        width: 100%;
+        max-width: calc(1300px + 2 * var(--gut));
+        margin-inline: auto;
+        padding-inline: var(--gut);
+      }
+      .font-display {
+        font-variation-settings: "wdth" 108;
+      }
+      .tnum {
+        font-variant-numeric: tabular-nums;
+      }
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      /* Type scale: H1 (hero) is the largest and heaviest. H2 < H1 in size, weight ≤ H1. H3 < H2. */
+      .h-section {
+        font-family: Archivo, sans-serif;
+        font-variation-settings: "wdth" 108;
+        font-weight: 700;
+        font-size: clamp(1.85rem, 3.2vw, 3.1rem);
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+      .grad-text {
+        background: linear-gradient(
+          150deg,
+          rgb(var(--blue)) 0%,
+          #0b63d8 40%,
+          rgb(var(--ink)) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding-bottom: 0.08em;
+      }
+      .grad-text-light {
+        background: linear-gradient(
+          150deg,
+          #8cceff 0%,
+          rgb(var(--blue)) 55%,
+          #ddebff 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding-bottom: 0.08em;
+      }
+
+      /* Buttons */
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 54px;
+        padding: 0 26px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 15px;
+        white-space: nowrap;
+        transition: transform 250ms var(--ease), background-color 200ms,
+          color 200ms, box-shadow 250ms var(--ease), border-color 200ms,
+          opacity 200ms;
+      }
+      .btn-ink {
+        background: rgb(var(--ink));
+        color: #fff;
+        box-shadow: 0 16px 28px -18px rgb(var(--ink) / 0.8);
+      }
+      .btn-ink:hover {
+        background: rgb(var(--navy));
+        box-shadow: 0 22px 34px -18px rgb(var(--ink) / 0.85);
+      }
+      .btn-ink .bubble {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        margin-right: -12px;
+        border-radius: 999px;
+        background: rgb(var(--blue));
+        color: rgb(var(--ink));
+        transition: transform 380ms var(--ease);
+      }
+      .btn-ink:hover .bubble {
+        transform: rotate(45deg);
+      }
+      .btn-line {
+        border: 1.5px solid rgb(var(--ink));
+        color: rgb(var(--ink));
+        background: #fff;
+      }
+      .btn-line:hover {
+        background: rgb(var(--ink));
+        color: #fff;
+      }
+      .btn-white {
+        background: #fff;
+        color: rgb(var(--ink));
+      }
+      .btn-white:hover {
+        background: rgb(var(--soft));
+      }
+      .btn-ghost-light {
+        border: 1.5px solid rgb(255 255 255 / 0.25);
+        color: #fff;
+      }
+      .btn-ghost-light:hover {
+        border-color: #fff;
+        background: rgb(255 255 255 / 0.06);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      @media (max-width: 420px) {
+        .btn {
+          padding: 0 16px;
+          font-size: 14px;
+        }
+      }
+
+      /* Header */
+      .ann {
+        height: var(--ann-h);
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        padding-top: 12px;
+        transition: transform 420ms var(--ease);
+      }
+      .site-header.is-hidden {
+        transform: translateY(-120%);
+      }
+      .header-pill {
+        background: rgb(255 255 255 / 0.82);
+        backdrop-filter: saturate(1.4) blur(14px);
+        -webkit-backdrop-filter: saturate(1.4) blur(14px);
+        border: 1px solid rgb(var(--ink) / 0.08);
+        box-shadow: 0 10px 30px -22px rgb(var(--ink) / 0.45);
+        transition: box-shadow 300ms, background-color 300ms;
+      }
+      .site-header.is-scrolled .header-pill {
+        background: rgb(255 255 255 / 0.95);
+        box-shadow: 0 18px 40px -24px rgb(var(--ink) / 0.5);
+      }
+      .nav-link {
+        padding: 10px 13px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        color: rgb(var(--ink) / 0.78);
+        transition: color 200ms, background-color 200ms;
+      }
+      .nav-link:hover {
+        color: rgb(var(--ink));
+        background: rgb(var(--soft));
+      }
+      .cart-count.bump {
+        animation: bump 520ms var(--ease);
+      }
+      @keyframes bump {
+        30% {
+          transform: scale(1.45);
+        }
+      }
+      .progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: 3px;
+        z-index: 80;
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, rgb(var(--blue)), #0b63d8);
+      }
+
+      /* Hero */
+      .hero {
+        background: radial-gradient(
+            34% 46% at 78% 42%,
+            rgb(196 222 248 / 0.85),
+            transparent 72%
+          ),
+          radial-gradient(
+            26% 36% at 2% 6%,
+            rgb(214 232 250 / 0.9),
+            transparent 72%
+          ),
+          radial-gradient(
+            24% 32% at 44% 100%,
+            rgb(214 232 250 / 0.7),
+            transparent 72%
+          ),
+          radial-gradient(
+            18% 26% at 100% 96%,
+            rgb(222 236 251 / 0.7),
+            transparent 72%
+          ),
+          #fff;
+      }
+      .badge {
+        border: 1px solid #a9d3f5;
+        background: linear-gradient(
+          120deg,
+          #e4f2fe 0%,
+          #f6faff 55%,
+          #ddeefc 100%
+        );
+        box-shadow: 0 14px 26px -20px rgb(var(--ink) / 0.45);
+      }
+      .facts > li + li {
+        border-left: 1px solid rgb(var(--ink) / 0.1);
+        padding-left: clamp(12px, 1.8vw, 24px);
+      }
+      .draw path,
+      .draw circle,
+      .draw rect {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+      }
+
+      .stage {
+        position: relative;
+        height: clamp(330px, 88vw, 520px);
+        perspective: 1400px;
+        touch-action: pan-y;
+        outline-offset: -2px;
+      }
+      @media (min-width: 1024px) {
+        .stage {
+          height: clamp(440px, 39vw, 560px);
+        }
+      }
+      .stage-disc {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 80%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        background: radial-gradient(
+          closest-side,
+          rgb(255 255 255 / 0.95),
+          rgb(214 232 250 / 0.5) 62%,
+          transparent
+        );
+      }
+      .stage-contact {
+        position: absolute;
+        left: 50%;
+        bottom: 3%;
+        width: 70%;
+        height: 34px;
+        transform: translateX(-50%);
+        background: radial-gradient(
+          closest-side,
+          rgb(var(--ink) / 0.24),
+          transparent
+        );
+        filter: blur(3px);
+      }
+      .vial {
+        position: absolute;
+        left: var(--x);
+        bottom: var(--b);
+        height: var(--h);
+        aspect-ratio: 423 / 900;
+        z-index: var(--z);
+        transform: translateX(-50%) rotate(var(--r));
+        transform-origin: 50% 90%;
+        cursor: pointer;
+        transition: left 900ms var(--ease), bottom 900ms var(--ease),
+          height 900ms var(--ease), transform 900ms var(--ease),
+          opacity 600ms var(--ease), filter 600ms var(--ease);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .vial[data-slot="front"] {
+        --x: 50%;
+        --b: 5%;
+        --h: 84%;
+        --r: 0deg;
+        --z: 3;
+        --d: 22;
+        cursor: default;
+      }
+      .vial[data-slot="left"] {
+        --x: 25%;
+        --b: 15%;
+        --h: 66%;
+        --r: -14deg;
+        --z: 2;
+        --d: -12;
+        filter: saturate(0.92) brightness(0.97);
+      }
+      .vial[data-slot="right"] {
+        --x: 75%;
+        --b: 15%;
+        --h: 66%;
+        --r: 14deg;
+        --z: 2;
+        --d: -12;
+        filter: saturate(0.92) brightness(0.97);
+      }
+      .vial[data-slot="hidden"] {
+        --x: 50%;
+        --b: 26%;
+        --h: 48%;
+        --r: 0deg;
+        --z: 1;
+        --d: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .vial[data-slot="left"]:hover,
+      .vial[data-slot="right"]:hover {
+        filter: none;
+      }
+      .vial-arrive,
+      .vial-float,
+      .vial-tilt {
+        width: 100%;
+        height: 100%;
+      }
+      .vial-tilt {
+        transform: translate3d(
+            calc(var(--px, 0) * var(--d) * 1px),
+            calc(var(--py, 0) * var(--d) * 0.6px),
+            0
+          )
+          rotateY(calc(var(--px, 0) * 9deg)) rotateX(calc(var(--py, 0) * -5deg));
+        transition: transform 600ms var(--ease);
+      }
+      .vial img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 22px 18px rgb(var(--ink) / 0.22));
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      .vial[data-slot="left"]:hover .vial-tilt,
+      .vial[data-slot="right"]:hover .vial-tilt {
+        transform: translateY(-4%) scale(1.03);
+      }
+      .float-card {
+        position: absolute;
+        z-index: 5;
+        background: rgb(255 255 255 / 0.94);
+        border: 1px solid rgb(var(--ink) / 0.08);
+        border-radius: 16px;
+        box-shadow: 0 24px 40px -26px rgb(var(--ink) / 0.5);
+      }
+      .dot-live {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgb(var(--blue));
+        box-shadow: 0 0 0 0 rgb(var(--blue) / 0.55);
+        animation: pulse 1.8s ease-out infinite;
+        flex-shrink: 0;
+      }
+      @keyframes pulse {
+        to {
+          box-shadow: 0 0 0 9px rgb(var(--blue) / 0);
+        }
+      }
+      .chip-swap {
+        transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+      }
+      .chip-swap.out {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      .picker button {
+        transition: background-color 250ms, color 250ms, border-color 250ms;
+      }
+      .picker button[aria-pressed="true"] {
+        background: rgb(var(--ink));
+        color: #fff;
+        border-color: rgb(var(--ink));
+      }
+
+      /* Marquee */
+      .marquee {
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 8%,
+          #000 92%,
+          transparent
+        );
+        mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 8%,
+          #000 92%,
+          transparent
+        );
+      }
+      .marquee-track {
+        display: flex;
+        width: max-content;
+      }
+      .marquee:hover .marquee-track {
+        animation-play-state: paused;
+      }
+
+      /* Stats */
+      .stat + .stat {
+        border-left: 1px solid rgb(var(--ink) / 0.08);
+      }
+      @media (max-width: 767px) {
+        .stat:nth-child(3) {
+          border-left: 0;
+        }
+        .stat:nth-child(n + 3) {
+          border-top: 1px solid rgb(var(--ink) / 0.08);
+        }
+      }
+
+      /* Product cards */
+      .pcard {
+        transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+      }
+      .pcard:hover {
+        box-shadow: 0 40px 60px -40px rgb(var(--ink) / 0.45);
+      }
+      .pcard .well {
+        background: #e2e3ee;
+      }
+      .pcard .pimg {
+        transition: transform 900ms var(--ease);
+      }
+      .pcard:hover .pimg {
+        transform: scale(1.07);
+      }
+      .pcard .well::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 55%,
+          rgb(var(--ink) / 0.28)
+        );
+        opacity: 0;
+        transition: opacity 450ms var(--ease);
+        pointer-events: none;
+      }
+      .pcard:hover .well::after {
+        opacity: 1;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .pcard .quick {
+        transform: translateY(130%);
+        opacity: 0;
+        transition: transform 450ms var(--ease), opacity 300ms;
+      }
+      /* Quick view */
+      .qv {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgb(var(--ink) / 0.5);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 400ms var(--ease), visibility 0s 400ms;
+      }
+      .qv.on {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 400ms var(--ease);
+      }
+      .qv-card {
+        transform: translateY(24px) scale(0.97);
+        transition: transform 600ms var(--ease);
+        max-height: calc(100svh - 32px);
+      }
+      .qv.on .qv-card {
+        transform: none;
+      }
+      .qv-img {
+        transition: transform 700ms var(--ease);
+      }
+      .qv-media:hover .qv-img {
+        transform: scale(1.12);
+      }
+      .pcard:hover .quick,
+      .pcard:focus-within .quick {
+        transform: none;
+        opacity: 1;
+      }
+      @media (hover: none) {
+        .pcard .quick {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .size-chip {
+        transition: background-color 200ms, color 200ms, border-color 200ms;
+      }
+      .size-chip[aria-pressed="true"] {
+        background: rgb(var(--ink));
+        color: #fff;
+        border-color: rgb(var(--ink));
+      }
+      .size-chip-dark[aria-pressed="true"] {
+        background: #fff;
+        color: rgb(var(--ink));
+        border-color: #fff;
+      }
+      .price-swap {
+        display: inline-block;
+        animation: price 400ms var(--ease);
+      }
+      @keyframes price {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+
+      /* Explorer (dark) */
+      .explorer {
+        background: radial-gradient(
+            40% 50% at 90% 10%,
+            rgb(var(--blue) / 0.16),
+            transparent 70%
+          ),
+          radial-gradient(
+            35% 45% at 0% 100%,
+            rgb(var(--blue) / 0.1),
+            transparent 70%
+          ),
+          rgb(var(--ink));
+      }
+      .xtile {
+        position: relative;
+        text-align: left;
+        border-radius: 18px;
+        border: 1px solid rgb(255 255 255 / 0.09);
+        background: rgb(255 255 255 / 0.03);
+        transition: background-color 350ms, border-color 350ms;
+        overflow: hidden;
+      }
+      .xtile:hover {
+        background: rgb(255 255 255 / 0.06);
+      }
+      .xtile[aria-pressed="true"] {
+        background: rgb(255 255 255 / 0.08);
+        border-color: rgb(var(--blue) / 0.7);
+      }
+      .xtile .bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 2px;
+        width: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgb(var(--blue)),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 350ms;
+      }
+      .xtile[aria-pressed="true"] .bar {
+        opacity: 1;
+      }
+      .xtile .xthumb {
+        transition: transform 600ms var(--ease);
+      }
+      .xtile:hover .xthumb,
+      .xtile[aria-pressed="true"] .xthumb {
+        transform: translateY(-6px) rotate(-6deg);
+      }
+      .xpanel {
+        background: linear-gradient(
+          160deg,
+          rgb(255 255 255 / 0.07),
+          rgb(255 255 255 / 0.02)
+        );
+        border: 1px solid rgb(255 255 255 / 0.1);
+      }
+      .xcode {
+        font-family: Archivo, sans-serif;
+        font-variation-settings: "wdth" 125;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        line-height: 0.8;
+        color: rgb(255 255 255 / 0.03);
+      }
+
+      /* Process */
+      .ptab {
+        position: relative;
+        text-align: left;
+        border-radius: 18px;
+        border: 1px solid rgb(var(--ink) / 0.08);
+        background: #fff;
+        overflow: hidden;
+        transition: box-shadow 400ms var(--ease), border-color 300ms;
+      }
+      .ptab:hover {
+        border-color: rgb(var(--ink) / 0.18);
+      }
+      .ptab[aria-selected="true"] {
+        border-color: rgb(var(--blue) / 0.5);
+        box-shadow: 0 24px 40px -30px rgb(var(--ink) / 0.45);
+      }
+      .ptab .pico {
+        transition: background-color 400ms, color 400ms;
+      }
+      .ptab[aria-selected="true"] .pico {
+        background: rgb(var(--ink));
+        color: rgb(var(--blue));
+      }
+      .ptab .pdesc {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 500ms var(--ease);
+      }
+      .ptab .pdesc > span {
+        overflow: hidden;
+      }
+      .ptab[aria-selected="true"] .pdesc {
+        grid-template-rows: 1fr;
+      }
+      .ptab .pbar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+      }
+      .ptab .pbar > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: rgb(var(--blue));
+      }
+      .ptab[aria-selected="true"] .pbar > i.run {
+        animation: fillbar 5200ms linear forwards;
+      }
+      .ptab[aria-selected="true"] .pbar > i.done {
+        width: 100%;
+      }
+      .process.paused .ptab .pbar > i.run {
+        animation-play-state: paused;
+      }
+      @keyframes fillbar {
+        to {
+          width: 100%;
+        }
+      }
+      .pscene {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 64px 20px 24px;
+        opacity: 0;
+        transform: scale(0.97);
+        transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+        pointer-events: none;
+      }
+      .pscene.on {
+        opacity: 1;
+        transform: none;
+      }
+      .res {
+        opacity: 0.12;
+        transform: scale(0.6);
+        transition: opacity 400ms var(--ease), transform 500ms var(--ease);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .pscene.on .res {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(var(--i) * 140ms);
+      }
+      .band {
+        animation: band 3.2s var(--ease) infinite;
+        animation-delay: var(--dl);
+      }
+      @keyframes band {
+        0% {
+          transform: translateY(0);
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(var(--ty));
+          opacity: 0;
+        }
+      }
+      .chk {
+        opacity: 0.3;
+        transition: opacity 400ms;
+      }
+      .chk .tick {
+        transform: scale(0);
+        transition: transform 450ms var(--ease);
+      }
+      .pscene.on .chk {
+        opacity: 1;
+        transition-delay: calc(var(--i) * 450ms + 200ms);
+      }
+      .pscene.on .chk .tick {
+        transform: none;
+        transition-delay: calc(var(--i) * 450ms + 380ms);
+      }
+      .tag-l,
+      .tag-r {
+        transition: transform 900ms var(--ease);
+      }
+      .pscene:not(.on) .tag-l {
+        transform: translateX(-30px);
+      }
+      .pscene:not(.on) .tag-r {
+        transform: translateX(30px);
+      }
+      .match {
+        transform: scale(0);
+        transition: transform 500ms var(--ease) 700ms;
+      }
+      .pscene.on .match {
+        transform: none;
+      }
+      .trk-fill {
+        width: 0;
+        transition: width 1800ms var(--ease) 300ms;
+      }
+      .pscene.on .trk-fill {
+        width: 100%;
+      }
+      .trk-dot {
+        background: #fff;
+        color: rgb(var(--muted));
+        border: 1px solid rgb(var(--ink) / 0.12);
+        transition: background-color 400ms, color 400ms, border-color 400ms;
+        transition-delay: var(--dl);
+      }
+      .pscene.on .trk-dot {
+        background: rgb(var(--ink));
+        color: rgb(var(--blue));
+        border-color: rgb(var(--ink));
+      }
+      .box-bob {
+        animation: box-bob 2.6s ease-in-out infinite;
+      }
+      @keyframes box-bob {
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      /* Verification console */
+      .console {
+        background: linear-gradient(160deg, #121c3d, rgb(var(--ink)));
+        border: 1px solid rgb(255 255 255 / 0.08);
+        box-shadow: 0 40px 70px -40px rgb(var(--ink) / 0.8);
+      }
+      .scanner {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        border-radius: 16px;
+        background: rgb(255 255 255 / 0.06);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .scan-line {
+        position: absolute;
+        left: 10%;
+        right: 10%;
+        top: 12%;
+        height: 2px;
+        border-radius: 2px;
+        background: rgb(var(--blue));
+        box-shadow: 0 0 10px 1px rgb(var(--blue) / 0.6);
+        animation: scan 2.4s ease-in-out infinite alternate;
+      }
+      @keyframes scan {
+        to {
+          top: 86%;
+        }
+      }
+      .corner {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border: 0 solid rgb(var(--blue));
+      }
+      .c-tl {
+        top: 6px;
+        left: 6px;
+        border-top-width: 2px;
+        border-left-width: 2px;
+        border-top-left-radius: 8px;
+      }
+      .c-tr {
+        top: 6px;
+        right: 6px;
+        border-top-width: 2px;
+        border-right-width: 2px;
+        border-top-right-radius: 8px;
+      }
+      .c-bl {
+        bottom: 6px;
+        left: 6px;
+        border-bottom-width: 2px;
+        border-left-width: 2px;
+        border-bottom-left-radius: 8px;
+      }
+      .c-br {
+        bottom: 6px;
+        right: 6px;
+        border-bottom-width: 2px;
+        border-right-width: 2px;
+        border-bottom-right-radius: 8px;
+      }
+      .caret::after {
+        content: "";
+        display: inline-block;
+        width: 2px;
+        height: 1em;
+        margin-left: 3px;
+        vertical-align: -2px;
+        background: rgb(var(--blue));
+        animation: caret 1s steps(1) infinite;
+      }
+      @keyframes caret {
+        50% {
+          opacity: 0;
+        }
+      }
+      .vstep .vdot {
+        background: rgb(255 255 255 / 0.08);
+        color: transparent;
+        border: 1px solid rgb(255 255 255 / 0.15);
+        transition: background-color 400ms, color 400ms, border-color 400ms,
+          transform 400ms var(--ease);
+      }
+      .vstep.on .vdot {
+        background: rgb(var(--blue));
+        color: rgb(var(--ink));
+        border-color: rgb(var(--blue));
+        transform: scale(1.08);
+      }
+      .vstep .vline > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: rgb(var(--blue));
+        transition: width 700ms var(--ease);
+      }
+      .vstep.on .vline > i {
+        width: 100%;
+      }
+      .ring-arc {
+        transition: stroke-dashoffset 1600ms var(--ease);
+      }
+      .vrow {
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+        transition-delay: var(--dl);
+      }
+      .console.done .vrow {
+        opacity: 1;
+        transform: none;
+      }
+      .doc {
+        transition: transform 700ms var(--ease), box-shadow 700ms var(--ease);
+      }
+      .doc-wrap:hover .doc {
+        transform: rotate(0deg) translateY(-8px);
+        box-shadow: 0 50px 80px -40px rgb(var(--ink) / 0.5);
+      }
+      .doc-bar {
+        width: 0;
+        transition: width 1600ms var(--ease) 300ms;
+      }
+      .doc-wrap.in .doc-bar {
+        width: 99.7%;
+      }
+      .stamp-text {
+        animation: spin 22s linear infinite;
+        transform-origin: 50% 50%;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Spotlight cards */
+      .spot {
+        position: relative;
+        isolation: isolate;
+        background: #fff;
+        border: 1px solid rgb(var(--ink) / 0.08);
+        transition: transform 450ms var(--ease), box-shadow 450ms var(--ease);
+      }
+      .spot::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        background: radial-gradient(
+          260px circle at var(--mx, 50%) var(--my, 50%),
+          rgb(var(--blue)),
+          transparent 60%
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 300ms;
+        z-index: -1;
+      }
+      .spot::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+          320px circle at var(--mx, 50%) var(--my, 50%),
+          rgb(var(--blue) / 0.07),
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 300ms;
+        z-index: -1;
+      }
+      .spot:hover::before,
+      .spot:hover::after {
+        opacity: 1;
+      }
+      .spot:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 30px 50px -36px rgb(var(--ink) / 0.45);
+      }
+      .spot .sicon {
+        transition: transform 500ms var(--ease), background-color 300ms,
+          color 300ms;
+      }
+      .spot:hover .sicon {
+        transform: rotate(-8deg) scale(1.06);
+        background: rgb(var(--ink));
+        color: rgb(var(--blue));
+      }
+
+      /* Membership */
+      .tier {
+        transition: transform 450ms var(--ease), box-shadow 450ms var(--ease),
+          border-color 300ms;
+      }
+      .tier:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 40px 60px -40px rgb(var(--ink) / 0.5);
+      }
+      .tier-feature {
+        background: linear-gradient(165deg, #121c3d, rgb(var(--ink)));
+      }
+      input[type="range"].calc {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgb(var(--blue)) var(--fill, 20%),
+          rgb(var(--ink) / 0.1) var(--fill, 20%)
+        );
+        cursor: pointer;
+      }
+      input[type="range"].calc::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: #fff;
+        border: 2px solid rgb(var(--ink));
+        box-shadow: 0 6px 14px -6px rgb(var(--ink) / 0.6);
+        transition: transform 200ms var(--ease);
+      }
+      input[type="range"].calc::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+      input[type="range"].calc::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: #fff;
+        border: 2px solid rgb(var(--ink));
+      }
+
+      /* Testimonials */
+      .quote {
+        transition: transform 500ms var(--ease);
+      }
+      .quote:hover {
+        transform: translateY(-4px) rotate(-0.4deg);
+      }
+
+      /* FAQ */
+      .faq-a {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 500ms var(--ease);
+      }
+      .faq-a > div {
+        overflow: hidden;
+      }
+      .faq.open .faq-a {
+        grid-template-rows: 1fr;
+      }
+      .faq .pm {
+        transition: transform 450ms var(--ease), background-color 300ms,
+          color 300ms;
+      }
+      .faq.open .pm {
+        transform: rotate(45deg);
+        background: rgb(var(--ink));
+        color: #fff;
+      }
+      .faq {
+        transition: background-color 300ms, border-color 300ms;
+      }
+      .faq.open {
+        background: #fff;
+        border-color: rgb(var(--ink) / 0.12);
+      }
+
+      /* Overlays */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgb(var(--ink) / 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 400ms var(--ease);
+      }
+      .scrim.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 95;
+        width: min(440px, 100vw);
+        background: #fff;
+        transform: translateX(104%);
+        visibility: hidden;
+        transition: transform 600ms var(--ease), visibility 0s 600ms;
+        box-shadow: -30px 0 60px -30px rgb(var(--ink) / 0.4);
+      }
+      .drawer.on {
+        transform: none;
+        visibility: visible;
+        transition: transform 600ms var(--ease);
+      }
+      .ship-fill {
+        transition: width 700ms var(--ease);
+      }
+      .mmenu {
+        position: fixed;
+        inset: 0;
+        z-index: 95;
+        background: #fff;
+        transform: translateY(-102%);
+        visibility: hidden;
+        transition: transform 600ms var(--ease), visibility 0s 600ms;
+      }
+      .mmenu.on {
+        transform: none;
+        visibility: visible;
+        transition: transform 600ms var(--ease);
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        z-index: 99;
+        transform: translate(-50%, calc(100% + 140px));
+        visibility: hidden;
+        transition: transform 500ms var(--ease), visibility 0s 500ms;
+      }
+      .toast.on {
+        transform: translate(-50%, 0);
+        visibility: visible;
+        transition: transform 500ms var(--ease);
+      }
+      /* Age gate — full viewport split, Elite Edge pattern */
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(480px, 1fr);
+        background: #fff;
+        transition: opacity 500ms var(--ease), visibility 0s 500ms;
+      }
+      .gate.off {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .gate-visual {
+        position: relative;
+        overflow: hidden;
+        min-height: 100%;
+        background: radial-gradient(
+            60% 50% at 50% 35%,
+            rgb(var(--blue) / 0.18),
+            transparent 70%
+          ),
+          rgb(var(--ink));
+      }
+      .vrain {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        overflow: hidden;
+        opacity: 0.78;
+        -webkit-mask-image: linear-gradient(
+          to bottom,
+          transparent,
+          #000 14%,
+          #000 64%,
+          transparent
+        );
+        mask-image: linear-gradient(
+          to bottom,
+          transparent,
+          #000 14%,
+          #000 64%,
+          transparent
+        );
+      }
+      .vrain-col {
+        min-width: 0;
+        height: 100%;
+      }
+      .vrain-track {
+        animation: vial-descent 46s linear infinite;
+        will-change: transform;
+      }
+      .vrain-col:nth-child(2) .vrain-track {
+        animation-duration: 57s;
+        animation-delay: -23s;
+      }
+      .vrain-col:nth-child(3) .vrain-track {
+        animation-duration: 51s;
+        animation-delay: -12s;
+      }
+      .vrain-strip {
+        display: grid;
+        gap: 34px;
+        padding-bottom: 34px;
+      }
+      .vrain-strip img {
+        width: 100%;
+        height: clamp(190px, 22vw, 340px);
+        object-fit: contain;
+        transform: rotate(-16deg) scale(1.05);
+        filter: drop-shadow(0 20px 24px rgb(0 0 0 / 0.45));
+      }
+      .vrain-col:nth-child(2) img {
+        transform: rotate(12deg);
+      }
+      @keyframes vial-descent {
+        from {
+          transform: translateY(-50%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+      .gate[data-paused="true"] .vrain-track {
+        animation-play-state: paused;
+      }
+      .gate-visual-copy {
+        position: absolute;
+        inset: auto 0 0;
+        padding: clamp(28px, 5vw, 80px);
+        color: #fff;
+        background: linear-gradient(transparent, rgb(var(--ink)) 45%);
+      }
+      .gate-visual-title {
+        font-family: Archivo, sans-serif;
+        font-variation-settings: "wdth" 108;
+        font-size: clamp(34px, 3.8vw, 60px);
+        font-weight: 600;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+      .gate-visual-copy > span {
+        display: block;
+        margin-top: 20px;
+        color: rgb(255 255 255 / 0.6);
+        font-size: 13px;
+      }
+      .gate-motion {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgb(255 255 255 / 0.25);
+        border-radius: 999px;
+        background: rgb(var(--ink));
+        color: #fff;
+      }
+      .gate-motion:hover {
+        background: rgb(var(--navy));
+      }
+      .gate-card {
+        align-self: center;
+        justify-self: center;
+        width: 100%;
+        max-width: 640px;
+        max-height: 100svh;
+        overflow-y: auto;
+        padding: clamp(28px, 4.4vw, 76px);
+        transition: transform 600ms var(--ease);
+      }
+      .gate.off .gate-card {
+        transform: translateY(16px);
+      }
+      .gate h2 {
+        font-family: Archivo, sans-serif;
+        font-variation-settings: "wdth" 108;
+        font-weight: 700;
+        font-size: clamp(2rem, 3.2vw, 3.1rem);
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        max-width: 13ch;
+      }
+      .gate-check {
+        display: flex;
+        gap: 14px;
+        padding: 12px 0;
+        font-size: 14px;
+        line-height: 1.6;
+        cursor: pointer;
+      }
+      .gate-check + .gate-check {
+        border-top: 1px solid rgb(var(--ink) / 0.08);
+      }
+      @media (max-width: 899px) {
+        .gate {
+          grid-template-columns: 1fr;
+          grid-template-rows: 30svh auto;
+          overflow-y: auto;
+        }
+        .gate-visual {
+          min-height: 30svh;
+        }
+        .gate-visual-copy {
+          padding: 20px;
+        }
+        .gate-visual-title {
+          font-size: 28px;
+        }
+        .gate-card {
+          max-height: none;
+          overflow: visible;
+          padding: 28px 20px 36px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .vrain-track {
+          animation: none;
+        }
+        .gate-motion {
+          display: none;
+        }
+      }
+      .check {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        border: 1.5px solid rgb(var(--ink) / 0.3);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 200ms, border-color 200ms;
+      }
+      .check:checked {
+        background: rgb(var(--ink));
+        border-color: rgb(var(--ink));
+      }
+      .check:checked::after {
+        content: "";
+        width: 10px;
+        height: 6px;
+        border: 2px solid rgb(var(--blue));
+        border-top: 0;
+        border-right: 0;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+
+      /* CTA */
+      .cta {
+        background: radial-gradient(
+            45% 70% at 85% 50%,
+            rgb(var(--blue) / 0.28),
+            transparent 70%
+          ),
+          radial-gradient(
+            30% 50% at 0% 0%,
+            rgb(var(--blue) / 0.12),
+            transparent 70%
+          ),
+          rgb(var(--ink));
+      }
+      .cta-vial {
+        position: absolute;
+        bottom: 0;
+        aspect-ratio: 423/900;
+        transition: translate 700ms var(--ease);
+      }
+
+      /* Motion — static state is complete without it */
+      @media (prefers-reduced-motion: no-preference) {
+        .js .reveal {
+          opacity: 0;
+          transform: translateY(26px);
+          transition: opacity 800ms var(--ease), transform 800ms var(--ease);
+          transition-delay: var(--rd, 0ms);
+        }
+        .js .reveal.in {
+          opacity: 1;
+          transform: none;
+        }
+        .hero-copy > * {
+          animation: copy-in 800ms var(--ease) backwards;
+        }
+        .hero-copy > :nth-child(2) {
+          animation-delay: 80ms;
+        }
+        .hero-copy > :nth-child(3) {
+          animation-delay: 160ms;
+        }
+        .hero-copy > :nth-child(4) {
+          animation-delay: 240ms;
+        }
+        .hero-copy > :nth-child(5) {
+          animation-delay: 320ms;
+        }
+        @keyframes copy-in {
+          from {
+            opacity: 0;
+            transform: translateY(16px);
+          }
+        }
+        .draw path,
+        .draw circle,
+        .draw rect {
+          animation: draw 1.4s var(--ease) 600ms backwards;
+        }
+        @keyframes draw {
+          from {
+            stroke-dashoffset: 1;
+          }
+        }
+        .vial-arrive {
+          animation: arrive 1.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+          animation-delay: var(--ad, 0ms);
+        }
+        @keyframes arrive {
+          from {
+            opacity: 0;
+            transform: translate3d(var(--sx), var(--sy, 18%), 0)
+              rotate(var(--sa)) scale(var(--ss, 0.8));
+          }
+          72% {
+            opacity: 1;
+            transform: translate3d(var(--ox), -3%, 0) rotate(var(--oa))
+              scale(1.01);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+        .vial-float {
+          animation: float-back 15s ease-in-out infinite;
+          animation-delay: var(--fd, 0s);
+        }
+        .vial[data-slot="front"] .vial-float {
+          animation-name: float-front;
+          animation-duration: 12.5s;
+        }
+        @keyframes float-back {
+          0%,
+          100% {
+            transform: translate3d(-3px, 4px, 0) rotate(-1.1deg);
+          }
+          42% {
+            transform: translate3d(7px, -17px, 0) rotate(1.3deg);
+          }
+          72% {
+            transform: translate3d(1px, -8px, 0) rotate(-0.35deg);
+          }
+        }
+        @keyframes float-front {
+          0%,
+          100% {
+            transform: translate3d(4px, -3px, 0) rotate(0.6deg);
+          }
+          38% {
+            transform: translate3d(-7px, -14px, 0) rotate(-0.9deg);
+          }
+          76% {
+            transform: translate3d(2px, -20px, 0) rotate(0.3deg);
+          }
+        }
+        .float-card {
+          animation: card-in 900ms var(--ease) 900ms backwards,
+            card-bob 6s ease-in-out 1.8s infinite;
+        }
+        .float-card.fc-2 {
+          animation-delay: 1200ms, 2.6s;
+        }
+        @keyframes card-in {
+          from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.96);
+          }
+        }
+        @keyframes card-bob {
+          50% {
+            transform: translateY(-8px);
+          }
+        }
+        .marquee-track {
+          animation: marquee 44s linear infinite;
+        }
+        @keyframes marquee {
+          to {
+            transform: translateX(-50%);
+          }
+        }
+        .swap-in {
+          animation: swap-in 700ms var(--ease) both;
+        }
+        @keyframes swap-in {
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+        }
+        .swap-vial {
+          animation: swap-vial 900ms var(--ease) both;
+        }
+        @keyframes swap-vial {
+          from {
+            opacity: 0;
+            transform: translateY(10%) rotate(8deg) scale(0.92);
+          }
+        }
+        .xfloat,
+        .cta-float {
+          animation: xfloat 7s ease-in-out infinite;
+          animation-delay: var(--fd, 0s);
+        }
+        @keyframes xfloat {
+          0%,
+          100% {
+            transform: translateY(0) rotate(-1deg);
+          }
+          50% {
+            transform: translateY(-14px) rotate(1deg);
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot-live,
+        .scan-line,
+        .caret::after,
+        .band,
+        .stamp-text,
+        .box-bob {
+          animation: none !important;
+        }
+        .vial-tilt {
+          transform: none !important;
+        }
+        .doc-bar {
+          width: 99.7%;
+        }
+      }
+
+      #shop {
+        background: #fafbfd;
+      }
+      .feature-copy h2 {
+        font-family: Archivo, sans-serif;
+        font-variation-settings: "wdth" 108;
+        font-size: clamp(1.85rem, 3.2vw, 3.1rem);
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+      .pcard .well,
+      .pcard {
+        border-radius: 12px;
+      }
+      .shelf-add,
+      #miniCart {
+        display: flex;
+        align-items: center;
+        background: #132440;
+        color: white;
+        font-weight: 700;
+      }
+      .shelf-add {
+        margin-top: 12px;
+        justify-content: space-between;
+        padding: 12px 18px;
+        border-radius: 8px;
+      }
+      .shelf-add:hover,
+      #miniCart:hover {
+        background: #124883;
+      }
+      .shelf-add span {
+        font-size: 20px;
+        line-height: 1;
+      }
+      #miniCart {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+        z-index: 65;
+        gap: 10px;
+        border: 1px solid #68819e;
+        border-radius: 40px;
+        padding: 12px 16px;
+        box-shadow: 0 8px 24px #15254338;
+      }
+      #miniCount {
+        border-radius: 50px;
+        background: white;
+        color: #132440;
+        min-width: 25px;
+        text-align: center;
+      }
+      /* Product card — Voltera Sciences pattern */
+      .vcard {
+        padding: 1px;
+        background: #d9e2e8;
+        box-shadow: 0 10px 24px -18px rgb(21 46 77 / 35%);
+        transition: transform 0.3s ease, box-shadow 0.3s ease,
+          background-color 0.3s ease;
+      }
+      .vcard:hover {
+        transform: translateY(-4px);
+        background: #c3d1dc;
+        box-shadow: 0 18px 32px -20px rgb(21 46 77 / 40%);
+      }
+      .vcard .vimg {
+        transition: transform 0.5s ease;
+      }
+      .vcard:hover .vimg {
+        transform: scale(1.05);
+      }
+      .vcard .vtitle {
+        transition: color 0.2s ease;
+      }
+      .vcard:hover .vtitle {
+        color: rgb(var(--blue-deep));
+      }
+      .vqv {
+        color: rgb(var(--ink));
+        border: 1px solid #d9e2e8;
+        background: rgb(255 255 255 / 0.95);
+        box-shadow: 0 1px 2px rgb(10 16 36 / 0.08);
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+      .vqv:hover {
+        border-color: #b9c9d6;
+        background: #e3f1fc;
+      }
+      .vbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid #d9e2e8;
+        background: rgb(255 255 255 / 0.95);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgb(var(--ink));
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgb(10 16 36 / 0.08);
+      }
+      @media (min-width: 640px) {
+        .vbadge {
+          height: 32px;
+          padding: 0 12px;
+          font-size: 11px;
+        }
+      }
+      .vpill {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid rgb(var(--ink) / 0.15);
+        font-size: 13px;
+        line-height: 1;
+        font-weight: 600;
+        white-space: nowrap;
+        color: rgb(var(--ink));
+        font-variant-numeric: tabular-nums;
+        transition: background-color 0.2s ease, border-color 0.2s ease,
+          color 0.2s ease;
+      }
+      @media (min-width: 640px) {
+        .vpill {
+          height: 32px;
+          padding: 0 12px;
+          font-size: 14px;
+        }
+      }
+      .vpill[aria-pressed="true"],
+      .vpill.is-on {
+        border-color: rgb(var(--ink));
+        background: #e3f1fc;
+        color: rgb(var(--blue-deep));
+      }
+      .vpill:not([aria-pressed="true"]):not(.is-on):hover {
+        border-color: rgb(var(--blue) / 0.4);
+        background: rgb(var(--blue) / 0.08);
+      }
+      .vbtn {
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 12px;
+        margin-top: 8px;
+        border-radius: 999px;
+        border: 1px solid rgb(var(--ink));
+        background: rgb(var(--ink));
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.18),
+          0 4px 12px rgb(1 17 59 / 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease,
+          background-color 0.2s ease, border-color 0.3s ease;
+      }
+      @media (min-width: 640px) {
+        .vbtn {
+          height: 44px;
+          margin-top: 12px;
+          font-size: 14px;
+        }
+      }
+      .vbtn:hover {
+        transform: translateY(-2px);
+        border-color: rgb(var(--navy));
+        background: rgb(var(--navy));
+        box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.22),
+          0 6px 18px rgb(1 17 59 / 0.28), 0 0 0 3px rgb(21 46 77 / 0.1);
+      }
+      .vbtn.is-added {
+        background: rgb(var(--blue));
+        border-color: rgb(var(--blue));
+        color: rgb(var(--ink));
+      }
+      .vbtn-line {
+        background: #fff;
+        color: rgb(var(--ink));
+        box-shadow: none;
+      }
+      .vbtn-line:hover {
+        color: #fff;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .vcard,
+        .vcard .vimg,
+        .vbtn {
+          transition: none;
+        }
+        .vcard:hover,
+        .vbtn:hover,
+        .vcard:hover .vimg {
+          transform: none;
+        }
+      }
+      .compound-feature {
+        background-color: #e2e3ee;
+        background-image: linear-gradient(90deg, #e2e3ee 33%, transparent 67%),
+          url("assets/photo-ghk-cu.webp");
+        background-position: center, right 12% center;
+        background-size: cover, auto 123%;
+        background-repeat: no-repeat;
+      }
+      .feature-copy {
+        padding: clamp(65px, 8vw, 130px) 0;
+        max-width: 43%;
+      }
+      .feature-copy h2 {
+        font-weight: 700;
+        margin: 24px 0;
+      }
+      .feature-copy em {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        color: #254e79;
+      }
+      .feature-copy > p:not(.eyebrow) {
+        max-width: 35ch;
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      #explore {
+        background: radial-gradient(ellipse at 75% 60%, #193c59, #0c1829 68%);
+      }
+      #process header {
+        margin-left: 0;
+        text-align: left;
+      }
+      #process header p {
+        margin-left: 0;
+      }
+      #verify {
+        background: #e1eaf2;
+      }
+      #membership {
+        background: #f6f4ee;
+      }
+      #faq {
+        background: #fff;
+      }
+      #faqs > div {
+        border-radius: 0;
+        border-width: 0 0 1px;
+      }
+      section:has(#cta) {
+        padding: 0;
+        background: #101e37;
+      }
+      section:has(#cta) > .wrap {
+        background: transparent;
+      }
+      #cta {
+        border-radius: 0;
+        background: transparent;
+      }
+      @media (max-width: 640px) {
+        .compound-feature {
+          background-position: center, right -75px top 5px;
+          background-size: cover, auto 260px;
+        }
+        .feature-copy {
+          max-width: none;
+          padding: 55px 0 42px;
+        }
+        .feature-copy h2 {
+          max-width: 50%;
+        }
+        .feature-copy > p:not(.eyebrow) {
+          margin-top: 50px;
+        }
+        .toast {
+          bottom: 82px;
+        }
+        body > footer {
+          padding-bottom: 68px;
+        }
+      }
+      @media (min-width: 641px) {
+        .compound-feature {
+          background: #eee2d4 url("assets/trio-daylight.webp") center / cover
+            no-repeat;
+          min-height: 56.25vw;
+          display: grid;
+          align-items: center;
+        }
+        .feature-copy {
+          padding: 36px 0;
+          max-width: min(36vw, 430px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <!-- Age gate — full viewport (Elite Edge pattern), wording from peaklabpeptides.com -->
+    <div
+      class="gate off"
+      id="gate"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gate-h"
+    >
+      <div class="gate-visual">
+        <div class="vrain" aria-hidden="true">
+          <div class="vrain-col">
+            <div class="vrain-track">
+              <div class="vrain-strip">
+                <img src="assets/bpc-157.webp" alt="" loading="lazy" /><img
+                  src="assets/ghk-cu.webp"
+                  alt=""
+                  loading="lazy"
+                /><img src="assets/mots-c.webp" alt="" loading="lazy" /><img
+                  src="assets/glp-3r.webp"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+              <div class="vrain-strip">
+                <img src="assets/bpc-157.webp" alt="" loading="lazy" /><img
+                  src="assets/ghk-cu.webp"
+                  alt=""
+                  loading="lazy"
+                /><img src="assets/mots-c.webp" alt="" loading="lazy" /><img
+                  src="assets/glp-3r.webp"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="vrain-col">
+            <div class="vrain-track">
+              <div class="vrain-strip">
+                <img src="assets/ghk-cu.webp" alt="" loading="lazy" /><img
+                  src="assets/mots-c.webp"
+                  alt=""
+                  loading="lazy"
+                /><img src="assets/glp-3r.webp" alt="" loading="lazy" /><img
+                  src="assets/bpc-157.webp"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+              <div class="vrain-strip">
+                <img src="assets/ghk-cu.webp" alt="" loading="lazy" /><img
+                  src="assets/mots-c.webp"
+                  alt=""
+                  loading="lazy"
+                /><img src="assets/glp-3r.webp" alt="" loading="lazy" /><img
+                  src="assets/bpc-157.webp"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="vrain-col">
+            <div class="vrain-track">
+              <div class="vrain-strip">
+                <img src="assets/mots-c.webp" alt="" loading="lazy" /><img
+                  src="assets/glp-3r.webp"
+                  alt=""
+                  loading="lazy"
+                /><img src="assets/bpc-157.webp" alt="" loading="lazy" /><img
+                  src="assets/ghk-cu.webp"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+              <div class="vrain-strip">
+                <img src="assets/mots-c.webp" alt="" loading="lazy" /><img
+                  src="assets/glp-3r.webp"
+                  alt=""
+                  loading="lazy"
+                /><img src="assets/bpc-157.webp" alt="" loading="lazy" /><img
+                  src="assets/ghk-cu.webp"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="gate-visual-copy">
+          <p class="gate-visual-title">Precision. Quality.<br />Reliability.</p>
+          <span>For laboratory research use only.</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="gate-motion"
+        id="gateMotion"
+        aria-label="Pause vial animation"
+      >
+        <svg
+          id="gateMotionIcon"
+          width="14"
+          height="14"
+          viewBox="0 0 12 12"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <rect x="2" y="1" width="3" height="10" rx="1" />
+          <rect x="7" y="1" width="3" height="10" rx="1" />
+        </svg>
+      </button>
+      <div class="gate-card">
+        <div class="flex items-center gap-2.5">
+          <svg width="40" height="27" viewBox="0 0 36 24" aria-hidden="true">
+            <path d="M1 23 L13 7 L17 12 L23 3 L35 23 Z" fill="rgb(10 16 36)" />
+            <path
+              d="M23 3 L27.4 9.6 L24.6 8.5 L22.3 10.6 L20.4 7.9 Z"
+              fill="rgb(30 155 255)"
+            />
+          </svg>
+          <span class="leading-none"
+            ><span
+              class="block font-display font-extrabold text-[19px] tracking-[-0.01em]"
+              >PEAK LAB</span
+            ><span
+              class="block text-[9px] font-semibold tracking-[.42em] text-muted mt-1"
+              >PEPTIDES</span
+            ></span
+          >
+        </div>
+        <p class="eyebrow text-blue-deep mt-9 flex items-center gap-2">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 21s7-3.5 7-9V5l-7-2.5L5 5v7c0 5.5 7 9 7 9Z" />
+            <path d="m9 12 2 2 4-4" /></svg
+          >21+ · Research use only
+        </p>
+        <h2 id="gate-h" class="mt-4">Before you enter Peak Lab.</h2>
+        <p class="text-[15.5px] text-muted mt-4 leading-relaxed max-w-[45ch]">
+          Peak Lab Peptides supplies research-grade compounds for in vitro and
+          laboratory research only. Please confirm the following to continue.
+        </p>
+        <form id="gateForm" class="mt-6" novalidate>
+          <label class="gate-check"
+            ><input type="checkbox" class="check gate-req mt-0.5" />I confirm I
+            am 21 years of age or older.</label
+          >
+          <label class="gate-check"
+            ><input type="checkbox" class="check gate-req mt-0.5" /><span
+              >I confirm I am a qualified researcher purchasing for in vitro or
+              laboratory research only, not for human or veterinary use, and I
+              agree to the
+              <a
+                class="underline underline-offset-2"
+                href="https://peaklabpeptides.com/terms-of-use/"
+                >Terms</a
+              >
+              and
+              <a
+                class="underline underline-offset-2"
+                href="https://peaklabpeptides.com/disclaimer/"
+                >Disclaimer</a
+              >.</span
+            ></label
+          >
+          <label class="gate-check text-muted !text-[13px]"
+            ><input
+              type="checkbox"
+              class="check mt-0.5"
+              id="gateRemember"
+              checked
+            />Remember me on this device</label
+          >
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <a
+              href="https://www.google.com/"
+              class="btn btn-line"
+              rel="noopener noreferrer"
+              >Exit</a
+            >
+            <button type="submit" id="gateBtn" class="btn btn-ink" disabled>
+              Enter Peak Lab
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Announcement -->
+    <div class="ann bg-ink text-white/75">
+      <div
+        class="wrap h-full flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[.14em] uppercase"
+      >
+        <span class="dot-live !w-1.5 !h-1.5"></span>
+        <span>Same-day shipping before 6pm ET</span>
+        <span class="hidden sm:inline text-white/30">/</span>
+        <span class="hidden sm:inline">Free shipping on orders $200+</span>
+        <span class="hidden md:inline text-white/30">/</span>
+        <span class="hidden md:inline">Research use only</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header" id="siteHeader">
+      <div class="wrap">
+        <div
+          class="header-pill rounded-full h-[64px] pl-5 pr-2.5 flex items-center justify-between gap-4"
+        >
+          <a
+            href="#top"
+            class="flex items-center gap-2.5 min-h-[44px]"
+            aria-label="Peak Lab Peptides home"
+          >
+            <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true">
+              <path
+                d="M1 23 L13 7 L17 12 L23 3 L35 23 Z"
+                fill="rgb(10 16 36)"
+              />
+              <path
+                d="M23 3 L27.4 9.6 L24.6 8.5 L22.3 10.6 L20.4 7.9 Z"
+                fill="rgb(30 155 255)"
+              />
+            </svg>
+            <span class="leading-none">
+              <span
+                class="block font-display font-extrabold text-[17px] tracking-[-0.01em]"
+                >PEAK LAB</span
+              >
+              <span
+                class="block text-[8.5px] font-semibold tracking-[.42em] text-muted mt-1"
+                >PEPTIDES</span
+              >
+            </span>
+          </a>
+         
+          <nav class="hidden lg:flex items-center gap-0.5" aria-label="Primary">
+            <a class="nav-link" href="#shop">Shop</a>
+            <a class="nav-link" href="#explore">Compounds</a>
+            <a class="nav-link" href="#process">Peak Lab Standard</a>
+            <a class="nav-link" href="#verify">COAs</a>
+            <a class="nav-link" href="#membership">Membership</a>
+            <a class="nav-link" href="#faq">FAQ</a>
+          </nav>
+          <div class="flex items-center gap-2">
+            <a
+              href="tel:6055242800"
+              class="hidden sm:inline-flex items-center gap-2 h-11 px-4 rounded-full text-[14px] font-semibold border border-ink/10 hover:border-ink/30 transition-colors"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"
+                />
+              </svg>
+              <span class="tnum">605-524-2800</span>
+            </a>
+            <button
+              type="button"
+              id="cartBtn"
+              class="relative h-11 w-11 grid place-items-center rounded-full bg-ink text-white hover:bg-navy transition-colors"
+              aria-label="Open cart"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 7h12l-1 13H7L6 7Z" />
+                <path d="M9 7a3 3 0 0 1 6 0" />
+              </svg>
+              <span
+                id="cartCount"
+                class="cart-count tnum absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-blue text-ink text-[11px] font-bold grid place-items-center"
+                >0</span
+              >
+            </button>
+            <button
+              type="button"
+              id="menuBtn"
+              class="lg:hidden h-11 w-11 grid place-items-center rounded-full border border-ink/10"
+              aria-label="Open menu"
+              aria-expanded="false"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16M4 12h16M4 17h10" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ═══ HERO: copy left, three floating vials right ═══ -->
+      <section
+        class="hero relative isolate overflow-hidden -mt-[76px] pt-[76px]"
+        aria-labelledby="hero-h"
+      >
+        <div
+          class="wrap grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)] items-center gap-4 lg:gap-8 pt-10 sm:pt-14 lg:pt-8 pb-10 lg:pb-14 lg:min-h-[clamp(620px,calc(100svh-112px),820px)]"
+        >
+          <div class="hero-copy min-w-0 max-w-[640px]">
+            <span
+              class="badge inline-flex items-center gap-2.5 sm:gap-3 rounded-full pl-1.5 pr-4 py-1.5 text-[12.5px] sm:text-[13px] font-semibold text-ink"
+            >
+              <span
+                class="grid place-items-center h-8 w-8 rounded-full bg-ink shrink-0"
+              >
+                <svg
+                  width="18"
+                  height="12"
+                  viewBox="0 0 36 24"
+                  aria-hidden="true"
+                >
+                  <path d="M1 23 L13 7 L17 12 L23 3 L35 23 Z" fill="#fff" />
+                  <path
+                    d="M23 3 L27.4 9.6 L24.6 8.5 L22.3 10.6 L20.4 7.9 Z"
+                    fill="rgb(30 155 255)"
+                  />
+                </svg>
+              </span>
+              Precision. Quality. Reliability.
+            </span>
+
+            <h1
+              id="hero-h"
+              class="font-display mt-6 font-bold text-[clamp(2.3rem,9vw,4.4rem)] lg:text-[clamp(2.8rem,4.1vw,4.4rem)] leading-[1.02] tracking-[-0.045em]"
+            >
+              <span class="block">Research-grade peptides,</span>
+              <span class="block grad-text w-fit">third-party tested.</span>
+            </h1>
+
+            <p
+              class="mt-5 max-w-[46ch] text-[17px] sm:text-[19px] lg:text-[20px] leading-[1.55] text-ink/75"
+            >
+              Your trusted source for research-grade peptides at 99%+ certified
+              purity. Verified by independent US labs, shipped same day, without
+              the 60% markup.
+            </p>
+
+            <div class="mt-8 grid grid-cols-2 sm:flex gap-3 sm:gap-4">
+              <a href="#shop" class="btn btn-ink magnetic"
+                >Shop now
+                <span class="bubble" aria-hidden="true"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M7 17 17 7M8 7h9v9" /></svg></span
+              ></a>
+              <a href="#verify" class="btn btn-line magnetic">View COAs</a>
+            </div>
+
+            <ul
+              class="facts mt-9 grid grid-cols-3 max-w-[36rem]"
+              aria-label="Standards"
+            >
+              <li
+                class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
+              >
+                <svg
+                  class="draw shrink-0 text-blue-deep"
+                  width="40"
+                  height="40"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    pathLength="1"
+                    d="M15 5h10M17 5v10L8 31a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 32 31L23 15V5"
+                  />
+                  <path pathLength="1" d="M11 26h18" />
+                </svg>
+                <span class="min-w-0"
+                  ><strong
+                    class="block font-display text-[17px] xl:text-[20px] font-bold tracking-[-0.02em] whitespace-nowrap"
+                    >99%+</strong
+                  ><span class="block text-[13px] sm:text-sm text-ink/70"
+                    >Purity</span
+                  ></span
+                >
+              </li>
+              <li
+                class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
+              >
+                <svg
+                  class="draw shrink-0 text-blue-deep"
+                  width="40"
+                  height="40"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    pathLength="1"
+                    d="M20 36s13-6 13-16V8L20 3 7 8v12c0 10 13 16 13 16Z"
+                  />
+                  <path pathLength="1" d="m14 20 4 4 8-8" />
+                </svg>
+                <span class="min-w-0"
+                  ><strong
+                    class="block font-display text-[17px] xl:text-[20px] font-bold tracking-[-0.02em] whitespace-nowrap"
+                    >USA lab</strong
+                  ><span class="block text-[13px] sm:text-sm text-ink/70"
+                    >Verified</span
+                  ></span
+                >
+              </li>
+              <li
+                class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
+              >
+                <svg
+                  class="draw shrink-0 text-blue-deep"
+                  width="40"
+                  height="40"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path pathLength="1" d="M3 11h20v17H3zM23 17h8l5 6v5H23" />
+                  <circle pathLength="1" cx="10" cy="31" r="3" />
+                  <circle pathLength="1" cx="29" cy="31" r="3" />
+                </svg>
+                <span class="min-w-0"
+                  ><strong
+                    class="block font-display text-[17px] xl:text-[20px] font-bold tracking-[-0.02em] whitespace-nowrap"
+                    >Same day</strong
+                  ><span class="block text-[13px] sm:text-sm text-ink/70"
+                    >Shipping</span
+                  ></span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative min-w-0">
+            <div
+              class="stage"
+              id="stage"
+              role="group"
+              aria-roledescription="carousel"
+              aria-label="Featured compounds — use left and right arrow keys"
+              tabindex="0"
+            >
+              <div class="stage-disc" aria-hidden="true"></div>
+              <div class="stage-contact" aria-hidden="true"></div>
+            </div>
+            <div
+              class="picker mt-3 flex items-center justify-center gap-2 flex-wrap"
+              id="picker"
+              role="group"
+              aria-label="Choose a compound"
+            ></div>
+            <p class="mt-3 text-center text-[12px] text-muted hidden sm:block">
+              Click a vial, use ← → or swipe to rotate the lineup
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ SHOP ═══ -->
+      <section id="shop" class="bg-ground py-16 md:py-24 scroll-mt-24">
+        <div class="wrap">
+          <div class="reveal max-w-[640px] mb-8 md:mb-12">
+            <h2 class="h-section">Bestseller</h2>
+            <p
+              class="mt-3 text-muted text-[15.5px] sm:text-[17px] leading-relaxed"
+            >
+              Our most-ordered research peptides. 99%+ purity, third-party
+              tested and shipped same day.
+            </p>
+          </div>
+          <ul
+            class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-[15px]"
+            id="grid"
+          ></ul>
+
+          <div
+            class="reveal mt-10 rounded-[22px] bg-white border border-ink/[.07] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5 justify-between"
+          >
+            <div class="min-w-0">
+              <p class="font-display font-bold text-[18px] tracking-[-0.02em]">
+                125 products in the full catalog
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2" id="more"></div>
+            </div>
+            <a
+              href="https://peaklabpeptides.com/shop/"
+              class="btn btn-ink shrink-0 magnetic"
+              >Shop all peptides
+              <span class="bubble" aria-hidden="true"
+                ><svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 17 17 7M8 7h9v9" /></svg></span
+            ></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ EXPLORER (dark) ═══ -->
+      <section class="compound-feature" aria-labelledby="feature-heading">
+        <div class="wrap">
+          <div class="feature-copy">
+            <p class="eyebrow">Compound focus</p>
+            <h2 id="feature-heading">The lineup,<br /><em>up close.</em></h2>
+            <p>
+              Explore BPC-157, GHK-Cu and MOTS-c on the Peak Lab compound shelf.
+            </p>
+            <a href="#shop" class="btn btn-ink"
+              >Shop the lineup <span aria-hidden="true">&#8599;</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section
+        id="explore"
+        class="explorer relative isolate overflow-hidden text-white py-16 md:py-24 scroll-mt-24"
+      >
+        <div class="wrap">
+          <div
+            class="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-10 md:mb-12"
+          >
+            <h2 class="h-section reveal">
+              Inspect every compound,<br /><span class="grad-text-light"
+                >down to the vial.</span
+              >
+            </h2>
+            <p
+              class="reveal text-white/60 max-w-[38ch] text-[15px] leading-relaxed"
+            >
+              <span class="hidden lg:inline">Hover</span
+              ><span class="lg:hidden">Tap</span> a compound to load its record,
+              pick a size and add it to your cart.
+            </p>
+          </div>
+
+          <div
+            class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-5 lg:gap-6"
+          >
+            <div
+              class="grid grid-cols-2 gap-3 sm:gap-4 content-start"
+              id="xtiles"
+              role="group"
+              aria-label="Compounds"
+            ></div>
+
+            <article
+              class="xpanel relative rounded-[24px] overflow-hidden p-5 sm:p-7 lg:min-h-[560px]"
+            >
+              <div
+                class="xcode absolute -right-2 -bottom-4 text-[clamp(120px,19vw,260px)] select-none pointer-events-none"
+                id="xCode"
+                aria-hidden="true"
+              >
+                BPC
+              </div>
+              <div
+                class="relative grid sm:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] gap-6 h-full"
+              >
+                <div class="flex flex-col" id="xInfo" aria-live="polite">
+                  <div
+                    class="flex items-center gap-2 text-[10.5px] font-bold tracking-[.16em] uppercase text-white/55"
+                  >
+                    <span class="dot-live"></span
+                    ><span id="xIdx">Record 01 / 04</span>
+                  </div>
+                  <h3
+                    class="font-display text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold tracking-[-0.03em] leading-none mt-4"
+                    id="xName"
+                  >
+                    BPC-157
+                  </h3>
+                  <p
+                    class="text-blue mt-2 text-[14px] font-semibold"
+                    id="xClass"
+                  ></p>
+                  <p
+                    class="text-white/65 mt-4 text-[14.5px] leading-relaxed max-w-[44ch]"
+                    id="xDesc"
+                  ></p>
+                  <dl
+                    class="mt-5 divide-y divide-white/10 border-y border-white/10 text-[13.5px]"
+                    id="xSpecs"
+                  ></dl>
+                  <div class="mt-5">
+                    <p
+                      class="text-[11px] font-bold tracking-[.14em] uppercase text-white/50"
+                    >
+                      Size
+                    </p>
+                    <div class="mt-2 flex flex-wrap gap-2" id="xSizes"></div>
+                  </div>
+                  <div class="mt-auto pt-6 flex flex-wrap items-center gap-3">
+                    <span
+                      class="font-display text-[28px] font-bold tracking-[-0.03em] tnum mr-2"
+                      id="xPrice"
+                      >$29.73</span
+                    >
+                    <div
+                      class="inline-flex items-center h-12 rounded-full border border-white/15"
+                      role="group"
+                      aria-label="Quantity"
+                    >
+                      <button
+                        type="button"
+                        class="h-12 w-11 grid place-items-center text-white/70 hover:text-white text-lg"
+                        id="xMinus"
+                        aria-label="Decrease quantity"
+                      >
+                        −
+                      </button>
+                      <span class="tnum w-6 text-center font-semibold" id="xQty"
+                        >1</span
+                      >
+                      <button
+                        type="button"
+                        class="h-12 w-11 grid place-items-center text-white/70 hover:text-white text-lg"
+                        id="xPlus"
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-white !h-12 magnetic"
+                      id="xAdd"
+                    >
+                      Add to cart
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="relative grid place-items-center min-h-[300px] sm:min-h-0 order-first sm:order-none"
+                >
+                  <div
+                    class="absolute bottom-[4%] left-1/2 -translate-x-1/2 w-[70%] h-8 bg-[radial-gradient(closest-side,rgb(0_0_0/.55),transparent)]"
+                  ></div>
+                  <div
+                    class="absolute inset-[10%] rounded-full bg-[radial-gradient(closest-side,rgb(30_155_255/.22),transparent)]"
+                  ></div>
+                  <div
+                    class="xfloat relative h-[280px] sm:h-[86%] aspect-[423/900]"
+                  >
+                    <img
+                      id="xImg"
+                      src="assets/bpc-157.webp"
+                      alt=""
+                      class="h-full w-full object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,.45)]"
+                    />
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PROCESS / PEAK LAB STANDARD ═══ -->
+      <section
+        id="process"
+        class="process bg-white py-16 md:py-24 scroll-mt-24 relative overflow-hidden"
+      >
+        <div
+          class="absolute -top-40 -right-32 h-[480px] w-[480px] rounded-full bg-[rgb(214_232_250/.7)] blur-[110px] pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <div class="wrap relative">
+          <header
+            class="max-w-[860px] mx-auto text-center mb-10 md:mb-14 reveal"
+          >
+            <p class="eyebrow text-blue-deep">The Peak Lab Standard</p>
+            <h2 class="h-section mt-4">The life of a batch.</h2>
+            <p
+              class="mt-4 text-muted text-[15.5px] leading-relaxed max-w-[56ch] mx-auto"
+            >
+              Laboratory-grade purity, independently tested in US laboratories.
+              Here's how every batch gets from synthesis to your door. Pick a
+              stage, or let it play.
+            </p>
+          </header>
+
+          <div
+            class="grid lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] gap-5 lg:gap-8 items-stretch"
+          >
+            <div
+              class="grid gap-3 content-start"
+              role="tablist"
+              aria-label="Quality stages"
+              id="ptabs"
+            ></div>
+
+            <div
+              class="relative rounded-[24px] bg-ground border border-ink/[.06] overflow-hidden min-h-[360px] sm:min-h-[420px] lg:min-h-[520px]"
+              id="pstage"
+              role="tabpanel"
+              aria-live="polite"
+            >
+              <div
+                class="absolute top-5 left-5 right-5 flex items-center justify-between z-10"
+              >
+                <span class="eyebrow text-muted tnum" id="pLabel"
+                  >Stage 01 / 05</span
+                >
+                <button
+                  type="button"
+                  id="pToggle"
+                  class="h-10 px-4 rounded-full bg-white border border-ink/10 text-[13px] font-semibold inline-flex items-center gap-2 hover:border-ink/30 transition-colors"
+                  aria-label="Pause autoplay"
+                >
+                  <svg
+                    id="pIcon"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="1" width="3" height="10" rx="1" />
+                    <rect x="7" y="1" width="3" height="10" rx="1" />
+                  </svg>
+                  <span id="pToggleText">Pause</span>
+                </button>
+              </div>
+
+              <!-- 1 synthesis -->
+              <div class="pscene on">
+                <svg
+                  viewBox="0 0 400 240"
+                  class="w-full max-w-[480px]"
+                  aria-hidden="true"
+                >
+                  <g id="chain"></g>
+                  <text
+                    x="200"
+                    y="222"
+                    text-anchor="middle"
+                    font-family="Inter"
+                    font-size="12"
+                    font-weight="700"
+                    letter-spacing="2.4"
+                    fill="rgb(84 92 114)"
+                  >
+                    PRECISION SYNTHESIS
+                  </text>
+                </svg>
+              </div>
+              <!-- 2 internal QC -->
+              <div class="pscene">
+                <svg
+                  viewBox="0 0 400 260"
+                  class="w-full max-w-[480px]"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="110"
+                    y="20"
+                    width="60"
+                    height="190"
+                    rx="14"
+                    fill="#fff"
+                    stroke="rgb(10 16 36)"
+                    stroke-opacity=".15"
+                  />
+                  <clipPath id="col">
+                    <rect x="112" y="22" width="56" height="186" rx="12" />
+                  </clipPath>
+                  <g clip-path="url(#col)">
+                    <rect
+                      class="band"
+                      x="112"
+                      y="24"
+                      width="56"
+                      height="12"
+                      rx="3"
+                      fill="rgb(84 92 114)"
+                      fill-opacity=".35"
+                      style="--dl: 0s; --ty: 90px"
+                    />
+                    <rect
+                      class="band"
+                      x="112"
+                      y="24"
+                      width="56"
+                      height="16"
+                      rx="3"
+                      fill="rgb(30 155 255)"
+                      style="--dl: 0.25s; --ty: 160px"
+                    />
+                    <rect
+                      class="band"
+                      x="112"
+                      y="24"
+                      width="56"
+                      height="10"
+                      rx="3"
+                      fill="rgb(84 92 114)"
+                      fill-opacity=".25"
+                      style="--dl: 0.5s; --ty: 50px"
+                    />
+                  </g>
+                  <g font-family="Inter" font-size="13" font-weight="600">
+                    <circle
+                      cx="200"
+                      cy="70"
+                      r="5"
+                      fill="rgb(84 92 114)"
+                      fill-opacity=".3"
+                    />
+                    <text x="214" y="75" fill="rgb(84 92 114)">Impurities</text>
+                    <circle
+                      cx="200"
+                      cy="116"
+                      r="5"
+                      fill="rgb(84 92 114)"
+                      fill-opacity=".45"
+                    />
+                    <text x="214" y="121" fill="rgb(84 92 114)">
+                      By-products
+                    </text>
+                    <circle cx="200" cy="170" r="5" fill="rgb(30 155 255)" />
+                    <text x="214" y="175" fill="rgb(0 92 194)">
+                      Target peptide
+                    </text>
+                  </g>
+                  <text
+                    x="200"
+                    y="244"
+                    text-anchor="middle"
+                    font-family="Inter"
+                    font-size="12"
+                    font-weight="700"
+                    letter-spacing="2.4"
+                    fill="rgb(84 92 114)"
+                  >
+                    IN-HOUSE QUALITY CONTROL
+                  </text>
+                </svg>
+              </div>
+              <!-- 3 independent testing -->
+              <div class="pscene">
+                <div
+                  class="w-full max-w-[420px] rounded-2xl bg-white border border-ink/[.08] shadow-[0_30px_50px_-36px_rgb(10_16_36/.5)] p-5"
+                >
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="eyebrow text-muted">
+                      Bioviridian · College Station, TX
+                    </p>
+                  </div>
+                  <ul class="mt-4 space-y-3">
+                    <li
+                      class="chk flex items-center justify-between gap-4 rounded-xl bg-ground px-4 py-3.5"
+                      style="--i: 0"
+                    >
+                      <span class="font-semibold text-[14.5px]"
+                        >Purity · HPLC</span
+                      ><span
+                        class="tick grid place-items-center h-7 w-7 rounded-full bg-ink text-blue"
+                        ><svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 12 5 5L20 7" /></svg
+                      ></span>
+                    </li>
+                    <li
+                      class="chk flex items-center justify-between gap-4 rounded-xl bg-ground px-4 py-3.5"
+                      style="--i: 1"
+                    >
+                      <span class="font-semibold text-[14.5px]"
+                        >Identity · Mass spec</span
+                      ><span
+                        class="tick grid place-items-center h-7 w-7 rounded-full bg-ink text-blue"
+                        ><svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 12 5 5L20 7" /></svg
+                      ></span>
+                    </li>
+                    <li
+                      class="chk flex items-center justify-between gap-4 rounded-xl bg-ground px-4 py-3.5"
+                      style="--i: 2"
+                    >
+                      <span class="font-semibold text-[14.5px]"
+                        >≥ 99.00% minimum spec</span
+                      ><span
+                        class="tick grid place-items-center h-7 w-7 rounded-full bg-ink text-blue"
+                        ><svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 12 5 5L20 7" /></svg
+                      ></span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <!-- 4 COA published -->
+              <div class="pscene">
+                <div class="flex items-center gap-3 sm:gap-5">
+                  <div
+                    class="tag-l rounded-2xl bg-white border border-ink/[.08] p-4 w-[128px] sm:w-[170px] shadow-[0_24px_40px_-30px_rgb(10_16_36/.5)]"
+                  >
+                    <img
+                      src="assets/bpc-157.webp"
+                      alt=""
+                      class="h-24 mx-auto object-contain"
+                      loading="lazy"
+                    />
+                    <p class="eyebrow !text-[9.5px] text-muted mt-3">
+                      Vial lot
+                    </p>
+                    <p
+                      class="font-display font-bold mt-1 tracking-[-0.02em] text-[13px] sm:text-[15px] tnum"
+                    >
+                      BC-202607-001
+                    </p>
+                  </div>
+                  <div
+                    class="match grid place-items-center h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-ink text-blue shrink-0 shadow-[0_14px_30px_-12px_rgb(10_16_36/.6)]"
+                  >
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12 5 5L20 7" />
+                    </svg>
+                  </div>
+                  <div
+                    class="tag-r rounded-2xl bg-white border border-ink/[.08] p-4 w-[128px] sm:w-[170px] shadow-[0_24px_40px_-30px_rgb(10_16_36/.5)]"
+                  >
+                    <div
+                      class="h-24 rounded-lg bg-ground p-3 flex flex-col justify-between"
+                    >
+                      <div class="space-y-1.5">
+                        <i class="block h-1.5 w-3/4 rounded bg-ink/20"></i
+                        ><i class="block h-1.5 w-1/2 rounded bg-ink/10"></i>
+                      </div>
+                      <div>
+                        <div class="flex justify-between text-[10px] font-bold">
+                          <span class="text-muted">Purity</span
+                          ><span class="tnum">99.7%</span>
+                        </div>
+                        <div
+                          class="mt-1 h-1.5 rounded bg-ink/10 overflow-hidden"
+                        >
+                          <i class="block h-full w-[99.7%] bg-blue"></i>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="eyebrow !text-[9.5px] text-muted mt-3">COA lot</p>
+                    <p
+                      class="font-display font-bold mt-1 tracking-[-0.02em] text-[13px] sm:text-[15px] tnum"
+                    >
+                      BC-202607-001
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <!-- 5 same-day fulfillment -->
+              <div class="pscene">
+                <div class="w-full max-w-[440px] text-center">
+                  <div
+                    class="box-bob mx-auto grid place-items-center h-24 w-24 rounded-[22px] bg-white border border-ink/[.08] shadow-[0_24px_40px_-26px_rgb(10_16_36/.5)]"
+                  >
+                    <svg
+                      width="44"
+                      height="44"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="rgb(10 16 36)"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+                      <path d="m3 8 9 5 9-5M12 13v8" />
+                      <path d="m7.5 5.5 9 5" stroke="rgb(30 155 255)" />
+                    </svg>
+                  </div>
+                  <p
+                    class="font-display font-bold text-[22px] tracking-[-0.02em] mt-6"
+                  >
+                    Order before 6pm ET
+                  </p>
+                  <p class="text-[14px] text-muted mt-1">
+                    Monday to Saturday. It ships today, with tracking.
+                  </p>
+                  <div class="relative mt-8 mx-4">
+                    <div
+                      class="absolute left-4 right-4 top-4 h-[2px] bg-ink/10"
+                    >
+                      <i class="trk-fill block h-full bg-blue"></i>
+                    </div>
+                    <ol
+                      class="relative flex justify-between text-[11px] font-bold tracking-[.08em] uppercase"
+                    >
+                      <li class="flex flex-col items-center gap-2">
+                        <span
+                          class="trk-dot grid place-items-center h-8 w-8 rounded-full"
+                          style="--dl: 300ms"
+                          >1</span
+                        >Ordered
+                      </li>
+                      <li class="flex flex-col items-center gap-2">
+                        <span
+                          class="trk-dot grid place-items-center h-8 w-8 rounded-full"
+                          style="--dl: 900ms"
+                          >2</span
+                        >Shipped
+                      </li>
+                      <li class="flex flex-col items-center gap-2">
+                        <span
+                          class="trk-dot grid place-items-center h-8 w-8 rounded-full"
+                          style="--dl: 1500ms"
+                          >3</span
+                        >1–5 days
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ VERIFY / COA ═══ -->
+      <section id="verify" class="bg-ground py-16 md:py-24 scroll-mt-24">
+        <div
+          class="wrap grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center"
+        >
+          <div class="min-w-0">
+            <p class="eyebrow text-blue-deep reveal">
+              Certificates of analysis
+            </p>
+            <h2 class="h-section mt-4 reveal">Read the batch record.</h2>
+            <p
+              class="reveal mt-4 text-muted text-[15.5px] leading-relaxed max-w-[52ch]"
+            >
+              Every product is tested by an independent third-party laboratory,
+              and the results are published as the lab issues them. QR codes and
+              lot tracking give full batch traceability.
+            </p>
+
+            <article
+              class="console reveal mt-8 rounded-[22px] text-white overflow-hidden"
+              id="console"
+              aria-label="Batch lookup for BPC-157 lot BC-202607-001"
+            >
+              <header
+                class="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5"
+              >
+                <span
+                  class="flex items-center gap-2 text-[11px] font-semibold tracking-[.14em] uppercase text-white/70"
+                  ><span class="dot-live"></span>Batch lookup</span
+                >
+                <span
+                  class="text-[11px] text-white/45 font-semibold tracking-[.12em] uppercase"
+                  >Bioviridian</span
+                >
+              </header>
+              <div class="grid sm:grid-cols-[auto_minmax(0,1fr)] gap-6 p-5">
+                <div class="flex items-center gap-4 sm:flex-col sm:items-start">
+                  <div class="scanner" aria-hidden="true">
+                    <svg
+                      width="44"
+                      height="44"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="3" width="6" height="6" rx="1" />
+                      <rect x="15" y="3" width="6" height="6" rx="1" />
+                      <rect x="3" y="15" width="6" height="6" rx="1" />
+                      <path
+                        d="M15 15h2v2h-2zM19 15h2M15 19h2M19 19h2v2M21 15v2"
+                      />
+                    </svg>
+                    <span class="scan-line"></span
+                    ><span class="corner c-tl"></span
+                    ><span class="corner c-tr"></span
+                    ><span class="corner c-bl"></span
+                    ><span class="corner c-br"></span>
+                  </div>
+                  <div>
+                    <span
+                      class="block text-[10px] font-semibold tracking-[.14em] uppercase text-white/50"
+                      >Batch</span
+                    >
+                    <span
+                      class="caret tnum block mt-1 text-[15px] font-semibold tracking-wide min-h-[1.4em]"
+                      id="lotType"
+                    ></span>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <ol class="grid grid-cols-3">
+                    <li class="vstep relative">
+                      <span
+                        class="vdot relative z-[1] grid place-items-center h-6 w-6 rounded-full"
+                        ><svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 12 5 5L20 7" /></svg></span
+                      ><span
+                        class="vline absolute left-7 right-1 top-[11px] h-[2px] bg-white/10 overflow-hidden"
+                        ><i></i></span
+                      ><span
+                        class="block mt-2 text-[10.5px] font-semibold tracking-[.08em] uppercase text-white/70"
+                        >Scan QR</span
+                      >
+                    </li>
+                    <li class="vstep relative">
+                      <span
+                        class="vdot relative z-[1] grid place-items-center h-6 w-6 rounded-full"
+                        ><svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 12 5 5L20 7" /></svg></span
+                      ><span
+                        class="vline absolute left-7 right-1 top-[11px] h-[2px] bg-white/10 overflow-hidden"
+                        ><i></i></span
+                      ><span
+                        class="block mt-2 text-[10.5px] font-semibold tracking-[.08em] uppercase text-white/70"
+                        >Match lot</span
+                      >
+                    </li>
+                    <li class="vstep relative">
+                      <span
+                        class="vdot relative z-[1] grid place-items-center h-6 w-6 rounded-full"
+                        ><svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 12 5 5L20 7" /></svg></span
+                      ><span
+                        class="block mt-2 text-[10.5px] font-semibold tracking-[.08em] uppercase text-white/70"
+                        >Verified</span
+                      >
+                    </li>
+                  </ol>
+                  <div class="mt-6 flex items-center gap-5">
+                    <div class="relative h-[108px] w-[108px] shrink-0">
+                      <svg
+                        viewBox="0 0 120 120"
+                        class="h-full w-full -rotate-90"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="52"
+                          fill="none"
+                          stroke="rgb(255 255 255 / .1)"
+                          stroke-width="9"
+                        />
+                        <circle
+                          id="ring"
+                          class="ring-arc"
+                          cx="60"
+                          cy="60"
+                          r="52"
+                          fill="none"
+                          stroke="rgb(30 155 255)"
+                          stroke-width="9"
+                          stroke-linecap="round"
+                          stroke-dasharray="326.7"
+                          stroke-dashoffset="326.7"
+                        />
+                      </svg>
+                      <div
+                        class="absolute inset-0 grid place-items-center text-center"
+                      >
+                        <div>
+                          <div
+                            class="font-display text-[24px] font-bold tracking-[-0.03em] leading-none tnum"
+                          >
+                            99.7<span class="text-[14px] text-blue">%</span>
+                          </div>
+                          <div
+                            class="text-[9.5px] font-semibold tracking-[.14em] uppercase text-white/55 mt-1"
+                          >
+                            Purity
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <dl
+                      class="min-w-0 flex-1 space-y-2 text-[12.5px] sm:text-[13px]"
+                    >
+                      <div
+                        class="vrow flex justify-between gap-3 border-b border-dashed border-white/10 pb-2"
+                        style="--dl: 0ms"
+                      >
+                        <dt class="text-white/60">Compound</dt>
+                        <dd class="font-semibold">BPC-157</dd>
+                      </div>
+                      <div
+                        class="vrow flex justify-between gap-3 border-b border-dashed border-white/10 pb-2"
+                        style="--dl: 150ms"
+                      >
+                        <dt class="text-white/60">Method</dt>
+                        <dd class="font-semibold">HPLC + MS</dd>
+                      </div>
+                      <div
+                        class="vrow flex justify-between gap-3 border-b border-dashed border-white/10 pb-2"
+                        style="--dl: 300ms"
+                      >
+                        <dt class="text-white/60">Minimum spec</dt>
+                        <dd class="font-semibold tnum">99.00%</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+              <footer
+                class="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3.5 text-[11.5px] text-white/50"
+              >
+                <span class="tnum"
+                  >Tested July 23, 2026 · College Station, TX</span
+                >
+                <span
+                  class="inline-flex items-center gap-1.5 text-blue font-semibold shrink-0"
+                  ><svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m5 12 5 5L20 7" /></svg
+                  >Exceeds spec</span
+                >
+              </footer>
+            </article>
+
+            <form class="reveal mt-5" id="lotForm" novalidate>
+              <label for="lotInput" class="text-[14px] font-semibold"
+                >Look up a batch</label
+              >
+              <div
+                class="mt-2 flex items-center gap-2 rounded-full bg-white border border-ink/10 p-1.5 focus-within:border-ink/40 transition-colors"
+              >
+                <svg
+                  class="ml-3 shrink-0 text-muted"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  id="lotInput"
+                  name="lot"
+                  autocomplete="off"
+                  placeholder="e.g. BC-202607-001"
+                  class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] outline-none"
+                />
+                <button class="btn btn-ink !h-11 !px-5 !text-[14px] shrink-0">
+                  Find COA
+                </button>
+              </div>
+              <p
+                class="mt-3 text-[13.5px] min-h-[1.4em]"
+                id="lotMsg"
+                role="status"
+              ></p>
+            </form>
+          </div>
+
+          <div
+            class="doc-wrap relative min-h-[460px] sm:min-h-[560px] reveal"
+            style="--rd: 120ms"
+            id="docWrap"
+          >
+            <div
+              class="doc absolute right-0 top-[4%] w-[66%] sm:w-[64%] rounded-[18px] bg-white border border-ink/[.07] p-5 sm:p-6 rotate-[4deg] shadow-[0_40px_70px_-44px_rgb(10_16_36/.55)]"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <svg
+                    width="26"
+                    height="17"
+                    viewBox="0 0 36 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1 23 L13 7 L17 12 L23 3 L35 23 Z"
+                      fill="rgb(10 16 36)"
+                    /></svg
+                  ><span class="eyebrow !text-[9.5px] text-muted">COA</span>
+                </div>
+                <span
+                  class="text-[10px] font-bold tracking-[.14em] uppercase px-2.5 py-1 rounded-full bg-soft text-blue-deep"
+                  >Passed</span
+                >
+              </div>
+              <p
+                class="font-display text-[20px] font-bold tracking-[-0.02em] mt-4"
+              >
+                BPC-157
+              </p>
+              <p class="text-[12px] text-muted tnum">Batch BC-202607-001</p>
+              <div class="mt-4 space-y-2.5">
+                <div class="flex justify-between gap-3 text-[12.5px]">
+                  <span class="text-muted">Method</span
+                  ><span class="font-semibold">HPLC + MS</span>
+                </div>
+                <div class="flex justify-between gap-3 text-[12.5px]">
+                  <span class="text-muted">Laboratory</span
+                  ><span class="font-semibold">Bioviridian</span>
+                </div>
+                <div class="flex justify-between gap-3 text-[12.5px]">
+                  <span class="text-muted">Tested</span
+                  ><span class="font-semibold tnum">Jul 23, 2026</span>
+                </div>
+              </div>
+              <div class="mt-5 rounded-xl bg-ground p-4">
+                <div class="flex justify-between text-[12px] font-bold">
+                  <span
+                    class="text-muted uppercase tracking-[.12em] text-[10px]"
+                    >Purity</span
+                  ><span class="tnum">99.7%</span>
+                </div>
+                <div class="mt-2 h-2 rounded-full bg-ink/10 overflow-hidden">
+                  <i class="doc-bar block h-full rounded-full bg-blue"></i>
+                </div>
+                <div
+                  class="flex justify-between text-[10.5px] text-muted mt-1.5 tnum"
+                >
+                  <span>Min. spec 99.00%</span><span>Exceeds</span>
+                </div>
+              </div>
+              <a
+                href="https://peaklabpeptides.com/certificate-of-analysis/"
+                class="mt-5 inline-flex items-center gap-2 text-[13px] font-semibold text-blue-deep hover:underline underline-offset-4"
+                >Download COA
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg
+              ></a>
+            </div>
+            <div
+              class="absolute right-[4%] bottom-[6%] sm:bottom-[10%] h-[112px] w-[112px] rounded-full bg-ink text-white grid place-items-center shadow-[0_20px_40px_-20px_rgb(10_16_36/.7)]"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 100 100"
+                class="stamp-text absolute inset-0 h-full w-full"
+              >
+                <defs>
+                  <path
+                    id="circ"
+                    d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0"
+                  />
+                </defs>
+                <text
+                  font-family="Inter"
+                  font-size="9.2"
+                  font-weight="700"
+                  letter-spacing="3"
+                  fill="#fff"
+                >
+                  <textPath href="#circ">
+                    THIRD PARTY TESTED • USA LAB VERIFIED •
+                  </textPath>
+                </text>
+              </svg>
+              <svg width="30" height="20" viewBox="0 0 36 24">
+                <path d="M1 23 L13 7 L17 12 L23 3 L35 23 Z" fill="#fff" />
+                <path
+                  d="M23 3 L27.4 9.6 L24.6 8.5 L22.3 10.6 L20.4 7.9 Z"
+                  fill="rgb(30 155 255)"
+                />
+              </svg>
+            </div>
+            <img
+              src="assets/bpc-157.webp"
+              alt="BPC-157 vial beside its certificate of analysis"
+              class="absolute left-0 bottom-0 h-[70%] w-auto object-contain drop-shadow-[0_30px_26px_rgba(10,16,36,.28)]"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ MEMBERSHIP ═══ -->
+      <section id="membership" class="bg-ground py-16 md:py-24 scroll-mt-24">
+        <div class="wrap">
+          <div
+            class="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-10 md:mb-14"
+          >
+            <div class="reveal">
+              <p class="eyebrow text-blue-deep">Membership</p>
+              <h2 class="h-section mt-4">Price your next order.</h2>
+            </div>
+            <p class="reveal text-muted max-w-[40ch] leading-relaxed">
+              Members save 20% on every order site-wide, get priority restocks
+              and member support. Cancel anytime.
+            </p>
+          </div>
+
+          <div class="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-5">
+            <div class="grid sm:grid-cols-3 gap-4">
+              <article
+                class="tier reveal rounded-[22px] bg-white border border-ink/[.08] p-6 flex flex-col"
+              >
+                <p class="eyebrow text-muted">3-Month</p>
+                <p
+                  class="font-display text-[40px] font-bold tracking-[-0.04em] mt-3 tnum"
+                >
+                  $149
+                </p>
+                <p class="text-[13px] text-muted">Cancel anytime</p>
+                <ul class="mt-5 space-y-2.5 text-[14px] flex-1">
+                  <li class="flex gap-2">
+                    <span class="text-blue-deep">✓</span>20% off every order
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="text-blue-deep">✓</span>Priority restocks
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="text-blue-deep">✓</span>Member support
+                  </li>
+                </ul>
+                <a
+                  href="https://peaklabpeptides.com/members/"
+                  class="btn btn-line !h-12 mt-6 w-full"
+                  >Learn more</a
+                >
+              </article>
+              <article
+                class="tier tier-feature reveal rounded-[22px] text-white p-6 flex flex-col relative overflow-hidden"
+                style="--rd: 80ms"
+              >
+                <span
+                  class="absolute top-5 right-5 text-[10px] font-bold tracking-[.14em] uppercase px-2.5 py-1 rounded-full bg-blue text-ink"
+                  >Best value</span
+                >
+                <p class="eyebrow text-white/55">Yearly</p>
+                <p
+                  class="font-display text-[40px] font-bold tracking-[-0.04em] mt-3 tnum"
+                >
+                  $490<span
+                    class="text-[16px] text-white/50 font-semibold tracking-normal"
+                    >/yr</span
+                  >
+                </p>
+                <p class="text-[13px] text-white/55">
+                  2 months free · cancel anytime
+                </p>
+                <ul class="mt-5 space-y-2.5 text-[14px] flex-1 text-white/85">
+                  <li class="flex gap-2">
+                    <span class="text-blue">✓</span>20% off every order
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="text-blue">✓</span>Priority restocks
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="text-blue">✓</span>Member support
+                  </li>
+                </ul>
+                <a
+                  href="https://peaklabpeptides.com/members/"
+                  class="btn btn-white !h-12 mt-6 w-full"
+                  >Become a member</a
+                >
+              </article>
+              <article
+                class="tier reveal rounded-[22px] bg-white border border-ink/[.08] p-6 flex flex-col"
+                style="--rd: 160ms"
+              >
+                <p class="eyebrow text-muted">Lifetime</p>
+                <p
+                  class="font-display text-[32px] font-bold tracking-[-0.04em] mt-3 leading-[1.25]"
+                >
+                  Let's talk
+                </p>
+                <p class="text-[13px] text-muted">One membership, for good</p>
+                <ul class="mt-5 space-y-2.5 text-[14px] flex-1">
+                  <li class="flex gap-2">
+                    <span class="text-blue-deep">✓</span>Everything in Yearly
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="text-blue-deep">✓</span>Price-matching any
+                    online price
+                  </li>
+                </ul>
+                <a
+                  href="https://peaklabpeptides.com/contact-us/"
+                  class="btn btn-line !h-12 mt-6 w-full"
+                  >Contact us</a
+                >
+              </article>
+            </div>
+
+            <!-- savings calculator -->
+            <div
+              class="reveal rounded-[22px] bg-white border border-ink/[.08] p-6 flex flex-col"
+              style="--rd: 220ms"
+            >
+              <p class="font-display font-bold text-[20px] tracking-[-0.02em]">
+                Savings calculator
+              </p>
+              <p class="text-[13.5px] text-muted mt-1">
+                Drag to your typical order size.
+              </p>
+              <div class="mt-6 flex items-baseline justify-between">
+                <label for="calc" class="text-[13px] font-semibold text-muted"
+                  >Order size</label
+                ><span
+                  class="font-display text-[26px] font-bold tracking-[-0.03em] tnum"
+                  id="calcOrder"
+                  >$250</span
+                >
+              </div>
+              <input
+                id="calc"
+                type="range"
+                min="50"
+                max="1000"
+                step="10"
+                value="250"
+                class="calc mt-3"
+                aria-describedby="calcOut"
+              />
+              <div
+                class="mt-6 grid grid-cols-2 gap-3"
+                id="calcOut"
+                aria-live="polite"
+              >
+                <div class="rounded-2xl bg-ground p-4">
+                  <p
+                    class="text-[11px] font-bold tracking-[.12em] uppercase text-muted"
+                  >
+                    You save
+                  </p>
+                  <p
+                    class="font-display text-[26px] font-bold tracking-[-0.03em] text-blue-deep tnum mt-1"
+                    id="calcSave"
+                  >
+                    $50.00
+                  </p>
+                  <p class="text-[12px] text-muted">per order</p>
+                </div>
+                <div class="rounded-2xl bg-ground p-4">
+                  <p
+                    class="text-[11px] font-bold tracking-[.12em] uppercase text-muted"
+                  >
+                    3-Month pays off
+                  </p>
+                  <p
+                    class="font-display text-[26px] font-bold tracking-[-0.03em] tnum mt-1"
+                    id="calcPay"
+                  >
+                    3
+                  </p>
+                  <p class="text-[12px] text-muted" id="calcPayLbl">orders</p>
+                </div>
+              </div>
+              <p class="text-[11.5px] text-muted mt-4">
+                Based on 20% member savings against a $149 3-Month membership.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ FAQ ═══ -->
+      <section id="faq" class="bg-ground py-16 md:py-24 scroll-mt-24">
+        <div
+          class="wrap grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-10"
+        >
+          <div class="reveal">
+            <p class="eyebrow text-blue-deep">Questions</p>
+            <h2 class="h-section mt-4">Before you order.</h2>
+            <p class="mt-4 text-muted max-w-[40ch] leading-relaxed">
+              Text, call or email our US-based team. Never a bot, never a ticket
+              queue.
+            </p>
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href="sms:6055242800" class="btn btn-ink magnetic">Text us</a>
+              <a
+                href="mailto:support@peaklabpeptides.com"
+                class="btn btn-line magnetic"
+                >Email support</a
+              >
+            </div>
+            <p class="mt-4 text-[13.5px] text-muted tnum">
+              605-524-2800 · support@peaklabpeptides.com
+            </p>
+          </div>
+          <div class="space-y-3" id="faqs"></div>
+        </div>
+      </section>
+
+      <!-- ═══ CTA ═══ -->
+      <section class="bg-ground pb-16 md:pb-24">
+        <div class="wrap">
+          <div
+            class="cta relative overflow-hidden rounded-[28px] text-white px-6 sm:px-12 lg:px-16 pt-14 lg:py-20 grid lg:grid-cols-[1.1fr_1fr] gap-6 lg:gap-10 items-center"
+            id="cta"
+          >
+            <div class="relative z-[1] reveal">
+              <p class="eyebrow text-blue">Precision. Quality. Reliability.</p>
+              <h2 class="h-section mt-4">
+                We cut costs.<br /><span class="grad-text-light"
+                  >Not corners.</span
+                >
+              </h2>
+              <p
+                class="mt-5 text-white/65 text-[17px] max-w-[42ch] leading-relaxed"
+              >
+                99%+ purity guaranteed, without the 60% markup charged by other
+                suppliers. Free shipping on orders $200+.
+              </p>
+              <div class="mt-8 flex flex-wrap gap-3">
+                <a href="#shop" class="btn btn-white magnetic">Shop now</a>
+                <a href="#membership" class="btn btn-ghost-light magnetic"
+                  >Become a member</a
+                >
+              </div>
+            </div>
+            <div
+              class="relative h-[280px] sm:h-[360px] lg:h-[400px]"
+              aria-hidden="true"
+            >
+              <div
+                class="cta-vial h-[72%] left-[12%] rotate-[-12deg]"
+                data-d="-14"
+              >
+                <div class="cta-float h-full" style="--fd: -2s">
+                  <img
+                    src="assets/ghk-cu.webp"
+                    alt=""
+                    class="h-full w-auto drop-shadow-[0_30px_26px_rgba(0,0,0,.5)]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <div
+                class="cta-vial h-[72%] right-[12%] rotate-[12deg]"
+                data-d="-14"
+              >
+                <div class="cta-float h-full" style="--fd: -4.5s">
+                  <img
+                    src="assets/mots-c.webp"
+                    alt=""
+                    class="h-full w-auto drop-shadow-[0_30px_26px_rgba(0,0,0,.5)]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <div
+                class="cta-vial h-[92%] left-1/2 -translate-x-1/2 z-[1]"
+                data-d="20"
+              >
+                <div class="cta-float h-full">
+                  <img
+                    src="assets/bpc-157.webp"
+                    alt=""
+                    class="h-full w-auto drop-shadow-[0_30px_26px_rgba(0,0,0,.5)]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-ink text-white/70">
+      <div
+        class="wrap pt-14 pb-10 grid sm:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10"
+      >
+        <div class="sm:col-span-3 lg:col-span-1">
+          <div class="flex items-center gap-2.5 text-white">
+            <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true">
+              <path d="M1 23 L13 7 L17 12 L23 3 L35 23 Z" fill="#fff" />
+              <path
+                d="M23 3 L27.4 9.6 L24.6 8.5 L22.3 10.6 L20.4 7.9 Z"
+                fill="rgb(30 155 255)"
+              />
+            </svg>
+            <span class="font-display font-extrabold text-[17px]"
+              >PEAK LAB
+              <span class="font-medium text-white/50">PEPTIDES</span></span
+            >
+          </div>
+          <ul class="mt-6 space-y-2 text-[14px]">
+            <li>
+              <a
+                class="hover:text-white transition-colors tnum"
+                href="tel:6055242800"
+                >Call or text 605-524-2800</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="mailto:support@peaklabpeptides.com"
+                >support@peaklabpeptides.com</a
+              >
+            </li>
+            <li>Watertown, SD 57201</li>
+          </ul>
+          <div class="mt-5 flex gap-2">
+            <a
+              href="https://www.instagram.com/peaklabresearch/"
+              aria-label="Instagram"
+              class="h-11 w-11 grid place-items-center rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg
+            ></a>
+            <a
+              href="https://www.facebook.com/peaklabpeptides/"
+              aria-label="Facebook"
+              class="h-11 w-11 grid place-items-center rounded-full border border-white/15 hover:border-white/40 hover:text-white transition-colors"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8Z"
+                /></svg
+            ></a>
+          </div>
+        </div>
+        <nav aria-label="Company">
+          <p class="eyebrow text-white/40">Company</p>
+          <ul class="mt-4 space-y-2 text-[14px]">
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/peak-lab-standard/"
+                >Peak Lab Standard</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/about-me/"
+                >About us</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/contact-us/"
+                >Contact us</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/affiliates/"
+                >Affiliates</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/peak-lab-rewards/"
+                >Rewards</a
+              >
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Why Peak Lab">
+          <p class="eyebrow text-white/40">Why Peak Lab</p>
+          <ul class="mt-4 space-y-2 text-[14px]">
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/shop/"
+                >Shop all</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/certificate-of-analysis/"
+                >View COAs</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/shipping-delivery-policy/"
+                >Same-day ship</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/members/"
+                >Members</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/wholesale/"
+                >Wholesale</a
+              >
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Help and policies">
+          <p class="eyebrow text-white/40">Help &amp; policies</p>
+          <ul class="mt-4 space-y-2 text-[14px]">
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/my-account/"
+                >Account</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/refund_returns/"
+                >Refund policy</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/terms-of-use/"
+                >Terms</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/privacy-policy-2/"
+                >Privacy</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-white transition-colors"
+                href="https://peaklabpeptides.com/disclaimer/"
+                >Disclaimer</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap pb-8">
+        <p
+          class="text-[12px] leading-relaxed text-white/45 max-w-[110ch] border-t border-white/10 pt-6"
+        >
+          All products are for research and development use only. Not for human
+          consumption. These statements have not been evaluated by the FDA, and
+          products are not intended to diagnose, treat, cure or prevent any
+          disease. Peak Lab Peptides LLC is a chemical supplier, not a 503A
+          compounding pharmacy or 503B outsourcing facility. Products are sold
+          for research, laboratory or analytical purposes only.
+        </p>
+        <div
+          class="mt-6 flex flex-col sm:flex-row justify-between gap-2 text-[12.5px] text-white/45"
+        >
+          <span
+            >© <span id="yr">2026</span> Peak Lab Peptides. All rights
+            reserved.</span
+          ><span>Research use only. Not for human consumption.</span>
+        </div>
+      </div>
+    </footer>
+
+    <button type="button" id="miniCart" aria-controls="drawer">
+      <svg
+        aria-hidden="true"
+        width="18"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+      >
+        <path d="M4 8h16l-1 13H5L4 8Z M8 9V7a4 4 0 0 1 8 0v2" />
+      </svg>
+      Cart <span id="miniCount">0</span>
+    </button>
+    <!-- Cart drawer -->
+    <div class="scrim" id="scrim"></div>
+    <aside
+      class="drawer flex flex-col"
+      id="drawer"
+      aria-label="Cart"
+      aria-hidden="true"
+    >
+      <div
+        class="flex items-center justify-between px-6 h-[72px] border-b border-ink/10"
+      >
+        <p class="font-display font-bold text-[20px] tracking-[-0.02em]">
+          Your cart
+          <span class="text-muted font-medium tnum" id="drawerCount">(0)</span>
+        </p>
+        <button
+          type="button"
+          class="h-11 w-11 grid place-items-center rounded-full hover:bg-ground"
+          id="drawerClose"
+          aria-label="Close cart"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="px-6 py-4 border-b border-ink/[.07] bg-ground">
+        <p class="text-[13px] font-semibold" id="shipMsg">
+          Free shipping on orders $200+
+        </p>
+        <div class="mt-2 h-2 rounded-full bg-ink/10 overflow-hidden">
+          <i
+            class="ship-fill block h-full rounded-full bg-blue"
+            id="shipFill"
+            style="width: 0%"
+          ></i>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto px-6 py-2" id="lines"></div>
+      <div class="border-t border-ink/10 p-6">
+        <div class="flex justify-between text-[15px]">
+          <span class="text-muted">Subtotal</span
+          ><span
+            class="font-display font-bold text-[20px] tracking-[-0.02em] tnum"
+            id="subtotal"
+            >$0.00</span
+          >
+        </div>
+        <p class="text-[12px] text-muted mt-1 min-h-[1.2em]" id="subNote"></p>
+        <a
+          href="https://peaklabpeptides.com/shop/"
+          class="btn btn-ink w-full mt-4"
+          >Continue to the store</a
+        >
+        <p class="text-[12px] text-muted mt-3 text-center">
+          Preview cart. Checkout happens on peaklabpeptides.com.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Mobile menu -->
+    <div class="mmenu flex flex-col lg:hidden" id="mmenu" aria-hidden="true">
+      <div class="wrap flex items-center justify-between h-[88px]">
+        <span class="font-display font-extrabold text-[17px]">PEAK LAB</span>
+        <button
+          type="button"
+          class="h-11 w-11 grid place-items-center rounded-full border border-ink/10"
+          id="menuClose"
+          aria-label="Close menu"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav class="wrap flex-1 flex flex-col gap-1 pt-4" aria-label="Mobile">
+        <a
+          href="#shop"
+          class="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5"
+          >Shop</a
+        >
+        <a
+          href="#explore"
+          class="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5"
+          >Compounds</a
+        >
+        <a
+          href="#process"
+          class="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5"
+          >Peak Lab Standard</a
+        >
+        <a
+          href="#verify"
+          class="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5"
+          >COAs</a
+        >
+        <a
+          href="#membership"
+          class="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5"
+          >Membership</a
+        >
+        <a
+          href="#faq"
+          class="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5"
+          >FAQ</a
+        >
+      </nav>
+      <div class="wrap pb-8 text-[13px] text-muted">
+        <a href="tel:6055242800" class="tnum">605-524-2800</a> ·
+        support@peaklabpeptides.com
+      </div>
+    </div>
+
+    <!-- Quick view -->
+    <div
+      class="qv"
+      id="qv"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qvName"
+      aria-hidden="true"
+    >
+      <div
+        class="qv-card relative w-full max-w-[960px] overflow-y-auto rounded-[26px] bg-white grid md:grid-cols-2 shadow-[0_50px_100px_-40px_rgb(10_16_36/.7)]"
+      >
+        <button
+          type="button"
+          id="qvClose"
+          class="absolute top-4 right-4 z-[3] h-11 w-11 grid place-items-center rounded-full bg-white/90 border border-ink/10 hover:bg-ink hover:text-white transition-colors"
+          aria-label="Close quick view"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <div
+          class="qv-media relative aspect-square md:aspect-auto md:min-h-[540px] overflow-hidden bg-[#E2E3EE] cursor-zoom-in"
+        >
+          <img
+            id="qvImg"
+            src="assets/photo-bpc-157.webp"
+            alt=""
+            class="qv-img absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            class="absolute left-4 bottom-4 flex flex-wrap gap-1.5"
+            id="qvThumbs"
+          ></div>
+        </div>
+        <div class="p-6 sm:p-8 flex flex-col">
+          <div class="flex flex-wrap gap-1.5 pr-12" id="qvPills"></div>
+          <h3
+            id="qvName"
+            class="font-display text-[28px] font-bold tracking-[-0.03em] leading-none mt-5"
+          >
+            BPC-157
+          </h3>
+          <p
+            id="qvClass"
+            class="text-blue-deep text-[14px] font-semibold mt-2"
+          ></p>
+          <p
+            id="qvDesc"
+            class="text-muted text-[15px] leading-relaxed mt-4"
+          ></p>
+          <dl
+            class="mt-5 divide-y divide-ink/[.07] border-y border-ink/[.07] text-[13.5px]"
+            id="qvSpecs"
+          ></dl>
+          <p
+            class="text-[11px] font-bold tracking-[.14em] uppercase text-muted mt-5"
+          >
+            Size
+          </p>
+          <div class="mt-2 flex flex-wrap gap-2" id="qvSizes"></div>
+          <div class="mt-6 pt-2 flex flex-wrap items-center gap-3 mt-auto">
+            <span
+              id="qvPrice"
+              class="font-display text-[30px] font-bold tracking-[-0.03em] tnum mr-1"
+            ></span>
+            <div
+              class="inline-flex items-center h-12 rounded-full border border-ink/15"
+              role="group"
+              aria-label="Quantity"
+            >
+              <button
+                type="button"
+                class="h-12 w-11 grid place-items-center text-lg"
+                id="qvMinus"
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <span class="tnum w-6 text-center font-semibold" id="qvQty"
+                >1</span
+              >
+              <button
+                type="button"
+                class="h-12 w-11 grid place-items-center text-lg"
+                id="qvPlus"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <button type="button" class="btn btn-ink !h-12" id="qvAdd">
+              Add to cart
+            </button>
+            <a href="#" class="btn btn-line !h-12" id="qvLink">Full details</a>
+          </div>
+          <p class="text-[12px] text-muted mt-4">
+            For research use only. Not for human consumption.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <div
+        class="flex items-center gap-3 rounded-full bg-ink text-white pl-2 pr-5 py-2 shadow-[0_20px_40px_-20px_rgb(10_16_36/.8)] whitespace-nowrap"
+      >
+        <img
+          id="toastImg"
+          src="assets/bpc-157.webp"
+          alt=""
+          class="h-10 w-10 object-contain rounded-full bg-white/10"
+        />
+        <span class="text-[14px]"
+          ><b id="toastName">BPC-157</b> added to cart</span
+        >
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finePointer = matchMedia(
+          "(hover: hover) and (pointer: fine)"
+        ).matches;
+        document.documentElement.classList.add("js");
+        const $ = (s, r = document) => r.querySelector(s);
+        const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const money = (v) => `$${v.toFixed(2)}`;
+        $("#yr").textContent = new Date().getFullYear();
+        const store = {
+          get(k) {
+            try {
+              return localStorage.getItem(k);
+            } catch (e) {
+              return null;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, v);
+            } catch (e) {}
+          },
+        };
+
+        /* Age gate (remembered per browser; ?preview skips it for design review) */
+        const gate = $("#gate");
+        let sessionOk = null;
+        try {
+          sessionOk = sessionStorage.getItem("peak-age-ok");
+        } catch (e) {}
+        if (
+          !store.get("peak-age-ok") &&
+          !sessionOk &&
+          !/[?&]preview/.test(location.search)
+        ) {
+          gate.classList.remove("off");
+          document.body.style.overflow = "hidden";
+          const behind = [...document.body.children].filter(
+            (el) => el !== gate && el.tagName !== "SCRIPT"
+          );
+          behind.forEach((el) => {
+            el.inert = true;
+          });
+          const checks = $$(".gate-req"),
+            btn = $("#gateBtn");
+          checks.forEach((c) =>
+            c.addEventListener("change", () => {
+              btn.disabled = !checks.every((x) => x.checked);
+            })
+          );
+          checks[0].focus({ preventScroll: true });
+          const trap = (e) => {
+            if (e.key !== "Tab") return;
+            const f = $$("a[href], button:not([disabled]), input", gate).filter(
+              (el) => el.getClientRects().length
+            );
+            if (e.shiftKey && document.activeElement === f[0]) {
+              e.preventDefault();
+              f[f.length - 1].focus();
+            } else if (
+              !e.shiftKey &&
+              document.activeElement === f[f.length - 1]
+            ) {
+              e.preventDefault();
+              f[0].focus();
+            }
+          };
+          document.addEventListener("keydown", trap);
+          $("#gateMotion").addEventListener("click", () => {
+            const paused = gate.dataset.paused !== "true";
+            gate.dataset.paused = String(paused);
+            $("#gateMotion").setAttribute(
+              "aria-label",
+              paused ? "Resume vial animation" : "Pause vial animation"
+            );
+            $("#gateMotionIcon").innerHTML = paused
+              ? '<path d="M3 1.5v9l8-4.5z"/>'
+              : '<rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/>';
+          });
+          $("#gateForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!checks.every((x) => x.checked)) return;
+            if ($("#gateRemember").checked) store.set("peak-age-ok", "1");
+            else {
+              try {
+                sessionStorage.setItem("peak-age-ok", "1");
+              } catch (err) {}
+            }
+            gate.classList.add("off");
+            document.body.style.overflow = "";
+            behind.forEach((el) => {
+              el.inert = false;
+            });
+            document.removeEventListener("keydown", trap);
+          });
+        }
+
+        /* Catalog — prices from peaklabpeptides.com; null = not listed */
+        const P = [
+          {
+            id: "bpc",
+            name: "BPC-157",
+            code: "BPC",
+            img: "assets/bpc-157.webp",
+            photo: "assets/photo-bpc-157.webp",
+            cat: "peptides",
+            cls: "Body Protection Compound 157",
+            desc: "A research peptide supplied as a lyophilised powder. 99%+ purity, verified by HPLC and mass spectrometry at an independent US lab.",
+            sizes: [
+              { s: "5 mg", p: 29.73 },
+              { s: "10 mg", p: 48.58 },
+            ],
+            member: "$23.78–$38.86",
+            purity: "99.7% (batch BC-202607-001)",
+            url: "https://peaklabpeptides.com/products/bpc-157/",
+          },
+          {
+            id: "ghk",
+            name: "GHK-Cu",
+            code: "GHK",
+            img: "assets/ghk-cu.webp",
+            photo: "assets/photo-ghk-cu.webp",
+            cat: "peptides",
+            cls: "Copper tripeptide",
+            desc: "Copper peptide complex, supplied lyophilised for laboratory research. Third-party tested by HPLC and mass spectrometry.",
+            sizes: [{ s: "50 mg", p: null }],
+            from: 31.47,
+            to: 44.95,
+            purity: "99%+",
+            url: "https://peaklabpeptides.com/shop/",
+          },
+          {
+            id: "glp",
+            name: "GLP-3",
+            code: "GLP",
+            img: "assets/glp-3r.webp",
+            photo: "assets/photo-glp-3r.webp",
+            cat: "glps",
+            cls: "GLP research compound",
+            desc: "From the Peak Lab GLPs collection, supplied lyophilised for laboratory research and third-party tested.",
+            sizes: [{ s: "10 mg", p: null }],
+            purity: "99%+",
+            url: "https://peaklabpeptides.com/product-category/glps/",
+          },
+          {
+            id: "mots",
+            name: "MOTS-c",
+            code: "MOTS",
+            img: "assets/mots-c.webp",
+            photo: "assets/photo-mots-c.webp",
+            cat: "peptides",
+            cls: "Mitochondrial-derived peptide",
+            desc: "Mitochondrial-derived research peptide, supplied lyophilised. Independently tested by HPLC and mass spectrometry.",
+            sizes: [
+              { s: "10 mg", p: 36.98 },
+              { s: "40 mg", p: 110.93 },
+            ],
+            purity: "99%+",
+            url: "https://peaklabpeptides.com/shop/",
+          },
+        ];
+        const byId = Object.fromEntries(P.map((p) => [p.id, p]));
+        const fromPrice = (p) => {
+          const ps = p.sizes.map((x) => x.p).filter((x) => x != null);
+          return ps.length ? Math.min(...ps) : p.from ?? null;
+        };
+        const priceLabel = (p) => {
+          const f = fromPrice(p);
+          return f == null ? "See price in store" : `From ${money(f)}`;
+        };
+        const arrow =
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+        /* Header state + scroll progress */
+        const header = $("#siteHeader"),
+          prog = $("#progress");
+        let lastY = scrollY,
+          ticking = false;
+        function onScroll() {
+          const y = scrollY,
+            h = document.documentElement.scrollHeight - innerHeight;
+          prog.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+          header.classList.toggle("is-scrolled", y > 20);
+          if (y > 420 && y > lastY + 4) header.classList.add("is-hidden");
+          else if (y < lastY - 4 || y < 420)
+            header.classList.remove("is-hidden");
+          lastY = y;
+          ticking = false;
+        }
+        addEventListener(
+          "scroll",
+          () => {
+            if (!ticking) {
+              requestAnimationFrame(onScroll);
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        onScroll();
+
+        /* HERO lineup */
+        const stage = $("#stage"),
+          n = P.length;
+        const slotsFor = (s) => ({
+          [P[s].id]: "front",
+          [P[(s + n - 1) % n].id]: "left",
+          [P[(s + 1) % n].id]: "right",
+          [P[(s + 2) % n].id]: "hidden",
+        });
+        const arrival = {
+          front:
+            "--sx:70%;--sy:26%;--sa:14deg;--ss:.84;--ox:-10%;--oa:-1.2deg;--ad:120ms",
+          left: "--sx:-150%;--sa:-18deg;--ox:14%;--oa:2deg;--ad:0ms",
+          right: "--sx:150%;--sa:18deg;--ox:-14%;--oa:-2deg;--ad:60ms",
+          hidden: "--sx:0;--sa:0deg;--ox:0;--oa:0deg",
+        };
+        let sel = 0;
+        const initial = slotsFor(sel);
+        P.forEach((p, i) => {
+          const el = document.createElement("div");
+          el.className = "vial";
+          el.dataset.id = p.id;
+          el.dataset.slot = initial[p.id];
+          el.innerHTML = `<div class="vial-arrive" style="${
+            arrival[initial[p.id]]
+          }"><div class="vial-float" style="--fd:-${
+            i * 3.1
+          }s"><div class="vial-tilt"><img src="${p.img}" alt="${p.name} vial" ${
+            i === 0 ? 'fetchpriority="high"' : ""
+          }></div></div></div>`;
+          el.addEventListener("click", () => {
+            const s = el.dataset.slot;
+            if (s === "left") go(sel - 1);
+            if (s === "right") go(sel + 1);
+          });
+          stage.appendChild(el);
+        });
+        const picker = $("#picker");
+        P.forEach((p, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className =
+            "h-10 px-4 rounded-full border border-ink/15 bg-white text-[13px] font-semibold hover:border-ink/40";
+          b.textContent = p.name;
+          b.setAttribute("aria-pressed", String(i === sel));
+          b.addEventListener("click", () => go(i));
+          picker.appendChild(b);
+        });
+        function go(i) {
+          i = (i + n) % n;
+          if (i === sel) return;
+          sel = i;
+          const map = slotsFor(sel);
+          $$(".vial", stage).forEach(
+            (v) => (v.dataset.slot = map[v.dataset.id])
+          );
+          $$("button", picker).forEach((b, k) =>
+            b.setAttribute("aria-pressed", String(k === sel))
+          );
+        }
+        stage.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            go(sel + 1);
+            e.preventDefault();
+          }
+          if (e.key === "ArrowLeft") {
+            go(sel - 1);
+            e.preventDefault();
+          }
+        });
+        let sx = null;
+        stage.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "mouse") sx = e.clientX;
+        });
+        stage.addEventListener("pointerup", (e) => {
+          if (sx !== null) {
+            const dx = e.clientX - sx;
+            if (Math.abs(dx) > 40) go(sel + (dx < 0 ? 1 : -1));
+            sx = null;
+          }
+        });
+        if (finePointer && !reduce) {
+          stage.addEventListener("pointermove", (e) => {
+            const r = stage.getBoundingClientRect();
+            stage.style.setProperty(
+              "--px",
+              ((e.clientX - r.left) / r.width - 0.5) * 2
+            );
+            stage.style.setProperty(
+              "--py",
+              ((e.clientY - r.top) / r.height - 0.5) * 2
+            );
+          });
+          stage.addEventListener("pointerleave", () => {
+            stage.style.setProperty("--px", 0);
+            stage.style.setProperty("--py", 0);
+          });
+        }
+
+        /* Cart — keyed by product + size */
+        let cart = {};
+        try {
+          cart = JSON.parse(store.get("peak-cart2") || "{}") || {};
+        } catch (e) {
+          cart = {};
+        }
+        const save = () => store.set("peak-cart2", JSON.stringify(cart));
+        const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
+        function renderCart(bump) {
+          const c = count(),
+            cc = $("#cartCount");
+          $("#miniCount").textContent = c;
+          cc.textContent = c;
+          $("#drawerCount").textContent = `(${c})`;
+          if (bump) {
+            cc.classList.remove("bump");
+            void cc.offsetWidth;
+            cc.classList.add("bump");
+          }
+          const keys = Object.keys(cart).filter(
+            (k) => cart[k] > 0 && byId[k.split("|")[0]]
+          );
+          let sub = 0,
+            unpriced = 0;
+          $("#lines").innerHTML = keys.length
+            ? keys
+                .map((k) => {
+                  const [id, size] = k.split("|");
+                  const p = byId[id];
+                  const v = p.sizes.find((x) => x.s === size) || p.sizes[0];
+                  if (v.p != null) sub += v.p * cart[k];
+                  else unpriced += cart[k];
+                  return `<div class="flex items-center gap-4 py-4 border-b border-ink/[.07]">
+        <div class="h-20 w-16 rounded-xl bg-ground grid place-items-center shrink-0"><img src="${
+          p.img
+        }" alt="" class="h-[85%] object-contain"></div>
+        <div class="flex-1 min-w-0"><p class="font-display font-bold tracking-[-0.02em]">${
+          p.name
+        }</p><p class="text-[13px] text-muted tnum">${v.s} · ${
+                    v.p != null ? money(v.p) : "Price in store"
+                  }</p>
+          <div class="mt-2 inline-flex items-center h-9 rounded-full border border-ink/15"><button type="button" class="h-9 w-9" data-dec="${k}" aria-label="Decrease ${
+                    p.name
+                  }">−</button><span class="tnum w-5 text-center text-[14px] font-semibold">${
+                    cart[k]
+                  }</span><button type="button" class="h-9 w-9" data-inc="${k}" aria-label="Increase ${
+                    p.name
+                  }">+</button></div></div>
+        <div class="text-right"><p class="font-semibold tnum text-[14px]">${
+          v.p != null ? money(v.p * cart[k]) : "—"
+        }</p><button type="button" class="mt-2 text-[12.5px] text-muted hover:text-ink underline underline-offset-4" data-rm="${k}">Remove</button></div>
+      </div>`;
+                })
+                .join("")
+            : `<div class="grid place-items-center text-center py-16"><div><div class="mx-auto h-16 w-16 rounded-full bg-ground grid place-items-center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div><p class="mt-4 font-semibold">Your cart is empty</p><p class="text-[14px] text-muted mt-1">Add a compound to get started.</p></div></div>`;
+          $("#subtotal").textContent = money(sub);
+          $("#subNote").textContent = unpriced
+            ? `+ ${unpriced} item${unpriced > 1 ? "s" : ""} priced in store`
+            : "";
+          const left = 200 - sub;
+          $("#shipFill").style.width = `${Math.min(100, sub / 2)}%`;
+          $("#shipMsg").textContent =
+            sub === 0
+              ? "Free shipping on orders $200+"
+              : left > 0
+              ? `You're ${money(left)} away from free shipping`
+              : "Free shipping unlocked";
+        }
+        $("#lines").addEventListener("click", (e) => {
+          const t = e.target.closest("button");
+          if (!t) return;
+          if (t.dataset.inc) cart[t.dataset.inc]++;
+          if (t.dataset.dec)
+            cart[t.dataset.dec] = Math.max(0, cart[t.dataset.dec] - 1);
+          if (t.dataset.rm) delete cart[t.dataset.rm];
+          Object.keys(cart).forEach((k) => {
+            if (!cart[k]) delete cart[k];
+          });
+          save();
+          renderCart();
+        });
+        let toastT;
+        function add(id, size, q = 1) {
+          const p = byId[id];
+          size = size || p.sizes[0].s;
+          const k = `${id}|${size}`;
+          cart[k] = (cart[k] || 0) + q;
+          save();
+          renderCart(true);
+          $("#toastImg").src = p.img;
+          $("#toastName").textContent = `${q > 1 ? q + " × " : ""}${
+            p.name
+          } ${size}`;
+          const t = $("#toast");
+          t.classList.add("on");
+          clearTimeout(toastT);
+          toastT = setTimeout(() => t.classList.remove("on"), 2400);
+        }
+        const drawer = $("#drawer"),
+          scrim = $("#scrim");
+        function openDrawer(on) {
+          drawer.classList.toggle("on", on);
+          scrim.classList.toggle("on", on);
+          drawer.setAttribute("aria-hidden", String(!on));
+          document.body.style.overflow = on ? "hidden" : "";
+          if (on) setTimeout(() => $("#drawerClose").focus(), 50);
+        }
+        $("#miniCart").addEventListener("click", () => openDrawer(true));
+        $("#cartBtn").addEventListener("click", () => openDrawer(true));
+        $("#drawerClose").addEventListener("click", () => openDrawer(false));
+        scrim.addEventListener("click", () => openDrawer(false));
+        renderCart();
+
+        /* Mobile menu */
+        const mm = $("#mmenu");
+        function openMenu(on) {
+          mm.classList.toggle("on", on);
+          mm.setAttribute("aria-hidden", String(!on));
+          $("#menuBtn").setAttribute("aria-expanded", String(on));
+          document.body.style.overflow = on ? "hidden" : "";
+        }
+        $("#menuBtn").addEventListener("click", () => openMenu(true));
+        $("#menuClose").addEventListener("click", () => openMenu(false));
+        $$(".mlink").forEach((a) =>
+          a.addEventListener("click", () => openMenu(false))
+        );
+        addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeQV();
+            openDrawer(false);
+            openMenu(false);
+          }
+        });
+
+        /* Shop grid with size selector */
+        const grid = $("#grid");
+        const eye =
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const cardPrice = (p, v) =>
+          v.p != null
+            ? money(v.p)
+            : p.from
+            ? `<span class="text-[12px] sm:text-[13px] font-semibold text-muted">From</span> ${money(
+                p.from
+              )}`
+            : '<span class="text-[14px] sm:text-[15px] font-semibold text-muted">Price pending</span>';
+        grid.innerHTML = P.map((p, i) => {
+          const canAdd = p.sizes[0].p != null || p.from != null;
+          const pills =
+            p.sizes.length > 1
+              ? p.sizes
+                  .slice(0, 2)
+                  .map(
+                    (v, k) =>
+                      `<button type="button" class="vpill" data-size="${
+                        v.s
+                      }" aria-pressed="${k === 0}" title="${v.s}">${v.s.replace(
+                        " ",
+                        ""
+                      )}</button>`
+                  )
+                  .join("")
+              : `<span class="vpill is-on" aria-current="true" title="${
+                  p.sizes[0].s
+                }">${p.sizes[0].s.replace(" ", "")}</span>`;
+          return `
+    <li class="reveal min-w-0" data-cat="${p.cat}" style="--rd:${i * 90}ms">
+      <article class="vcard group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] sm:rounded-[26px]" data-card="${
+        p.id
+      }">
+        <div class="relative z-10 flex h-full min-w-0 flex-col rounded-[21px] sm:rounded-[25px] bg-white p-1.5 sm:p-2.5">
+          <div class="relative aspect-square overflow-hidden rounded-[18px] sm:rounded-[22px] bg-[#E2E3EE]">
+            <a href="${p.url}" aria-label="View ${
+            p.name
+          }" class="relative block h-full w-full">
+              <img src="${p.photo}" alt="${
+            p.name
+          } vial, Peak Lab Peptides" loading="lazy" class="vimg h-full w-full object-cover">
+            </a>
+            <span class="vbadge absolute top-2 left-2 sm:top-3 sm:left-3 z-20"><span class="h-1.5 w-1.5 rounded-full bg-blue"></span>${
+              p.purity.startsWith("99.7") ? "99.7% tested" : "99%+ purity"
+            }</span>
+            <button type="button" class="vqv absolute top-2 right-2 sm:top-3 sm:right-3 z-20 grid place-items-center h-8 w-8 sm:h-9 sm:w-9 rounded-full" data-qv="${
+              p.id
+            }" aria-label="Quick view ${p.name}">${eye}</button>
+          </div>
+          <div class="flex min-w-0 flex-1 flex-col px-1 pt-2 pb-1 sm:px-1.5 sm:pt-4 sm:pb-1.5">
+            <a href="${p.url}" class="block">
+              <h3 class="vtitle min-h-[36px] sm:min-h-[42px] text-[15px] sm:text-base md:text-lg leading-[1.25] font-semibold tracking-[-0.03em] text-ink">${
+                p.name
+              }</h3>
+            </a>
+            <div class="mt-1 sm:mt-0 min-h-[24px] sm:min-h-[32px] flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-hidden" role="group" aria-label="${
+              p.name
+            } size">${pills}</div>
+            <div class="mt-auto pt-2 sm:pt-3">
+              <div class="flex min-h-[34px] sm:min-h-[42px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:pt-3">
+                <span class="text-[16px] sm:text-[19px] font-bold text-ink tnum" data-price>${cardPrice(
+                  p,
+                  p.sizes[0]
+                )}</span>
+              </div>
+              ${
+                canAdd
+                  ? `<button type="button" class="vbtn" data-add="${p.id}" aria-label="Add ${p.name} to cart">Add to Cart</button>`
+                  : `<a href="${p.url}" class="vbtn vbtn-line">View in store</a>`
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+    </li>`;
+        }).join("");
+        grid.addEventListener("click", (e) => {
+          const card = e.target.closest("[data-card]");
+          if (!card) return;
+          const p = byId[card.dataset.card];
+          const chip = e.target.closest("[data-size]");
+          if (chip) {
+            $$("[data-size]", card).forEach((c) =>
+              c.setAttribute("aria-pressed", String(c === chip))
+            );
+            const v = p.sizes.find((x) => x.s === chip.dataset.size);
+            const pe = $("[data-price]", card);
+            pe.innerHTML = `<span class="price-swap">${cardPrice(p, v)}</span>`;
+          }
+          const a = e.target.closest("[data-add]");
+          if (a) {
+            const on = $('[data-size][aria-pressed="true"]', card);
+            add(p.id, on ? on.dataset.size : null);
+            a.classList.add("is-added");
+            a.innerHTML =
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Added';
+            clearTimeout(a._t);
+            a._t = setTimeout(() => {
+              a.classList.remove("is-added");
+              a.textContent = "Add to Cart";
+            }, 1400);
+          }
+          const q = e.target.closest("[data-qv]");
+          if (q) {
+            const on = $('[data-size][aria-pressed="true"]', card);
+            openQV(
+              p.id,
+              on ? p.sizes.findIndex((x) => x.s === on.dataset.size) : 0,
+              q
+            );
+          }
+        });
+        const filts = $$("#filters .filt");
+        const paintFilters = () =>
+          filts.forEach((x) => {
+            const on = x.getAttribute("aria-selected") === "true";
+            x.className = `filt h-10 px-4 rounded-full text-[13.5px] font-semibold transition-colors ${
+              on ? "bg-ink text-white" : "text-ink/70 hover:text-ink"
+            }`;
+          });
+        filts.forEach((b) =>
+          b.addEventListener("click", () => {
+            filts.forEach((x) =>
+              x.setAttribute("aria-selected", String(x === b))
+            );
+            paintFilters();
+            const f = b.dataset.f;
+            $$("#grid > li").forEach((li) => {
+              const show = f === "all" || li.dataset.cat === f;
+              li.style.display = show ? "" : "none";
+              if (show && !reduce) {
+                li.classList.remove("in");
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => li.classList.add("in"))
+                );
+              }
+            });
+          })
+        );
+        paintFilters();
+        const more = [
+          "TB-500",
+          "Wolverine Stack",
+          "KLOW Blend",
+          "GLOW Blend",
+          "Epithalon",
+          "NAD+",
+          "Ipamorelin",
+          "CJC-1295 + Ipamorelin",
+          "Semax",
+          "Selank",
+          "Tesamorelin",
+          "Research Atomizers",
+          "10-Vial Kits",
+        ];
+        $("#more").innerHTML = more
+          .map(
+            (m) =>
+              `<a href="https://peaklabpeptides.com/shop/" class="h-9 px-3.5 inline-flex items-center rounded-full bg-ground text-[13px] font-semibold text-ink/80 hover:bg-ink hover:text-white transition-colors">${m}</a>`
+          )
+          .join("");
+
+        /* Quick view */
+        const qv = $("#qv");
+        let qvId = null,
+          qvS = 0,
+          qvQ = 1,
+          qvReturn = null;
+        function paintQV() {
+          const p = byId[qvId],
+            v = p.sizes[qvS];
+          $("#qvPrice").innerHTML = `<span class="price-swap">${
+            v.p != null
+              ? money(v.p)
+              : p.from
+              ? `<span class="text-[15px] text-muted font-semibold font-sans tracking-normal">From</span> ${money(
+                  p.from
+                )}`
+              : '<span class="text-[17px] text-muted font-semibold font-sans tracking-normal">See store</span>'
+          }</span>`;
+          $$("[data-qs]", qv).forEach((b, k) =>
+            b.setAttribute("aria-pressed", String(k === qvS))
+          );
+        }
+        function openQV(id, sIdx = 0, from) {
+          const p = byId[id];
+          qvId = id;
+          qvS = Math.max(0, sIdx);
+          qvQ = 1;
+          qvReturn = from || null;
+          $("#qvImg").src = p.photo;
+          $("#qvImg").alt = `${p.name} vial, Peak Lab Peptides`;
+          $("#qvName").textContent = p.name;
+          $("#qvClass").textContent = p.cls;
+          $("#qvDesc").textContent = p.desc;
+          $("#qvQty").textContent = 1;
+          $("#qvPills").innerHTML = `${
+            id === "bpc"
+              ? '<span class="pill bg-blue text-ink">Bestseller</span>'
+              : ""
+          }<span class="pill bg-soft text-blue-deep">${
+            p.purity.startsWith("99.7") ? "99.7% tested" : "99%+ purity"
+          }</span><span class="pill bg-ground text-ink">HPLC + MS</span><span class="pill bg-ink text-white">COA</span>`;
+          $("#qvSpecs").innerHTML = [
+            ["Purity", p.purity],
+            ["Lab", "Bioviridian · College Station, TX"],
+            ["Form", "Lyophilised powder"],
+            ["Storage", "−20°C (−4°F) long term"],
+            ...(p.member ? [["Member price", p.member]] : []),
+          ]
+            .map(
+              ([k, v]) =>
+                `<div class="flex justify-between gap-4 py-2.5"><dt class="text-muted">${k}</dt><dd class="font-semibold text-right tnum">${v}</dd></div>`
+            )
+            .join("");
+          $("#qvSizes").innerHTML = p.sizes
+            .map(
+              (v, k) =>
+                `<button type="button" class="size-chip h-10 px-4 rounded-full border border-ink/15 text-[13.5px] font-semibold tnum" data-qs="${k}" aria-pressed="${
+                  k === qvS
+                }">${v.s}</button>`
+            )
+            .join("");
+          $("#qvThumbs").innerHTML = P.map(
+            (x) =>
+              `<button type="button" data-qt="${
+                x.id
+              }" class="h-14 w-14 rounded-xl overflow-hidden border-2 ${
+                x.id === id ? "border-ink" : "border-white/70"
+              } bg-white transition-colors" aria-label="Quick view ${
+                x.name
+              }"><img src="${
+                x.photo
+              }" alt="" class="h-full w-full object-cover"></button>`
+          ).join("");
+          $("#qvLink").href = p.url;
+          paintQV();
+          qv.classList.add("on");
+          qv.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          setTimeout(() => $("#qvClose").focus(), 60);
+        }
+        function closeQV() {
+          if (!qv.classList.contains("on")) return;
+          qv.classList.remove("on");
+          qv.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+          if (qvReturn) qvReturn.focus();
+        }
+        $("#qvClose").addEventListener("click", closeQV);
+        qv.addEventListener("click", (e) => {
+          if (e.target === qv) closeQV();
+          const s2 = e.target.closest("[data-qs]");
+          if (s2) {
+            qvS = +s2.dataset.qs;
+            paintQV();
+          }
+          const t = e.target.closest("[data-qt]");
+          if (t) openQV(t.dataset.qt, 0, qvReturn);
+        });
+        $("#qvMinus").addEventListener("click", () => {
+          qvQ = Math.max(1, qvQ - 1);
+          $("#qvQty").textContent = qvQ;
+        });
+        $("#qvPlus").addEventListener("click", () => {
+          qvQ = Math.min(20, qvQ + 1);
+          $("#qvQty").textContent = qvQ;
+        });
+        $("#qvAdd").addEventListener("click", () => {
+          add(qvId, byId[qvId].sizes[qvS].s, qvQ);
+          closeQV();
+        });
+        const media = $(".qv-media");
+        if (finePointer) {
+          media.addEventListener("pointermove", (e) => {
+            const r = media.getBoundingClientRect();
+            $("#qvImg").style.transformOrigin = `${
+              ((e.clientX - r.left) / r.width) * 100
+            }% ${((e.clientY - r.top) / r.height) * 100}%`;
+          });
+        }
+
+        /* Explorer */
+        const xt = $("#xtiles");
+        xt.innerHTML = P.map(
+          (p, i) => `
+    <button type="button" class="xtile p-4 sm:p-5 min-h-[150px] sm:min-h-[210px] flex flex-col" data-x="${i}" aria-pressed="${
+            i === 0
+          }">
+      <span class="bar"></span>
+      <span class="flex justify-between text-[10.5px] font-bold tracking-[.16em] uppercase text-white/45 gap-2"><span class="tnum">0${
+        i + 1
+      }</span><span class="hidden sm:inline tnum normal-case tracking-normal text-[12px]">${priceLabel(
+            p
+          )}</span></span>
+      <span class="flex items-end justify-between gap-2 mt-auto">
+        <span class="min-w-0"><span class="block font-display font-black text-[clamp(26px,4vw,46px)] tracking-[-0.04em] leading-none" style="font-variation-settings:'wdth' 118">${
+          p.code
+        }</span><span class="block text-[12.5px] text-white/55 mt-2">${
+            p.name
+          }</span></span>
+        <img src="${
+          p.img
+        }" alt="" class="xthumb h-16 sm:h-24 w-auto object-contain" loading="lazy">
+      </span>
+    </button>`
+        ).join("");
+        let xi = -1,
+          xq = 1,
+          xs = 0;
+        function paintXPrice() {
+          const p = P[xi],
+            v = p.sizes[xs];
+          const el = $("#xPrice");
+          el.innerHTML = `<span class="price-swap">${
+            v.p != null
+              ? money(v.p)
+              : p.from
+              ? `<span class="text-[14px] font-semibold text-white/55 font-sans tracking-normal">From</span> ${money(
+                  p.from
+                )}`
+              : '<span class="text-[16px] font-semibold text-white/65 font-sans tracking-normal">See store</span>'
+          }</span>`;
+        }
+        function setX(i) {
+          if (i < 0 || i === xi) return;
+          xi = i;
+          xq = 1;
+          xs = 0;
+          $("#xQty").textContent = xq;
+          const p = P[i];
+          $$(".xtile", xt).forEach((t, k) =>
+            t.setAttribute("aria-pressed", String(k === i))
+          );
+          $("#xIdx").textContent = `Record 0${i + 1} / 0${n}`;
+          $("#xName").textContent = p.name;
+          $("#xClass").textContent = p.cls;
+          $("#xDesc").textContent = p.desc;
+          $("#xCode").textContent = p.code;
+          $("#xSpecs").innerHTML = [
+            ["Purity", p.purity],
+            ["Testing", "HPLC + MS · Bioviridian"],
+            ["Form", "Lyophilised powder"],
+            ["Storage", "−20°C (−4°F) long term"],
+            ...(p.member ? [["Member price", p.member]] : []),
+          ]
+            .map(
+              ([k, v]) =>
+                `<div class="flex justify-between gap-4 py-2.5"><dt class="text-white/55">${k}</dt><dd class="font-semibold text-right tnum">${v}</dd></div>`
+            )
+            .join("");
+          $("#xSizes").innerHTML = p.sizes
+            .map(
+              (v, k) =>
+                `<button type="button" class="size-chip size-chip-dark h-9 px-4 rounded-full border border-white/20 text-[13px] font-semibold tnum" data-xs="${k}" aria-pressed="${
+                  k === 0
+                }">${v.s}</button>`
+            )
+            .join("");
+          paintXPrice();
+          const img = $("#xImg");
+          img.src = p.img;
+          img.alt = `${p.name} vial`;
+          [
+            [img, "swap-vial"],
+            [$("#xInfo"), "swap-in"],
+            [$("#xCode"), "swap-in"],
+          ].forEach(([el, c]) => {
+            el.classList.remove(c);
+            void el.offsetWidth;
+            el.classList.add(c);
+          });
+        }
+        $("#xSizes").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-xs]");
+          if (!b) return;
+          xs = +b.dataset.xs;
+          $$("[data-xs]").forEach((c) =>
+            c.setAttribute("aria-pressed", String(c === b))
+          );
+          paintXPrice();
+        });
+        xt.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-x]");
+          if (b) setX(+b.dataset.x);
+        });
+        xt.addEventListener("focusin", (e) => {
+          const b = e.target.closest("[data-x]");
+          if (b) setX(+b.dataset.x);
+        });
+        if (finePointer)
+          xt.addEventListener("pointerover", (e) => {
+            const b = e.target.closest("[data-x]");
+            if (b) setX(+b.dataset.x);
+          });
+        $("#xMinus").addEventListener("click", () => {
+          xq = Math.max(1, xq - 1);
+          $("#xQty").textContent = xq;
+        });
+        $("#xPlus").addEventListener("click", () => {
+          xq = Math.min(20, xq + 1);
+          $("#xQty").textContent = xq;
+        });
+        $("#xAdd").addEventListener("click", () =>
+          add(P[xi].id, P[xi].sizes[xs].s, xq)
+        );
+        setX(0);
+
+        /* Process stepper */
+        const steps = [
+          {
+            t: "Precision synthesis",
+            d: "Each compound is synthesised to sequence, lyophilised and sealed with a sterility plug and safety cap.",
+            icon: '<path d="M4 12h4M16 12h4"/><circle cx="12" cy="12" r="4"/><circle cx="3" cy="12" r="1.2"/><circle cx="21" cy="12" r="1.2"/>',
+          },
+          {
+            t: "In-house quality control",
+            d: "Every batch passes internal QC before a sample ever leaves for outside testing.",
+            icon: '<rect x="9" y="3" width="6" height="18" rx="2"/><path d="M9 8h6M9 14h6"/>',
+          },
+          {
+            t: "Independent US lab testing",
+            d: "Samples go to Bioviridian in College Station, TX for HPLC purity and mass-spec identity.",
+            icon: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>',
+          },
+          {
+            t: "COA published",
+            d: "Results are posted unedited, as issued, with QR codes and lot tracking for full batch traceability.",
+            icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+          },
+          {
+            t: "Same-day fulfillment",
+            d: "Orders before 6pm ET, Monday to Saturday, ship the same day with tracking. Most arrive in 1–5 business days.",
+            icon: '<path d="M3 7h12v10H3zM15 11h4l2 3v3h-6"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+          },
+        ];
+        const ptabs = $("#ptabs"),
+          proc = $(".process");
+        ptabs.innerHTML = steps
+          .map(
+            (s, i) => `
+    <button type="button" role="tab" class="ptab p-4 sm:p-5 flex items-start gap-4" aria-selected="${
+      i === 0
+    }" data-p="${i}">
+      <span class="pico grid place-items-center h-11 w-11 rounded-full bg-ground text-ink shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
+        s.icon
+      }</svg></span>
+      <span class="min-w-0 flex-1"><span class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-[18px] tracking-[-0.02em]">${
+        s.t
+      }</span><span class="text-[10.5px] font-bold tracking-[.16em] uppercase text-muted tnum">0${
+              i + 1
+            }</span></span><span class="pdesc"><span><span class="block text-[14px] text-muted pt-1.5 leading-relaxed">${
+              s.d
+            }</span></span></span></span>
+      <span class="pbar"><i></i></span>
+    </button>`
+          )
+          .join("");
+        let cs = "";
+        const cy = (i) => 104 + (i % 2 ? -26 : 26),
+          cx = (i) => 46 + i * 44;
+        for (let i = 0; i < 8; i++) {
+          if (i)
+            cs += `<line class="res" style="--i:${i}" x1="${cx(
+              i - 1
+            )}" y1="${cy(i - 1)}" x2="${cx(i)}" y2="${cy(
+              i
+            )}" stroke="rgb(10 16 36)" stroke-opacity=".22" stroke-width="3"/>`;
+          cs += `<circle class="res" style="--i:${i}" cx="${cx(i)}" cy="${cy(
+            i
+          )}" r="17" fill="${
+            i === 7 ? "rgb(30 155 255)" : "#fff"
+          }" stroke="rgb(10 16 36)" stroke-opacity=".2"/>`;
+        }
+        $("#chain").innerHTML = cs;
+        let pi = 0,
+          playing = !reduce,
+          inView = false;
+        function setP(i) {
+          pi = (i + steps.length) % steps.length;
+          $$(".ptab", ptabs).forEach((t, k) => {
+            t.setAttribute("aria-selected", String(k === pi));
+            const bar = $(".pbar > i", t);
+            bar.className = "";
+            void bar.offsetWidth;
+            if (k === pi) bar.className = playing ? "run" : "done";
+          });
+          $$(".pscene").forEach((s, k) => s.classList.toggle("on", k === pi));
+          $("#pLabel").textContent = `Stage 0${pi + 1} / 0${steps.length}`;
+        }
+        ptabs.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-p]");
+          if (b) setP(+b.dataset.p);
+        });
+        ptabs.addEventListener("animationend", (e) => {
+          if (e.animationName === "fillbar" && playing) setP(pi + 1);
+        });
+        function setPlaying(on) {
+          playing = on;
+          $("#pToggleText").textContent = on ? "Pause" : "Play";
+          $("#pToggle").setAttribute(
+            "aria-label",
+            on ? "Pause autoplay" : "Play autoplay"
+          );
+          $("#pIcon").innerHTML = on
+            ? '<rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/>'
+            : '<path d="M3 1.5v9l8-4.5z"/>';
+          setP(pi);
+        }
+        $("#pToggle").addEventListener("click", () => setPlaying(!playing));
+        const syncPause = (hover) =>
+          proc.classList.toggle("paused", !inView || hover);
+        $("#pstage").addEventListener("pointerenter", () => syncPause(true));
+        $("#pstage").addEventListener("pointerleave", () => syncPause(false));
+        new IntersectionObserver(
+          ([e]) => {
+            inView = e.isIntersecting;
+            syncPause(false);
+          },
+          { threshold: 0.25 }
+        ).observe(proc);
+        proc.classList.add("paused");
+        setPlaying(playing);
+
+        /* Verification console (real batch from the BPC-157 product page) */
+        const consoleEl = $("#console"),
+          lotText = "BC-202607-001";
+        let ran = false;
+        function runConsole() {
+          if (ran) return;
+          ran = true;
+          const lt = $("#lotType"),
+            vs = $$(".vstep", consoleEl),
+            fin = () => {
+              $("#ring").style.strokeDashoffset = 326.7 * (1 - 0.997);
+              consoleEl.classList.add("done");
+            };
+          if (reduce) {
+            lt.textContent = lotText;
+            vs.forEach((v) => v.classList.add("on"));
+            fin();
+            return;
+          }
+          let k = 0;
+          const typer = setInterval(() => {
+            lt.textContent = lotText.slice(0, ++k);
+            if (k >= lotText.length) {
+              clearInterval(typer);
+              vs.forEach((v, i) =>
+                setTimeout(() => v.classList.add("on"), 300 + i * 550)
+              );
+              setTimeout(fin, 300 + vs.length * 550);
+            }
+          }, 75);
+        }
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(
+            ([e], o) => {
+              if (e.isIntersecting) {
+                runConsole();
+                o.disconnect();
+              }
+            },
+            { threshold: 0.35 }
+          ).observe(consoleEl);
+          new IntersectionObserver(
+            ([e], o) => {
+              if (e.isIntersecting) {
+                $("#docWrap").classList.add("in");
+                o.disconnect();
+              }
+            },
+            { threshold: 0.3 }
+          ).observe($("#docWrap"));
+        } else {
+          runConsole();
+          $("#docWrap").classList.add("in");
+        }
+        $("#lotForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const v = $("#lotInput").value.trim(),
+            m = $("#lotMsg");
+          if (!v) {
+            m.className = "mt-3 text-[13.5px] min-h-[1.4em] text-[#B42318]";
+            m.textContent = "Enter the batch number printed on your vial.";
+            $("#lotInput").focus();
+            return;
+          }
+          m.className = "mt-3 text-[13.5px] min-h-[1.4em] text-muted";
+          m.textContent = "Searching…";
+          const safe = v.replace(/[<>&"']/g, "");
+          setTimeout(() => {
+            if (safe.toUpperCase() === lotText)
+              m.innerHTML = `<span class="text-ink font-semibold">Found:</span> BPC-157, batch ${lotText}: 99.7% purity, HPLC + MS, Bioviridian. <a class="text-blue-deep font-semibold underline underline-offset-4" href="https://peaklabpeptides.com/certificate-of-analysis/">Download COA</a>`;
+            else
+              m.innerHTML = `Batch <b class="text-ink">${safe}</b> isn't in this preview. <a class="text-blue-deep font-semibold underline underline-offset-4" href="https://peaklabpeptides.com/certificate-of-analysis/">Browse all published COAs</a> or <a class="text-blue-deep font-semibold underline underline-offset-4" href="mailto:support@peaklabpeptides.com?subject=COA%20request%20${encodeURIComponent(
+                safe
+              )}">request a COA</a>.`;
+          }, 700);
+        });
+
+        /* Savings calculator */
+        const calc = $("#calc");
+        function paintCalc() {
+          const v = +calc.value,
+            save = v * 0.2,
+            orders = Math.ceil(149 / save);
+          calc.style.setProperty("--fill", `${((v - 50) / 950) * 100}%`);
+          $("#calcOrder").textContent = `$${v}`;
+          $("#calcSave").textContent = money(save);
+          $("#calcPay").textContent = orders;
+          $("#calcPayLbl").textContent = orders === 1 ? "order" : "orders";
+        }
+        calc.addEventListener("input", paintCalc);
+        paintCalc();
+
+        /* FAQ */
+        const faqs = [
+          [
+            "What is this peptide intended for?",
+            "Laboratory and research use only. Our products are not for human, medical, therapeutic or veterinary use.",
+          ],
+          [
+            "Is the peptide sterile?",
+            "Yes. Products are sterile and sealed with a sterility plug and safety cap.",
+          ],
+          [
+            "How is product quality verified?",
+            "Every batch goes through internal quality control, then third-party testing at Bioviridian in Texas before it ships. COAs are posted to the site as soon as we receive them.",
+          ],
+          [
+            "What purity can I expect?",
+            "99% or higher. Period. The expected purity is listed on each product page and its COA.",
+          ],
+          [
+            "How long does shipping take?",
+            "Orders placed before 6pm ET, Monday to Saturday, ship the same day. Most US orders arrive in 1–5 business days, and you'll get a tracking email.",
+          ],
+          [
+            "Do you ship internationally?",
+            "No. We currently ship within the United States only.",
+          ],
+          [
+            "What payment methods do you accept?",
+            "All major credit cards and Zelle.",
+          ],
+          [
+            "How should I store the peptide?",
+            "Store lyophilised powder at −20°C (−4°F) long term and reconstituted solutions at 2–8°C. Most unreconstituted peptides have a 2-year expiration.",
+          ],
+          [
+            "Can I return my order?",
+            "For the safety of our researchers and the integrity of our products, we can't accept returns. If your order arrives damaged, email support@peaklabpeptides.com with your order number and photos.",
+          ],
+        ];
+        $("#faqs").innerHTML = faqs
+          .map(
+            ([q, a], i) => `
+    <div class="faq reveal rounded-[18px] border border-ink/[.07] bg-white/60 ${
+      i === 0 ? "open" : ""
+    }" style="--rd:${i * 50}ms">
+      <button type="button" class="w-full flex items-center justify-between gap-5 text-left px-5 sm:px-6 py-5 min-h-[44px]" aria-expanded="${
+        i === 0
+      }" aria-controls="fa${i}" id="fq${i}">
+        <span class="font-display font-bold text-[17px] sm:text-[18px] tracking-[-0.02em]">${q}</span>
+        <span class="pm grid place-items-center h-9 w-9 rounded-full bg-ground shrink-0 text-[20px] leading-none" aria-hidden="true">+</span>
+      </button>
+      <div class="faq-a" id="fa${i}" role="region" aria-labelledby="fq${i}"><div><p class="px-5 sm:px-6 pb-5 text-[15px] text-muted leading-relaxed max-w-[62ch]">${a}</p></div></div>
+    </div>`
+          )
+          .join("");
+        $("#faqs").addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const f = b.parentElement,
+            open = !f.classList.contains("open");
+          $$(".faq").forEach((x) => {
+            x.classList.remove("open");
+            $("button", x).setAttribute("aria-expanded", "false");
+          });
+          if (open) {
+            f.classList.add("open");
+            b.setAttribute("aria-expanded", "true");
+          }
+        });
+
+        /* Pointer niceties */
+        if (finePointer && !reduce) {
+          $$(".magnetic").forEach((b) => {
+            b.addEventListener("pointermove", (e) => {
+              const r = b.getBoundingClientRect();
+              b.style.transform = `translate(${
+                (e.clientX - r.left - r.width / 2) * 0.16
+              }px, ${(e.clientY - r.top - r.height / 2) * 0.26}px)`;
+            });
+            b.addEventListener("pointerleave", () => {
+              b.style.transform = "";
+            });
+          });
+          $$(".tilt").forEach((c) => {
+            c.addEventListener("pointermove", (e) => {
+              const r = c.getBoundingClientRect();
+              const x = (e.clientX - r.left) / r.width - 0.5,
+                y = (e.clientY - r.top) / r.height - 0.5;
+              c.style.transform = `perspective(900px) rotateY(${
+                x * 7
+              }deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+            });
+            c.addEventListener("pointerleave", () => {
+              c.style.transform = "";
+            });
+          });
+          const cta = $("#cta");
+          cta.addEventListener("pointermove", (e) => {
+            const r = cta.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5,
+              y = (e.clientY - r.top) / r.height - 0.5;
+            $$(".cta-vial", cta).forEach((v) => {
+              const d = +v.dataset.d;
+              v.style.translate = `${x * d}px ${y * d}px`;
+            });
+          });
+          cta.addEventListener("pointerleave", () =>
+            $$(".cta-vial", cta).forEach((v) => (v.style.translate = ""))
+          );
+        }
+
+        /* Reveal on scroll */
+        if (!reduce && "IntersectionObserver" in window) {
+          const io = new IntersectionObserver(
+            (es) =>
+              es.forEach((e) => {
+                if (e.isIntersecting) {
+                  e.target.classList.add("in");
+                  io.unobserve(e.target);
+                }
+              }),
+            { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+          );
+          $$(".reveal").forEach((el) => io.observe(el));
+        } else $$(".reveal").forEach((el) => el.classList.add("in"));
+      })();
+    </script>
+  </body>
+</html>
