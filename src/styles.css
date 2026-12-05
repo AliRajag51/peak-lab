@@ -1241,7 +1241,7 @@ input[type="range"].calc::-moz-range-thumb {
   right: 0;
   bottom: 0;
   z-index: 95;
-  width: min(440px, 100vw);
+  width: min(380px, 100vw);
   background: #fff;
   transform: translateX(104%);
   visibility: hidden;
