@@ -4,6 +4,8 @@ import { useSite } from "../SiteContext";
 
 export default function MiniCart() {
   const { count, setDrawerOpen } = useSite();
+  // Stays hidden until something is in the cart, then slides in.
+  const hidden = count === 0;
 
   return (
     <button
@@ -11,8 +13,10 @@ export default function MiniCart() {
       id="miniCart"
       aria-controls="drawer"
       aria-label={`Open cart, ${count} items`}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
       onClick={() => setDrawerOpen(true)}
-      className="btn btn-ink group !gap-2 !px-4 !py-2.5"
+      className={`btn btn-ink group !gap-2 !px-4 !py-2.5${hidden ? " is-empty" : ""}`}
     >
       <ShoppingBag
         size={18}
