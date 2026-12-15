@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Check, Plus, ShoppingBag } from "lucide-react";
 import { useSite } from "../SiteContext";
+import { SaleBadge, WasPrice } from "./ProductBits";
 import { newArrivals, money } from "../data/products";
 
 /* One card in the moving row. Hovering the row pauses it, and the hovered
@@ -27,10 +28,11 @@ function ArrivalCard({ product, hidden }) {
               alt={hidden ? "" : `${product.name}, Peak Lab Peptides`}
               loading="lazy"
               draggable="false"
-              className={`arrival-img${product.blend ? " mix-blend-multiply" : ""}`}
+              className="arrival-img"
             />
           </a>
           <span className="arrival-new">New</span>
+          <SaleBadge variant={first} className="absolute right-2.5 top-2.5" />
 
           <button
             type="button"
@@ -65,6 +67,7 @@ function ArrivalCard({ product, hidden }) {
             <span className="tnum text-[16px] font-bold tracking-tight sm:text-[17px]">
               {money(first.price)}
             </span>
+            <WasPrice variant={first} className="text-[12.5px]" />
             <span className="text-[12px] text-muted">· {first.size}</span>
           </p>
         </div>

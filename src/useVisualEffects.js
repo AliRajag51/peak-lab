@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-export default function useVisualEffects() {
+export default function useVisualEffects(path) {
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -31,5 +31,5 @@ export default function useVisualEffects() {
       }
     }
     return () => cleanup.forEach(fn => fn());
-  }, []);
+  }, [path]);
 }

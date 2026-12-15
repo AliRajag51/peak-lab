@@ -13,7 +13,7 @@ export default function FinalCta() {
       <div className="cta-band relative isolate mx-auto max-w-7xl overflow-hidden">
         <span aria-hidden="true" className="cta-corner cta-corner-left">
           <img
-            src="/assets/GHK-CU Peak Lab Vial Mockup-vial.png"
+            src="/assets/vials/ghk-cu-50mg.webp"
             alt=""
             loading="lazy"
             className="cta-vial"
@@ -22,7 +22,7 @@ export default function FinalCta() {
         </span>
         <span aria-hidden="true" className="cta-corner cta-corner-right">
           <img
-            src="/assets/BPC 157 Peptide Vial Mockup-vial.png"
+            src="/assets/vials/bpc-157-5mg.webp"
             alt=""
             loading="lazy"
             className="cta-vial"

@@ -194,7 +194,7 @@ export default function Hero() {
             aria-label="Choose a compound"
           >
             {products.map((product, index) =>
-              product.id === "glp" ? null : (
+              (
               <button
                 key={product.id}
                 type="button"

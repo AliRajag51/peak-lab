@@ -36,6 +36,7 @@ const footerLinks = [
   {
     title: "Support",
     links: [
+      ["Track order", "/track-order", true],
       ["Shipping information", "/shipping-delivery-policy/"],
       ["Refund policy", "/refund_returns/"],
       ["Terms of use", "/terms-of-use/"],
@@ -254,10 +255,10 @@ export default function Footer() {
                 </h3>
 
                 <ul className="mt-5 space-y-3.5">
-                  {links.map(([label, href]) => (
+                  {links.map(([label, href, local]) => (
                     <li key={label}>
                       <a
-                        href={`${baseUrl}${href}`}
+                        href={local ? href : `${baseUrl}${href}`}
                         className="inline-block text-[15px] font-medium text-ink/90 transition-all duration-200 hover:translate-x-1 hover:text-blue"
                       >
                         {label}

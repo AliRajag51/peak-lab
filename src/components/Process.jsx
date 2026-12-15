@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import {
   BadgePercent,
   Headset,
@@ -15,6 +15,7 @@ import {
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import useDispatchClock from "../useDispatchClock";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,44 +27,6 @@ const SAMPLE_LOT = {
   method: "HPLC + MS",
   purity: "99.7%",
 };
-
-/* Same-day dispatch cut-off: 6pm ET, Monday to Saturday. */
-function useDispatchClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
-      weekday: "short",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      hourCycle: "h23",
-    })
-      .formatToParts(now)
-      .map((part) => [part.type, part.value])
-  );
-
-  const seconds =
-    Number(parts.hour) * 3600 + Number(parts.minute) * 60 + Number(parts.second);
-  const cutoff = 18 * 3600;
-  const shipsToday = parts.weekday !== "Sun" && seconds < cutoff;
-  const left = Math.max(0, cutoff - seconds);
-  const pad = (value) => String(value).padStart(2, "0");
-
-  return {
-    shipsToday,
-    countdown: `${pad(Math.floor(left / 3600))}:${pad(
-      Math.floor((left % 3600) / 60)
-    )}:${pad(left % 60)}`,
-    // Share of the dispatch day (midnight → 6pm) already gone.
-    progress: shipsToday ? Math.min(1, seconds / cutoff) : 1,
-  };
-}
 
 function StepTag({ label, icon: Icon, dark = false }) {
   return (
@@ -335,18 +298,18 @@ export default function Process() {
               Same Day Fulfillment
             </h3>
             <p className="mt-2 text-[13.5px] leading-[1.7] text-muted">
-              Orders placed before 6pm ET ship the same day, with tracking so
-              you always know where your research compounds are.
+              Orders placed before 6pm ET, Monday to Friday, ship the same day,
+              with tracking so you always know where your research compounds are.
             </p>
             <div className="mt-auto pt-5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">
-                {dispatch.shipsToday ? "Ships today if ordered in" : "Next dispatch"}
+                {dispatch.shipsToday ? "Ships today if ordered in" : "Order now and it ships"}
               </p>
               <p
-                className="font-display mt-1 text-[28px] font-bold tabular-nums leading-none tracking-[-0.03em] text-ink"
+                className="font-display mt-1 text-[28px] font-bold tabular-nums leading-none tracking-[-0.03em] text-ink first-letter:uppercase"
                 aria-live="off"
               >
-                {dispatch.shipsToday ? dispatch.countdown : "Next business day"}
+                {dispatch.shipsToday ? dispatch.countdown : dispatch.shipsOn}
               </p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
                 <div

@@ -1,135 +1,293 @@
-export const bestsellers = [
-  {
-    id: "bpc",
-    name: "BPC-157",
-    code: "BPC",
-    image: "/assets/BPC 157 Peptide Vial Mockup.png",
-    vial: "/assets/BPC 157 Peptide Vial Mockup-vial.png",
-    category: "peptides",
-    className: "Body Protection Compound 157",
-    description:
-      "A research peptide supplied as a lyophilised powder. 99%+ purity, verified by HPLC and mass spectrometry at an independent US lab.",
-    sizes: [
-      { size: "5 mg", price: 29.73 },
-      { size: "10 mg", price: 48.58 },
-    ],
-    member: "$23.78–$38.86",
-    purity: "99.7% (batch BC-202607-001)",
-    url: "https://peaklabpeptides.com/products/bpc-157/",
-  },
-  {
-    id: "ghk",
-    name: "GHK-Cu",
-    code: "GHK",
-    image: "/assets/GHK-CU Peak Lab Vial Mockup.png",
-    vial: "/assets/GHK-CU Peak Lab Vial Mockup-vial.png",
-    category: "peptides",
-    className: "Copper tripeptide",
-    description:
-      "Copper peptide complex, supplied lyophilised for laboratory research. Third-party tested by HPLC and mass spectrometry.",
-    sizes: [
-      { size: "50 mg", price: 31.47 },
-      { size: "100 mg", price: 44.95 },
-    ],
-    purity: "99%+",
-    url: "https://peaklabpeptides.com/products/ghk-cu/",
-  },
-  {
-    id: "glp",
-    name: "GLP-3",
-    code: "GLP",
-    image: "/assets/GLP-3 R Peptide Vial Mockup.png",
-    vial: "/assets/GLP-3 R Peptide Vial Mockup-vial.png",
-    category: "glps",
-    className: "GLP research compound",
-    description:
-      "From the Peak Lab GLPs collection, supplied lyophilised for laboratory research and third-party tested.",
-    sizes: [
-      { size: "5 mg", price: 62.71 },
-      { size: "10 mg", price: 83.38 },
-      { size: "20 mg", price: 131.23 },
-      { size: "30 mg", price: 175.45 },
-    ],
-    purity: "99%+",
-    url: "https://peaklabpeptides.com/products/glp-3/",
-  },
-  {
-    id: "mots",
-    name: "MOTS-c",
-    code: "MOTS",
-    image: "/assets/MOTS-C Peptide Vial Label Mockup.png",
-    vial: "/assets/MOTS-C Peptide Vial Label Mockup-vial.png",
-    category: "peptides",
-    className: "Mitochondrial-derived peptide",
-    description:
-      "Mitochondrial-derived research peptide, supplied lyophilised. Independently tested by HPLC and mass spectrometry.",
-    sizes: [
-      { size: "10 mg", price: 36.98 },
-      { size: "40 mg", price: 110.93 },
-    ],
-    purity: "99%+",
-    url: "https://peaklabpeptides.com/products/mots-c-10mg/",
-  },
-  {
-    id: "dsip-atomizer",
-    name: "DSIP Research Atomizer",
-    image: "/assets/products/dsip-atomizer.webp",
-    blend: true,
-    category: "sprays",
-    sizes: [{ size: "Atomizer", price: 141.38 }],
-    purity: "99%+",
-    url: "https://peaklabpeptides.com/products/dsip-research-atomizer/",
-  },
-];
+// Prices, sale prices, purity and certificates come from the live Peak Lab store.
+const COA = "https://peaklabpeptides.com/wp-content/uploads/2026/07";
+export const COA_LIBRARY = "https://peaklabpeptides.com/certificate-of-analysis/";
 
-// Newest additions to the Peak Lab store, newest first (prices from the live store).
-const atomizer = (id, name, price, slug) => ({
+// [size, price, regular price] -> one entry per size, each with its own render.
+const sizes = (slug, rows, kits = false) =>
+  rows.map(([size, price, was]) => {
+    const file = `${slug}-${size.replace(" ", "")}.webp`;
+    return {
+      size,
+      price,
+      was,
+      image: `/assets/products/${file}`,
+      kit: kits ? `/assets/kits/${file}` : null,
+    };
+  });
+
+const vial = ({ slug, rows, kits, coaFile, ...product }) => {
+  const options = sizes(slug, rows, kits);
+  return {
+    category: "peptides",
+    form: "Lyophilised powder",
+    storage: "−20°C (−4°F) long term",
+    ...product,
+    image: options[0].image,
+    sizes: options,
+    coa: coaFile ? `${COA}/${coaFile}` : COA_LIBRARY,
+    url: `/product/${product.id}`,
+  };
+};
+
+const glp3 = vial({
+  id: "glp",
+  name: "GLP-3",
+  code: "GLP",
+  slug: "glp-3",
+  vial: "/assets/vials/glp-3-5mg.webp",
+  category: "glps",
+  className: "GLP research compound",
+  description:
+    "From the Peak Lab GLPs collection, supplied lyophilised for laboratory research and third-party tested.",
+  rows: [
+    ["5 mg", 62.71, 86.5],
+    ["10 mg", 83.38, 115],
+    ["20 mg", 131.23, 181],
+    ["30 mg", 175.45, 242],
+    ["40 mg", 228.38, 315],
+    ["50 mg", 261.73, 361],
+    ["60 mg", 287.83, 397],
+  ],
+  kits: true,
+  purity: "99.7%",
+  batch: "RT-202607-001",
+  coaFile: "PLP-Ret-COA-RT-202607-001-scaled.webp",
+});
+
+const glp1t = vial({
+  id: "glp-1-t",
+  name: "GLP-1 T",
+  code: "GLP-1",
+  slug: "glp-1-t",
+  category: "glps",
+  className: "GLP research compound",
+  description:
+    "From the Peak Lab GLPs collection, supplied lyophilised for laboratory research and third-party tested.",
+  rows: [
+    ["5 mg", 51.48, 71],
+    ["10 mg", 66.7, 92],
+    ["15 mg", 84.1, 116],
+    ["20 mg", 104.4, 144],
+    ["30 mg", 117.38, 161.9],
+    ["40 mg", 134.49, 185.5],
+    ["50 mg", 155.88, 215],
+    ["60 mg", 159.86, 220.5],
+  ],
+  kits: true,
+  purity: "99.7%",
+  batch: "TR-202607-001",
+  coaFile: "PLP-Tirz-COA-TR-202607-001-scaled.webp",
+});
+
+const tesamorelin = vial({
+  id: "tesamorelin",
+  name: "Tesamorelin",
+  code: "TESA",
+  slug: "tesamorelin",
+  className: "Research peptide",
+  description:
+    "Research peptide supplied as a lyophilised powder. Third-party tested by HPLC and mass spectrometry.",
+  rows: [
+    ["5 mg", 56.55, 78],
+    ["10 mg", 73.95, 102],
+  ],
+  kits: true,
+  purity: "99.8%",
+  batch: "TSM-202604-001",
+  coaFile: "PLP-TSM-202604-001-scaled.webp",
+});
+
+const klow = vial({
+  id: "klow",
+  name: "KLOW Blend",
+  code: "KLOW",
+  slug: "klow",
+  className: "GHK-Cu, TB-500, BPC-157, KPV",
+  description:
+    "An 80 mg research blend: GHK-Cu 50 mg, TB-500 10 mg, BPC-157 10 mg and KPV 10 mg, supplied lyophilised.",
+  rows: [["80 mg", 93.53, 129]],
+  kits: true,
+  purity: "99.9%",
+  batch: "KL-202604-001",
+  coaFile: "PLP-KL-202604-001-scaled.webp",
+});
+
+const bacWater = vial({
+  id: "bac-water",
+  name: "Bacteriostatic Water",
+  code: "BAC",
+  slug: "bac-water",
+  category: "supplies",
+  className: "With 0.9% benzyl alcohol",
+  description:
+    "Bacteriostatic water with 0.9% benzyl alcohol for laboratory reconstitution work.",
+  form: "Liquid",
+  storage: null,
+  rows: [
+    ["10 ml", 14.4, 18],
+    ["3 ml", 14.4, 18],
+    ["30 ml", 24, 30],
+  ],
+  purity: "99.8%",
+  batch: "BAC-202604-001",
+  coaFile: "PLP-BAC-202604-001-scaled.webp",
+});
+
+const wolverine = vial({
+  id: "wolverine",
+  name: "BPC-157 + TB-500",
+  code: "BPC+TB",
+  slug: "wolverine",
+  className: "“Wolverine Stack” blend",
+  description:
+    "BPC-157 and TB-500 in one vial, supplied lyophilised for laboratory research and third-party tested.",
+  rows: [
+    ["10 mg", 53.65, 74],
+    ["20 mg", 79.75, 110],
+  ],
+  purity: "99.8%",
+  batch: "BB-202604-001",
+  coaFile: "PLP-BB-202604-001-scaled.webp",
+});
+
+const mots = vial({
+  id: "mots",
+  name: "MOTS-c",
+  code: "MOTS",
+  slug: "mots-c",
+  vial: "/assets/vials/mots-c-10mg.webp",
+  className: "Mitochondrial-derived peptide",
+  description:
+    "Mitochondrial-derived research peptide, supplied lyophilised. Independently tested by HPLC and mass spectrometry.",
+  rows: [
+    ["10 mg", 36.98, 51],
+    ["40 mg", 110.93, 153],
+  ],
+  kits: true,
+  purity: "99.8%",
+  batch: "MS-202607-001",
+  coaFile: "PLP-MOTS-c-COA-7-29-26-Lot-MS-202607-001-scaled.webp",
+});
+
+const nad = vial({
+  id: "nad",
+  name: "NAD+",
+  code: "NAD+",
+  slug: "nad",
+  className: "Research coenzyme",
+  description:
+    "NAD+ supplied lyophilised for laboratory research. Third-party tested by HPLC and mass spectrometry.",
+  rows: [
+    ["100 mg", 23.2, 32],
+    ["500 mg", 50.03, 69],
+    ["1000 mg", 90.63, 125],
+  ],
+  kits: true,
+  purity: "99.9%",
+  batch: "NJ-202604-001",
+  coaFile: "PLP-NJ-202604-001-scaled.webp",
+});
+
+const bpc = vial({
+  id: "bpc",
+  name: "BPC-157",
+  code: "BPC",
+  slug: "bpc-157",
+  vial: "/assets/vials/bpc-157-5mg.webp",
+  className: "Body Protection Compound 157",
+  description:
+    "A research peptide supplied as a lyophilised powder. 99%+ purity, verified by HPLC and mass spectrometry at an independent US lab.",
+  rows: [
+    ["5 mg", 29.73, 41],
+    ["10 mg", 48.58, 67],
+  ],
+  member: "$23.78–$38.86",
+  purity: "99.7%",
+  batch: "BC-202607-001",
+  coaFile: "PLP-BPC-COA-BC-202607-001-scaled.webp",
+});
+
+const ghk = vial({
+  id: "ghk",
+  name: "GHK-Cu",
+  code: "GHK",
+  slug: "ghk-cu",
+  vial: "/assets/vials/ghk-cu-50mg.webp",
+  className: "Copper tripeptide",
+  description:
+    "Copper peptide complex, supplied lyophilised for laboratory research. Third-party tested by HPLC and mass spectrometry.",
+  rows: [
+    ["50 mg", 31.47, 43.4],
+    ["100 mg", 44.95, 62],
+  ],
+  purity: "99.8%",
+  batch: "CU-202602-001",
+  coaFile: "PLP-CU-202602-001-scaled.webp",
+});
+
+const eloralintide = vial({
+  id: "glp-4e",
+  name: "GLP-4 Eloralintide",
+  code: "GLP-4",
+  slug: "glp-4-eloralintide",
+  category: "glps",
+  className: "GLP research compound",
+  description:
+    "From the Peak Lab GLPs collection, supplied lyophilised for laboratory research.",
+  rows: [
+    ["5 mg", 108.5, 155],
+    ["10 mg", 162.75, 232.5],
+  ],
+  purity: "99%+",
+});
+
+// Research atomizers have no batch certificate of their own yet, so their
+// COA link opens the full certificate library.
+const atomizer = (id, name, price, was) => ({
   id,
   name,
   image: `/assets/products/${id}.webp`,
-  blend: true,
   category: "sprays",
-  sizes: [{ size: "Atomizer", price }],
+  className: "Research atomizer",
+  description:
+    "Pre-measured research atomizer, ready for laboratory work. For research use only.",
+  form: "Research atomizer",
+  sizes: [{ size: "Atomizer", price, was }],
   purity: "99%+",
-  url: `https://peaklabpeptides.com/products/${slug}/`,
+  coa: COA_LIBRARY,
+  url: `/product/${id}`,
 });
 
-const eloralintide = {
-  id: "glp-4e",
-  name: "GLP-4 Eloralintide",
-  image: "/assets/products/glp-4e.webp",
-  category: "glps",
-  sizes: [
-    { size: "5 mg", price: 108.5 },
-    { size: "10 mg", price: 162.75 },
-  ],
-  purity: "99%+",
-  url: "https://peaklabpeptides.com/products/glp-4-eloralintide/",
-};
+// Client's order, matching ngpeptides: GLP-3 first, then GLP-1 T.
+export const bestsellers = [glp3, glp1t, tesamorelin, klow, bacWater, wolverine, mots, nad];
 
+// Newest additions to the Peak Lab store, newest first.
 export const newArrivals = [
-  atomizer("glp-3-atomizer", "GLP-3 Research Atomizer", 196, "glp-3-research-atomizer"),
-  atomizer("cerebrolysin-atomizer", "Cerebrolysin Research Atomizer", 311.5, "cerebrolysin-research-atomizer"),
-  atomizer("glow-atomizer", "GLOW Blend 70mg Research Atomizer", 364.7, "glow-blend-70mg-research-atomizer"),
-  atomizer("klow-atomizer", "KLOW Blend 80mg Research Atomizer", 364, "klow-blend-80mg-research-atomizer"),
-  atomizer("epithalon-atomizer", "Epithalon 10mg Research Atomizer", 123.55, "epithalon-10mg-research-atomizer"),
-  atomizer("kpv-atomizer", "KPV 10mg Research Atomizer", 168, "kpv-10mg-research-atomizer"),
-  atomizer("sermorelin-atomizer", "Sermorelin 10mg Research Atomizer", 142.8, "sermorelin-10mg-research-atomizer"),
-  atomizer("dihexa-atomizer", "Dihexa Research Atomizer", 150, "dihexa-research-atomizer"),
+  atomizer("glp-3-atomizer", "GLP-3 Research Atomizer", 196, 280),
+  atomizer("cerebrolysin-atomizer", "Cerebrolysin Research Atomizer", 311.5),
+  atomizer("glow-atomizer", "GLOW Blend 70mg Research Atomizer", 364.7),
+  atomizer("klow-atomizer", "KLOW Blend 80mg Research Atomizer", 364),
+  atomizer("epithalon-atomizer", "Epithalon 10mg Research Atomizer", 123.55),
+  atomizer("kpv-atomizer", "KPV 10mg Research Atomizer", 168),
+  atomizer("sermorelin-atomizer", "Sermorelin 10mg Research Atomizer", 142.8),
+  atomizer("dihexa-atomizer", "Dihexa Research Atomizer", 150),
 ];
 
-// Every product the cart, quick view and drawer can look up.
-// Three research atomizers also sit in the bestseller grid.
-bestsellers.push(
-  ...["glow-atomizer", "klow-atomizer", "epithalon-atomizer"].map((id) =>
-    newArrivals.find((product) => product.id === id)
-  )
-);
+// Every product the cart, quick view and product pages can look up.
+export const products = [
+  ...bestsellers,
+  bpc,
+  ghk,
+  eloralintide,
+  atomizer("dsip-atomizer", "DSIP Research Atomizer", 141.38, 195),
+  ...newArrivals,
+];
 
-export const products = [...new Set([...bestsellers, eloralintide, ...newArrivals])];
+// Vials pushed as 10-vial kits on the home page.
+export const kitProducts = [glp3, glp1t, klow, tesamorelin];
 
-// The hero lineup only uses the products that have a cut-out vial.
-export const heroProducts = bestsellers.filter((product) => product.vial);
+// The hero lineup: GLP-3 opens in front.
+export const heroProducts = [glp3, bpc, ghk, mots];
 export const money = (value) => `$${value.toFixed(2)}`;
 export const price = (product, size = product.sizes[0]) =>
   size.price == null
@@ -171,7 +329,7 @@ export const faqs = [
   ],
   [
     "How long does shipping take?",
-    "Orders placed before 6pm ET, Monday to Saturday, ship the same day. Most US orders arrive in 1–5 business days, and you'll get a tracking email.",
+    "Orders placed before 6pm ET, Monday to Friday, ship the same day. Most US orders arrive in 1–5 business days, and you'll get a tracking email.",
   ],
   [
     "Do you ship internationally?",

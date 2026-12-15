@@ -34,7 +34,8 @@ export function SiteProvider({ children }) {
     const next = { ...previous }; next[key] = Math.max(0, (next[key] || 0) + delta); if (!next[key]) delete next[key]; return next;
   });
   const remove = key => setCart(previous => { const next = { ...previous }; delete next[key]; return next; });
-  const value = useMemo(() => ({ cart, count, add, change, remove, drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, gateOpen, setGateOpen }), [cart, count, drawerOpen, menuOpen, quickView, toast, gateOpen]);
+  const clearCart = () => setCart({});
+  const value = useMemo(() => ({ cart, count, add, change, remove, clearCart, drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, gateOpen, setGateOpen }), [cart, count, drawerOpen, menuOpen, quickView, toast, gateOpen]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

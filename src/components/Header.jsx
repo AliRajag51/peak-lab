@@ -3,12 +3,12 @@ import { Phone, ShoppingBag, Menu, X } from "lucide-react";
 import { useSite } from "../SiteContext";
 
 const navigation = [
-  { label: "Shop", href: "#shop" },
-  { label: "Compounds", href: "#explore" },
-  { label: "Peak Lab Standard", href: "#process" },
-  { label: "COAs", href: "#tests" },
-  { label: "Membership", href: "#membership" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Shop", href: "/#shop" },
+  { label: "10-Vial Kits", href: "/#bulk" },
+  { label: "Peak Lab Standard", href: "/#process" },
+  { label: "COAs", href: "/#tests" },
+  { label: "Membership", href: "/#membership" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export default function Header() {
@@ -69,7 +69,7 @@ export default function Header() {
         <div className="header-pill flex h-[64px] items-center justify-between gap-3 rounded-full pl-4 pr-2 sm:pl-5 sm:pr-2.5">
           {/* Logo */}
           <a
-            href="#top"
+            href="/"
             aria-label="Peak Lab Peptides home"
             className="flex min-h-[44px] shrink-0 items-center"
           >

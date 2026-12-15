@@ -560,7 +560,7 @@ export default function Verification() {
               }`}
             >
               <img
-                src="/assets/BPC 157 Peptide Vial Mockup-vial.png"
+                src="/assets/vials/bpc-157-5mg.webp"
                 alt="Peak Lab Peptides BPC-157 research vial"
                 loading="lazy"
                 className="verification-vial h-full w-full object-contain drop-shadow-[15px_20px_16px_rgba(10,16,36,0.22)]"

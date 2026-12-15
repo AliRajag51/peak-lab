@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ShieldCheck, Pause, Play } from "lucide-react";
 import { useSite } from "../SiteContext";
 
-// The original age-gate vial renders (with their own blue glow).
+// Cut-outs of the approved vial renders.
 const VIAL_SOURCES = [
-  "/assets/bpc.png",
-  "/assets/ghk.png",
-  "/assets/glp.png",
+  "/assets/vials/bpc-157-5mg.webp",
+  "/assets/vials/ghk-cu-50mg.webp",
+  "/assets/vials/glp-3-5mg.webp",
 ];
 
 // EMC Peptides gate motion, scaled to the half-width panel: each vial rises

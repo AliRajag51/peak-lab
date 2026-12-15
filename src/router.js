@@ -1,0 +1,57 @@
+import { useEffect, useState } from "react";
+
+const CHANGE = "peak:navigate";
+
+const toHash = (hash, behavior) => {
+  const target = hash && document.getElementById(hash.slice(1));
+  if (target) target.scrollIntoView({ behavior });
+  return Boolean(target);
+};
+
+export function navigate(to) {
+  const url = new URL(to, location.origin);
+  const samePage = url.pathname === location.pathname;
+  history.pushState(null, "", url);
+  if (samePage && url.hash) {
+    toHash(url.hash, "smooth");
+    return;
+  }
+  window.dispatchEvent(new Event(CHANGE));
+}
+
+// Current path. Also turns clicks on ordinary <a href="/..."> links into
+// in-app navigation, so components can keep using plain anchors.
+export function usePath() {
+  const [{ path, moves }, setPlace] = useState({ path: location.pathname, moves: 0 });
+
+  // Once the new page has rendered: the section asked for, else the top.
+  useEffect(() => {
+    if (toHash(location.hash, "instant") || !moves) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [moves]);
+
+  useEffect(() => {
+    const update = () =>
+      setPlace((place) => ({ ...place, path: location.pathname }));
+    const moved = () =>
+      setPlace((place) => ({ path: location.pathname, moves: place.moves + 1 }));
+    const click = (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.("a[href^='/']");
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      event.preventDefault();
+      navigate(link.getAttribute("href"));
+    };
+    window.addEventListener("popstate", update);
+    window.addEventListener(CHANGE, moved);
+    document.addEventListener("click", click);
+    return () => {
+      window.removeEventListener("popstate", update);
+      window.removeEventListener(CHANGE, moved);
+      document.removeEventListener("click", click);
+    };
+  }, []);
+
+  return path;
+}

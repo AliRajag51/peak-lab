@@ -1,0 +1,100 @@
+import React from "react";
+import { BadgeCheck, Minus, Plus, Tag } from "lucide-react";
+import { money } from "../data/products";
+import { TIERS, lineTotal, savePercent, tierFor } from "../data/pricing";
+
+export function SaleBadge({ variant, className = "" }) {
+  const percent = savePercent(variant);
+  if (!percent) return null;
+  return (
+    <span className={`sale-badge ${className}`}>
+      <Tag size={11} strokeWidth={2.6} aria-hidden="true" />
+      Save {percent}%
+    </span>
+  );
+}
+
+export function WasPrice({ variant, className = "" }) {
+  if (!savePercent(variant)) return null;
+  return (
+    <s className={`tnum font-medium text-muted ${className}`}>
+      <span className="sr-only">Regular price </span>
+      {money(variant.was)}
+    </s>
+  );
+}
+
+export function CoaLink({ product, className = "" }) {
+  return (
+    <a
+      href={product.coa}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`coa-link ${className}`}
+      aria-label={`${product.purity} purity. View COA for ${product.name} (opens in a new tab)`}
+    >
+      <BadgeCheck size={14} strokeWidth={2.3} aria-hidden="true" />
+      <span>{product.purity}</span>
+      <u>View COA</u>
+    </a>
+  );
+}
+
+export function Stepper({ label, quantity, onChange }) {
+  const button =
+    "grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-blue/10 hover:text-blue-deep disabled:opacity-30";
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex shrink-0 items-center rounded-full border border-ink/10 bg-white p-0.5"
+    >
+      <button
+        type="button"
+        className={button}
+        aria-label="Decrease quantity"
+        disabled={quantity <= 1}
+        onClick={() => onChange(quantity - 1)}
+      >
+        <Minus size={14} />
+      </button>
+      <span className="tnum w-8 text-center text-sm font-semibold" aria-live="polite">
+        {quantity}
+      </span>
+      <button
+        type="button"
+        className={button}
+        aria-label="Increase quantity"
+        onClick={() => onChange(quantity + 1)}
+      >
+        <Plus size={14} />
+      </button>
+    </div>
+  );
+}
+
+// The 1 / 3 / 5 / 10+ vial choice.
+export function VolumePicker({ product, variant, quantity, onChange }) {
+  const active = tierFor(quantity).min;
+  return (
+    <div className="tiers" role="group" aria-label="Quantity pricing">
+      {TIERS.map((tier) => (
+        <button
+          key={tier.min}
+          type="button"
+          className="tier"
+          aria-pressed={tier.min === active}
+          data-top={tier.min === 10 || undefined}
+          onClick={() => onChange(tier.min)}
+        >
+          {tier.flag && <span className="tier-flag">{tier.flag}</span>}
+          <strong>{tier.label}</strong>
+          <span className="tier-saving">{tier.saving || "Sale price"}</span>
+          <span className="tier-each tnum">
+            {money(lineTotal(product, variant.price, tier.min) / tier.min)} each
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}

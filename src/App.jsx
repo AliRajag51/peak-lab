@@ -1,11 +1,21 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import useVisualEffects from "./useVisualEffects";
+import { usePath } from "./router";
+import { useSite } from "./SiteContext";
+import { products } from "./data/products";
+import ProductPage from "./pages/ProductPage";
+import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import ConfirmationPage from "./pages/ConfirmationPage";
+import TrackPage from "./pages/TrackPage";
+import NotFound from "./pages/NotFound";
 import AgeGate from "./components/AgeGate";
 import Announcement from "./components/Announcement";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import Shop from "./components/Shop";
+import BulkSavings from "./components/BulkSavings";
 import NewArrivals from "./components/NewArrivals";
 import CompoundFeature from "./components/CompoundFeature";
 import Explorer from "./components/Explorer";
@@ -20,17 +30,14 @@ import CartDrawer from "./components/CartDrawer";
 import MobileMenu from "./components/MobileMenu";
 import QuickView from "./components/QuickView";
 import Toast from "./components/Toast";
-export default function App() {
-  useVisualEffects();
+const HOME_TITLE = document.title;
+
+function Home() {
   return (
     <>
-      <div className="progress" id="progress" aria-hidden="true" />
-      <AgeGate />
-      <Announcement />
-      <Header />
-      <main id="top">
         <Hero />
         <Shop />
+        <BulkSavings />
         {/* <CompoundFeature /> */}
         {/* <Explorer /> */}
         <Process />
@@ -38,9 +45,9 @@ export default function App() {
         <div className="wrap pb-10 md:pb-14">
           <section className="format-banner" aria-labelledby="format-heading">
             <picture>
-              <source media="(max-width: 767px)" srcSet="/assets/peak-trio-mobile.png" />
-              <img src="/assets/peak-lab-desktop-trio-angled.png" loading="lazy"
-                alt="GLP-3 R vial flanked by DSIP and Ipamorelin research atomizers" />
+              <source media="(max-width: 767px)" srcSet="/assets/format-trio-mobile.webp" />
+              <img src="/assets/format-trio-desktop.webp" loading="lazy"
+                alt="GLP-3 vial flanked by DSIP and Ipamorelin research atomizers" />
             </picture>
             <div className="format-banner-copy">
               <p className="eyebrow text-blue-deep">Two formats. One standard.</p>
@@ -72,9 +79,45 @@ export default function App() {
         <Membership />
         <Faq />
         <FinalCta />
-      </main>
+    </>
+  );
+}
+
+// [page title, page] for a path.
+function route(path) {
+  const [, page, id] = path.replace(/\/+$/, "").split("/").map(decodeURIComponent);
+  if (!page) return [null, <Home />];
+  if (page === "product" && id)
+    return [products.find((item) => item.id === id)?.name, <ProductPage id={id} />];
+  if (page === "cart") return ["Your cart", <CartPage />];
+  if (page === "checkout") return ["Checkout", <CheckoutPage />];
+  if (page === "order-confirmed" && id) return ["Order confirmed", <ConfirmationPage id={id} />];
+  if (page === "track-order") return ["Track your order", <TrackPage />];
+  return ["Page not found", <NotFound />];
+}
+
+export default function App() {
+  const path = usePath();
+  const { setDrawerOpen, setMenuOpen, setQuickView } = useSite();
+  const [title, page] = route(path);
+  useVisualEffects(path);
+
+  useEffect(() => {
+    document.title = title ? `${title} | Peak Lab Peptides` : HOME_TITLE;
+    setDrawerOpen(false);
+    setMenuOpen(false);
+    setQuickView(null);
+  }, [path]);
+
+  return (
+    <>
+      <div className="progress" id="progress" aria-hidden="true" />
+      <AgeGate />
+      <Announcement />
+      <Header />
+      <main id="top" className="min-h-[60vh]">{page}</main>
       <Footer />
-      <MiniCart />
+      {!/^\/(cart|checkout)/.test(path) && <MiniCart />}
       <CartDrawer />
       <MobileMenu />
       <QuickView />

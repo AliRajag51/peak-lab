@@ -3,8 +3,9 @@ import { ShoppingBag, X, Minus, Plus, Trash2, Truck, Check } from "lucide-react"
 
 import { useSite } from "../SiteContext";
 import { products, bestsellers, money } from "../data/products";
+import useCartLines from "../useCartLines";
+import { FREE_SHIPPING } from "./OrderSummary";
 
-const FREE_SHIPPING = 200;
 
 /* Small product card used for the "Pairs well with" suggestions. */
 function Upsell({ product, onAdd, row }) {
@@ -27,7 +28,6 @@ function Upsell({ product, onAdd, row }) {
           src={product.image}
           alt=""
           loading="lazy"
-          className={product.blend ? "mix-blend-multiply" : undefined}
         />
       </a>
       <div className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ function Upsell({ product, onAdd, row }) {
 }
 
 export default function CartDrawer() {
-  const { cart, count, add, change, remove, drawerOpen, setDrawerOpen } = useSite();
+  const { count, add, change, remove, drawerOpen, setDrawerOpen } = useSite();
 
   const closeRef = useRef(null);
 
@@ -52,30 +52,7 @@ export default function CartDrawer() {
     if (drawerOpen) closeRef.current?.focus();
   }, [drawerOpen]);
 
-  const lines = Object.entries(cart)
-    .filter(
-      ([key, quantity]) =>
-        quantity > 0 && products.some((p) => p.id === key.split("|")[0])
-    )
-    .map(([key, quantity]) => {
-      const [id, size] = key.split("|");
-      const product = products.find((p) => p.id === id);
-      const variant =
-        product.sizes.find((s) => s.size === size) || product.sizes[0];
-
-      const unitPrice = variant.price ?? product.from ?? 29.99;
-
-      return {
-        key,
-        quantity,
-        product,
-        variant,
-        unitPrice,
-        total: unitPrice * quantity,
-      };
-    });
-
-  const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
+  const { lines, subtotal, saved } = useCartLines();
 
   const shippingProgress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
   const unlocked = subtotal >= FREE_SHIPPING;
@@ -204,7 +181,7 @@ export default function CartDrawer() {
           {lines.length ? (
             <ul className="space-y-3">
               {lines.map(
-                ({ key, quantity, product, variant, unitPrice, total }) => (
+                ({ key, quantity, product, variant, total, full, tier, next }) => (
                   <li
                     key={key}
                     className="flex items-center gap-3 rounded-2xl border border-ink/[0.08] bg-white p-2.5 transition-colors duration-300 hover:border-blue/20"
@@ -216,7 +193,7 @@ export default function CartDrawer() {
                       className="size-[88px] shrink-0 overflow-hidden rounded-xl bg-[#E2E3EE] sm:size-[100px]"
                     >
                       <img
-                        src={product.image || product.vial}
+                        src={variant.image || product.image}
                         alt={`${product.name} vial`}
                         loading="lazy"
                         className="h-full w-full object-cover"
@@ -250,7 +227,7 @@ export default function CartDrawer() {
                         </span>
 
                         <span className="text-xs text-muted tnum">
-                          {money(unitPrice)}
+                          {money(variant.price)}
                         </span>
                       </div>
 
@@ -285,9 +262,29 @@ export default function CartDrawer() {
                         </div>
 
                         <span className="text-[15px] font-bold tracking-tight text-ink tnum">
+                          {full - total > 0.004 && (
+                            <s className="mr-1.5 text-xs font-medium text-muted">{money(full)}</s>
+                          )}
                           {money(total)}
                         </span>
                       </div>
+
+                      {(tier?.saving || next) && (
+                        <p className="mt-2 flex flex-wrap gap-x-2 text-[12px]">
+                          {tier?.saving && (
+                            <strong className="text-blue-deep">{tier.saving} applied</strong>
+                          )}
+                          {next && (
+                            <button
+                              type="button"
+                              onClick={() => change(key, next.min - quantity)}
+                              className="font-semibold text-blue-deep underline underline-offset-2"
+                            >
+                              Add {next.min - quantity} for {next.saving}
+                            </button>
+                          )}
+                        </p>
+                      )}
                     </div>
                   </li>
                 )
@@ -309,7 +306,7 @@ export default function CartDrawer() {
               </p>
 
               <a
-                href="#shop"
+                href="/#shop"
                 onClick={() => setDrawerOpen(false)}
                 className="btn btn-ink mt-5"
               >
@@ -346,27 +343,22 @@ export default function CartDrawer() {
             </div>
 
             <p className="mt-1 text-xs text-muted">
-              Shipping calculated at checkout.
+              {saved > 0.004 && (
+                <strong className="text-blue-deep">Volume savings {money(saved)}. </strong>
+              )}
+              Shipping not included.
             </p>
 
             <a
-              href="https://peaklabpeptides.com/shop/"
+              href="/checkout"
               className="btn btn-ink mt-4 w-full"
             >
-              Continue to the store
+              Checkout
             </a>
 
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              className="btn btn-line mt-2 w-full"
-            >
-              Continue Shopping
-            </button>
-
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
-              Preview cart. Checkout happens on peaklabpeptides.com.
-            </p>
+            <a href="/cart" className="btn btn-line mt-2 w-full">
+              View cart
+            </a>
           </div>
         )}
       </aside>

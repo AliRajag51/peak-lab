@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { products, money } from "../data/products";
+import { hasVolume, lineTotal } from "../data/pricing";
+import { CoaLink, SaleBadge, VolumePicker, WasPrice } from "./ProductBits";
 
 export default function QuickView() {
   const { quickView, setQuickView, add } = useSite();
@@ -29,18 +31,13 @@ export default function QuickView() {
 
   const variant = product.sizes[sizeIndex] || product.sizes[0];
 
-  const displayPrice = variant.price ?? product.from ?? 29.99;
-  const totalPrice = displayPrice * quantity;
+  const totalPrice = lineTotal(product, variant.price, quantity);
 
   const specs = [
     ["Purity", product.purity],
+    ...(product.batch ? [["Batch", product.batch]] : []),
     ["Lab", "Bioviridian · College Station, TX"],
-    ...(product.category === "sprays"
-      ? [["Form", "Research atomizer"]]
-      : [
-          ["Form", "Lyophilised powder"],
-          ["Storage", "−20°C (−4°F) long term"],
-        ]),
+    ["Form", product.form],
     ...(product.member ? [["Member price", product.member]] : []),
   ];
 
@@ -73,22 +70,13 @@ export default function QuickView() {
         <figure className="relative m-2 h-[220px] overflow-hidden rounded-[15px] bg-[#E2E3EE] sm:h-[280px] md:m-3 md:h-auto md:min-h-[430px] md:rounded-[18px]">
           <img
             id="qvImg"
-            src={product.image}
+            src={variant.image || product.image}
             alt={`${product.name} vial, Peak Lab Peptides`}
             className="absolute inset-0 h-full w-full object-cover"
           />
 
-          {/* Product Badges */}
-          <div
-            id="qvPills"
-            className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5 pr-12"
-          >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink backdrop-blur-md">
-              <span className="size-1.5 animate-pulse rounded-full bg-blue" />
-
-              {product.purity.startsWith("99.7") ? "99.7%" : "99%+"}
-            </span>
-          </div>
+          <SaleBadge variant={variant} className="absolute left-2.5 top-2.5" />
+          <CoaLink product={product} className="absolute bottom-2.5 left-2.5" />
         </figure>
 
         {/* Product Information */}
@@ -162,6 +150,12 @@ export default function QuickView() {
             </div>
           </div>
 
+          {hasVolume(product) && (
+            <div className="mt-4">
+              <VolumePicker product={product} variant={variant} quantity={quantity} onChange={setQuantity} />
+            </div>
+          )}
+
           {/* Total Price */}
           <div className="mt-4 border-t border-ink/[0.08] pt-3">
             <div
@@ -177,6 +171,7 @@ export default function QuickView() {
                     {money(totalPrice)}
                   </span>
                 </span>
+                {quantity === 1 && <WasPrice variant={variant} className="ml-2 text-[15px]" />}
               </div>
               {/* Quantity */}
               <div className="shrink-0">
@@ -201,11 +196,10 @@ export default function QuickView() {
 
                   <button
                     type="button"
-                    disabled={quantity >= 20}
                     className="grid size-8 place-items-center rounded-full text-ink transition-colors hover:bg-blue/10 hover:text-blue disabled:opacity-30"
                     aria-label="Increase quantity"
                     onClick={() =>
-                      setQuantity((prev) => Math.min(20, prev + 1))
+                      setQuantity((prev) => prev + 1)
                     }
                   >
                     <Plus size={14} />

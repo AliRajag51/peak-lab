@@ -2,6 +2,11 @@ import React, { useState } from "react";
 import { Eye, Check } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
+import { hasVolume } from "../data/pricing";
+import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
+
+// Products with many sizes show the first few; the product page has them all.
+const SHOWN = 4;
 
 export default function ProductCard({ product, index }) {
   const { add, setQuickView } = useSite();
@@ -9,8 +14,7 @@ export default function ProductCard({ product, index }) {
   const [added, setAdded] = useState(false);
 
   const variant = product.sizes[sizeIndex];
-  const shownPrice = variant.price ?? product.from ?? 29.99;
-  const canAdd = product.sizes[0].price != null || product.from != null;
+  const more = product.sizes.length - SHOWN;
 
   const addToCart = () => {
     add(product.id, variant.size);
@@ -36,19 +40,15 @@ export default function ProductCard({ product, index }) {
             className="block h-full w-full"
           >
             <img
-              src={product.image}
+              src={variant.image || product.image}
               alt={`${product.name} vial, Peak Lab Peptides`}
               loading="lazy"
-              className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]${product.blend ? " mix-blend-multiply" : ""}`}
+              className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
             />
           </a>
 
-          {/* Purity Badge */}
-          <span className="absolute left-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-ink backdrop-blur-md sm:left-3 sm:top-3">
-            <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-blue" />
-
-            {product.purity.startsWith("99.7") ? "99.7%" : "99%+"}
-          </span>
+          <SaleBadge variant={variant} className="absolute left-2 top-2 z-20 sm:left-3 sm:top-3" />
+          <CoaLink product={product} className="absolute bottom-2 left-2 z-20 sm:bottom-3 sm:left-3" />
 
           {/* Quick View */}
           <button
@@ -82,7 +82,7 @@ export default function ProductCard({ product, index }) {
             role="group"
             aria-label={`${product.name} size`}
           >
-            {product.sizes.map((size, i) => (
+            {product.sizes.slice(0, SHOWN).map((size, i) => (
               <button
                 key={size.size}
                 type="button"
@@ -97,23 +97,37 @@ export default function ProductCard({ product, index }) {
                 {size.size.replace(" ", "")}
               </button>
             ))}
+            {more > 0 && (
+              <a
+                href={product.url}
+                className="px-1 py-1 text-[11px] font-semibold text-blue-deep hover:underline sm:text-xs"
+                aria-label={`${more} more ${product.name} sizes`}
+              >
+                +{more} more
+              </a>
+            )}
           </div>
 
           {/* Price & Add to Cart */}
           <div className="mt-auto pt-3">
-            <div className="mb-2.5 flex items-baseline border-t border-ink/[0.07] pt-2.5">
+            <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2 border-t border-ink/[0.07] pt-2.5">
               <span
                 className="tnum text-[18px] font-bold tracking-tight text-ink sm:text-xl"
                 data-price
               >
                 <span key={sizeIndex} className="price-swap">
-                  {money(shownPrice)}
+                  {money(variant.price)}
                 </span>
               </span>
+              <WasPrice variant={variant} className="text-[13px]" />
+              {hasVolume(product) && (
+                <a href={`${product.url}?qty=10`} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
+                  Buy 10+, save 40%
+                </a>
+              )}
             </div>
 
             {/* Global Button */}
-            {canAdd ? (
               <button
                 type="button"
                 className={`btn w-full ${added ? "btn-line" : "btn-ink"}`}
@@ -129,11 +143,6 @@ export default function ProductCard({ product, index }) {
                   "Add to Cart"
                 )}
               </button>
-            ) : (
-              <a href={product.url} className="btn btn-line w-full">
-                View in store
-              </a>
-            )}
           </div>
         </div>
       </article>

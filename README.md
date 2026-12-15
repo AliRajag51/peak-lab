@@ -18,8 +18,6 @@ npm run dev
 npm run build
 ```
 
-Deploy the `dist` directory on Vercel or Netlify. The supplied PNG mockups and
-logo are in `public/assets`; isolated vial cutouts and the compound-shelf
-image are derived from those supplied files because the original HTML's WebP
-references were absent from this workspace.
-# peak-lab
+Deploy the `dist` directory on Vercel or Netlify. The approved product
+renders are in `public/assets/products` (one per size), and the transparent
+cut-outs made from them are in `public/assets/vials`.

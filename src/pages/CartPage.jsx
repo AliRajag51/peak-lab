@@ -1,0 +1,93 @@
+import React from "react";
+import { Trash2 } from "lucide-react";
+import { useSite } from "../SiteContext";
+import { money } from "../data/products";
+import useCartLines from "../useCartLines";
+import OrderSummary from "../components/OrderSummary";
+import { Stepper } from "../components/ProductBits";
+
+export function EmptyCart() {
+  return (
+    <div className="wrap py-24 text-center">
+      <h1 className="h-section">Your cart is empty</h1>
+      <p className="mt-3 text-muted">Add a few vials and the volume discount applies on its own.</p>
+      <a href="/#shop" className="btn btn-ink mt-7">Shop bestsellers</a>
+    </div>
+  );
+}
+
+export default function CartPage() {
+  const { change, remove } = useSite();
+  const { lines, subtotal, saved } = useCartLines();
+  if (!lines.length) return <EmptyCart />;
+
+  return (
+    <div className="wrap pb-16 pt-8 md:pb-24">
+      <h1 className="h-section mb-7">Your cart</h1>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+        <ul className="divide-y divide-ink/10 border-y border-ink/10">
+          {lines.map(({ key, product, variant, quantity, total, full, tier, next }) => (
+            <li key={key} className="flex gap-4 py-5 sm:gap-5">
+              <a href={product.url} className="size-24 shrink-0 overflow-hidden rounded-2xl bg-soft sm:size-28">
+                <img
+                  src={variant.image || product.image}
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                />
+              </a>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <a href={product.url} className="font-semibold leading-snug hover:text-blue-deep sm:text-lg">
+                      {product.name}
+                    </a>
+                    <p className="mt-0.5 text-[13.5px] text-muted">
+                      {variant.size} · {money(variant.price)}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="tnum font-bold sm:text-lg">{money(total)}</p>
+                    {full - total > 0.004 && (
+                      <s className="tnum text-[13px] text-muted">{money(full)}</s>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center gap-2">
+                  <Stepper
+                    label={`${product.name} quantity`}
+                    quantity={quantity}
+                    onChange={(value) => change(key, value - quantity)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => remove(key)}
+                    aria-label={`Remove ${product.name} ${variant.size}`}
+                    className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+                <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px]">
+                  {tier?.saving && <strong className="text-blue-deep">{tier.saving} applied</strong>}
+                  {next && (
+                    <button
+                      type="button"
+                      className="font-semibold text-blue-deep underline underline-offset-4"
+                      onClick={() => change(key, next.min - quantity)}
+                    >
+                      Add {next.min - quantity} more for {next.saving}
+                    </button>
+                  )}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <OrderSummary lines={lines} subtotal={subtotal} saved={saved}>
+          <a href="/checkout" className="btn btn-ink mt-5 min-h-[48px] w-full">Checkout</a>
+          <a href="/#shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
+        </OrderSummary>
+      </div>
+    </div>
+  );
+}
