@@ -53,7 +53,7 @@ function Home() {
         <Hero />
         <Shop />
         <BulkSavings />
-        {/* <CompoundFeature /> */}
+        {/* <CompoundF,eature /> */}
         {/* <Explorer /> */}
         <Process />
         <NewArrivals />
