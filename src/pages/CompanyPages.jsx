@@ -34,7 +34,7 @@ function Facts({ items }) {
   );
 }
 
-function Quotes({ title, items }) {
+export function Quotes({ title, items }) {
   return (
     <section className="wrap py-12 md:py-16">
       <h2 className="h-section">{title}</h2>
@@ -321,97 +321,6 @@ export function WholesalePage() {
           purposes only. Not for human or veterinary consumption.
         </p>
       </Split>
-    </>
-  );
-}
-
-export function AffiliatesPage() {
-  return (
-    <>
-      <PageHead title="Earn 15% on Every Sale — Join the Peak Lab Affiliate Program">
-        Share Peak Lab with researchers and labs. Your referrals get 10% off their first
-        order through your link/code. You earn a 15% commission for life on qualifying
-        sales, with monthly payouts. Free to join.{" "}
-        Already have an account?{" "}
-        <a href="/account" className="text-link">Log in to your affiliate dashboard</a>
-      </PageHead>
-      <Split title="Why Partner With Peak Lab">
-        <p>
-          Built for researchers who share. Refer with confidence—earn 15% lifetime
-          commission and get paid monthly.
-        </p>
-        <div className="mt-6">
-          <Facts
-            items={[
-              ["15% commission on every sale (lifetime)", "Earn 15% on qualifying purchases made through your referral link or code for as long as the referred customer remains a customer. No cap."],
-              ["Monthly payouts", "Commissions are paid monthly. Track referrals, earnings, and payouts in your affiliate dashboard."],
-              ["Give 10% off to your referrals (first order)", "Your referrals receive 10% off their first order through your link/code. Strong offer, easy to share."],
-            ]}
-          />
-        </div>
-        <p className="mt-6">Terms apply. Commission on qualifying purchases only. Memberships excluded.</p>
-      </Split>
-      <Split title="How It Works" tint>
-        <Facts
-          items={[
-            ["1. Apply", "Register for free and get approved to start earning."],
-            ["2. Get your link & code", "After you join, copy your unique referral link and discount code."],
-            ["3. Share & get paid", "Send traffic to Peak Lab. Your referrals receive 10% off their first order, and you earn 15% lifetime commission on qualifying sales with monthly payouts."],
-          ]}
-        />
-        <p className="mt-6">
-          Terms apply. Commission on qualifying purchases only. Memberships excluded. See
-          full <a href="/affiliate-terms">Terms & Conditions</a>.
-        </p>
-      </Split>
-      <Split title="Your Affiliate Starter Kit">
-        <ul className="list-disc space-y-2 pl-5">
-          <li>Referral link + discount code</li>
-          <li>Message guidelines (research-use-only positioning)</li>
-          <li>Dashboard tracking and monthly payouts</li>
-        </ul>
-      </Split>
-      <Quotes
-        title="What Affiliates Say"
-        items={[
-          ['"Since joining Peak Lab\'s affiliate program, I\'ve been able to turn referrals into monthly commissions. The workflow is simple, and payouts help me plan."', "— James P., Researcher"],
-          ['"The team is responsive, and the affiliate dashboard makes it easy to track results. I share Peak Lab with confidence knowing the messaging stays research-focused."', "— Sarah T., Researcher"],
-        ]}
-      />
-      <Questions
-        title="Frequently Asked Questions"
-        items={[
-          ["How much can I earn?", "You earn 15% commission on every qualifying purchase made through your referral link or code for as long as the referred customer remains a customer. There's no cap on earnings. Memberships are excluded."],
-          ["When do I get paid?", "Commissions are paid monthly. Payout details and thresholds are in the affiliate dashboard and Terms & Conditions."],
-          ["Who can join?", "Researchers, educators, labs, and content creators who can refer audiences interested in research-grade peptides are welcome to apply. Accounts are subject to approval."],
-          ["What can I share?", "Use your unique referral link and/or discount code. Share via your site, email, or social. Keep all messaging compliant with our research-use-only positioning (no human consumption or therapeutic claims)."],
-          ["How long does commission last?", "15% commission lasts for life on qualifying purchases from your referred customers. Terms apply and memberships are excluded."],
-          ["Can I promote on social media?", "Yes. We encourage you to share through your link/code and keep your messaging compliant with our research-use-only positioning. Avoid any claims intended for human consumption or therapeutic outcomes."],
-        ]}
-      />
-      <section id="apply" className="bg-ground">
-        <div className="wrap grid gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-          <div className="prose-text">
-            <h2 className="h-section mb-4 text-ink">Start Earning Today</h2>
-            <p>
-              Join free. Share your link. Earn 15% lifetime commission on qualifying sales
-              with monthly payouts.
-            </p>
-          </div>
-          <PreviewForm button="Become an Affiliate">
-            <Input label="Full name" name="name" autoComplete="name" />
-            <Input label="Email" name="email" type="email" autoComplete="email" />
-            <Input label="Website or social profile" name="site" className="sm:col-span-2" />
-            <label className="flex items-start gap-3 text-[14.5px] sm:col-span-2">
-              <input type="checkbox" required className="mt-1 size-4 accent-blue-deep" />
-              <span>
-                I agree to the{" "}
-                <a href="/affiliate-terms" target="_blank" className="text-link">Terms & Conditions</a>.
-              </span>
-            </label>
-          </PreviewForm>
-        </div>
-      </section>
     </>
   );
 }

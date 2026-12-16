@@ -53,7 +53,7 @@ const writeUser = (user) => {
 
 const values = (event) => Object.fromEntries(new FormData(event.currentTarget));
 
-function Field({ label, name, type = "text", required = true, ...props }) {
+export function Field({ label, name, type = "text", required = true, ...props }) {
   const [shown, setShown] = useState(false);
   const secret = type === "password";
   return (
@@ -77,7 +77,7 @@ function Field({ label, name, type = "text", required = true, ...props }) {
   );
 }
 
-function Submit({ children }) {
+export function Submit({ children }) {
   return (
     <button type="submit" className="btn btn-ink h-12 !px-7">
       <span>{children}</span>
@@ -86,7 +86,7 @@ function Submit({ children }) {
   );
 }
 
-function Panel({ title, subtitle, children }) {
+export function Panel({ title, subtitle, children }) {
   return (
     <section className="account-card p-5 sm:p-7">
       <div className="mb-6">

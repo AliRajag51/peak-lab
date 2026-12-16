@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 export const EMAIL = "support@peaklabpeptides.com";
 
 // The mountain ridges from the product label, drawn wide.
-function Ridges() {
+export function Ridges() {
   return (
     <svg className="page-ridges" viewBox="0 0 1440 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <defs>

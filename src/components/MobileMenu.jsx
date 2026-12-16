@@ -20,6 +20,7 @@ export default function MobileMenu() {
         <a href="/coa" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">COAs</a>
         <a href="/membership" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Membership</a>
         <a href="/faq" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">FAQ</a>
+        <a href="/affiliates" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Affiliates</a>
         <a href="/track-order" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Track order</a>
         <a href="/account" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Account</a>
       </nav>

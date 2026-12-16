@@ -12,11 +12,12 @@ import TrackPage from "./pages/TrackPage";
 import NotFound from "./pages/NotFound";
 import ShopPage from "./pages/ShopPage";
 import AccountPage from "./pages/AccountPages";
+import AffiliateArea from "./pages/AffiliateArea";
+import { AffiliateLoginPage, AffiliateRegisterPage, AffiliatesPage } from "./pages/AffiliatePages";
 import { CoaPage, VerifyPage } from "./pages/CoaPages";
 import PolicyPage, { POLICIES } from "./pages/PolicyPage";
 import {
   AboutPage,
-  AffiliatesPage,
   ContactPage,
   FaqPage,
   MembershipPage,
@@ -106,6 +107,8 @@ const PAGES = {
   contact: ["Contact us", ContactPage],
   wholesale: ["Wholesale", WholesalePage],
   affiliates: ["Affiliate program", AffiliatesPage],
+  "affiliate-registration": ["Become an affiliate", AffiliateRegisterPage],
+  "affiliate-login": ["Affiliate login", AffiliateLoginPage],
   membership: ["Membership", MembershipPage],
   rewards: ["Peak Lab Rewards", RewardsPage],
   reviews: ["Reviews", ReviewsPage],
@@ -123,6 +126,7 @@ function route(path) {
     return [products.find((item) => item.id === id)?.name, <ProductPage id={id} />];
   // Keyed by the query so a link to another category starts fresh.
   if (page === "shop") return ["Shop", <ShopPage key={location.search} />];
+  if (page === "affiliate-area") return ["Affiliate dashboard", <AffiliateArea key={id} section={id} />];
   if (page === "account") return ["My Account", <AccountPage section={id} />];
   if (page === "order-confirmed" && id) return ["Order confirmed", <ConfirmationPage id={id} />];
   if (Object.hasOwn(POLICIES, page)) return [POLICIES[page], <PolicyPage key={page} name={page} />];

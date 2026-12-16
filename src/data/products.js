@@ -323,7 +323,8 @@ export const kitProducts = [glp3, glp1t, klow, tesamorelin];
 
 // The hero lineup: GLP-3 opens in front.
 export const heroProducts = [glp3, bpc, ghk, mots];
-export const money = (value) => `$${value.toFixed(2)}`;
+export const money = (value) =>
+  value.toLocaleString("en-US", { style: "currency", currency: "USD" });
 export const price = (product, size = product.sizes[0]) =>
   size.price == null
     ? product.from == null
