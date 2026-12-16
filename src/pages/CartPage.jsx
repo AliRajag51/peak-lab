@@ -11,7 +11,7 @@ export function EmptyCart() {
     <div className="wrap py-24 text-center">
       <h1 className="h-section">Your cart is empty</h1>
       <p className="mt-3 text-muted">Add a few vials and the volume discount applies on its own.</p>
-      <a href="/#shop" className="btn btn-ink mt-7">Shop bestsellers</a>
+      <a href="/shop" className="btn btn-ink mt-7">Shop bestsellers</a>
     </div>
   );
 }
@@ -85,7 +85,7 @@ export default function CartPage() {
         </ul>
         <OrderSummary lines={lines} subtotal={subtotal} saved={saved}>
           <a href="/checkout" className="btn btn-ink mt-5 min-h-[48px] w-full">Checkout</a>
-          <a href="/#shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
+          <a href="/shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
         </OrderSummary>
       </div>
     </div>

@@ -95,7 +95,7 @@ export default function NewArrivals() {
           </p>
         </div>
         <a
-          href="https://peaklabpeptides.com/product-category/new-arrivals/"
+          href="/shop?category=new"
           className="btn btn-line"
         >
           View all new arrivals

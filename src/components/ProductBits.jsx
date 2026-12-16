@@ -25,13 +25,13 @@ export function WasPrice({ variant, className = "" }) {
 }
 
 export function CoaLink({ product, className = "" }) {
+  if (!product.coa) return null;
   return (
     <a
       href={product.coa}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={product.batch ? "_blank" : undefined}
       className={`coa-link ${className}`}
-      aria-label={`${product.purity} purity. View COA for ${product.name} (opens in a new tab)`}
+      aria-label={`${product.purity} purity. View COA for ${product.name}`}
     >
       <BadgeCheck size={14} strokeWidth={2.3} aria-hidden="true" />
       <span>{product.purity}</span>

@@ -10,38 +10,40 @@ import {
 } from "lucide-react";
 import { RiInstagramLine, RiFacebookFill } from "@remixicon/react";
 
-const baseUrl = "https://peaklabpeptides.com";
-
 const footerLinks = [
   {
     title: "Explore",
     links: [
-      ["Shop all", "/shop/"],
-      ["View COAs", "/certificate-of-analysis/"],
-      ["Members", "/members/"],
-      ["Wholesale", "/wholesale/"],
-      ["Rewards", "/peak-lab-rewards/"],
+      ["Shop all", "/shop"],
+      ["View COAs", "/coa"],
+      ["Verify a batch", "/verify"],
+      ["Membership", "/membership"],
+      ["Rewards", "/rewards"],
+      ["Wholesale", "/wholesale"],
+      ["Reviews", "/reviews"],
     ],
   },
   {
     title: "Company",
     links: [
-      ["Peak Lab Standard", "/peak-lab-standard/"],
-      ["About us", "/about-me/"],
-      ["Contact us", "/contact-us/"],
-      ["Affiliates", "/affiliates/"],
-      ["My account", "/my-account/"],
+      ["About us", "/about"],
+      ["Peak Lab Standard", "/peak-lab-standard"],
+      ["Purity guarantee", "/guarantee"],
+      ["Affiliates", "/affiliates"],
+      ["Contact us", "/contact"],
+      ["My account", "/account"],
     ],
   },
   {
     title: "Support",
     links: [
-      ["Track order", "/track-order", true],
-      ["Shipping information", "/shipping-delivery-policy/"],
-      ["Refund policy", "/refund_returns/"],
-      ["Terms of use", "/terms-of-use/"],
-      ["Privacy policy", "/privacy-policy-2/"],
-      ["Disclaimer", "/disclaimer/"],
+      ["FAQ", "/faq"],
+      ["Track order", "/track-order"],
+      ["Shipping information", "/shipping"],
+      ["Refund policy", "/refunds"],
+      ["Terms and conditions", "/terms"],
+      ["Privacy policy", "/privacy"],
+      ["Disclaimer", "/disclaimer"],
     ],
   },
 ];
@@ -255,10 +257,10 @@ export default function Footer() {
                 </h3>
 
                 <ul className="mt-5 space-y-3.5">
-                  {links.map(([label, href, local]) => (
+                  {links.map(([label, href]) => (
                     <li key={label}>
                       <a
-                        href={local ? href : `${baseUrl}${href}`}
+                        href={href}
                         className="inline-block text-[15px] font-medium text-ink/90 transition-all duration-200 hover:translate-x-1 hover:text-blue"
                       >
                         {label}

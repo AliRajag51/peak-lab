@@ -80,11 +80,11 @@ export default function Hero() {
           </h1>
 
           <div className="mt-5 sm:mt-8 grid grid-cols-2 gap-3 sm:flex sm:gap-4">
-            <a href="#shop" className="btn btn-ink hero-cta">
+            <a href="/shop" className="btn btn-ink hero-cta">
               Shop now
             </a>
 
-            <a href="#tests" className="btn btn-line hero-cta">
+            <a href="/coa" className="btn btn-line hero-cta">
               View COAs
             </a>
           </div>

@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Star, ArrowUpRight } from "lucide-react";
 
-const REVIEWS_URL = "https://wiserreview.com/store/peaklabpeptides-com/";
-
 // From the public WiserReview store page (4.88 average, 531 reviews).
-const RATING = "4.9";
-const COUNT = 531;
+export const RATING = "4.9";
+export const COUNT = 531;
 
 // Short excerpts of verified 5-star reviews, about ordering, shipping and service.
-const QUOTES = [
+export const QUOTES = [
   {
     text: "I have used close to 10 sources for peptides and nobody comes close to pricing, shipping and packaging.",
     name: "Charles D.",
@@ -54,11 +52,9 @@ export default function ReviewBadge() {
 
   return (
     <a
-      href={REVIEWS_URL}
-      target="_blank"
-      rel="noopener noreferrer"
+      href="/reviews"
       className="review-badge"
-      aria-label={`Rated ${RATING} out of 5 from ${COUNT} verified reviews on WiserReview. Read the reviews.`}
+      aria-label={`Rated ${RATING} out of 5 from ${COUNT} verified reviews. Read the reviews.`}
     >
       <span className="review-score">
         <span className="font-display text-[30px] font-bold leading-none tracking-[-0.04em] text-ink">

@@ -34,9 +34,9 @@ export default function QuickView() {
   const totalPrice = lineTotal(product, variant.price, quantity);
 
   const specs = [
-    ["Purity", product.purity],
+    ...(product.purity ? [["Purity", product.purity]] : []),
     ...(product.batch ? [["Batch", product.batch]] : []),
-    ["Lab", "Bioviridian · College Station, TX"],
+    ...(product.batch ? [["Lab", "Bioviridian · College Station, TX"]] : []),
     ["Form", product.form],
     ...(product.member ? [["Member price", product.member]] : []),
   ];

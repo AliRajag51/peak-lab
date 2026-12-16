@@ -1,11 +1,11 @@
-// Prices, sale prices, purity and certificates come from the live Peak Lab store.
-const COA = "https://peaklabpeptides.com/wp-content/uploads/2026/07";
-export const COA_LIBRARY = "https://peaklabpeptides.com/certificate-of-analysis/";
+import { atomizerRows, caseRows, vialRows } from "./catalog";
+
+export const COA_LIBRARY = "/coa";
 
 // [size, price, regular price] -> one entry per size, each with its own render.
 const sizes = (slug, rows, kits = false) =>
   rows.map(([size, price, was]) => {
-    const file = `${slug}-${size.replace(" ", "")}.webp`;
+    const file = `${slug}-${size.replace(/[ ,]/g, "")}.webp`.toLowerCase();
     return {
       size,
       price,
@@ -15,7 +15,7 @@ const sizes = (slug, rows, kits = false) =>
     };
   });
 
-const vial = ({ slug, rows, kits, coaFile, ...product }) => {
+const vial = ({ slug, rows, kits, ...product }) => {
   const options = sizes(slug, rows, kits);
   return {
     category: "peptides",
@@ -24,7 +24,7 @@ const vial = ({ slug, rows, kits, coaFile, ...product }) => {
     ...product,
     image: options[0].image,
     sizes: options,
-    coa: coaFile ? `${COA}/${coaFile}` : COA_LIBRARY,
+    coa: product.batch ? `/assets/coa/${product.batch}.webp` : COA_LIBRARY,
     url: `/product/${product.id}`,
   };
 };
@@ -51,7 +51,6 @@ const glp3 = vial({
   kits: true,
   purity: "99.7%",
   batch: "RT-202607-001",
-  coaFile: "PLP-Ret-COA-RT-202607-001-scaled.webp",
 });
 
 const glp1t = vial({
@@ -76,7 +75,6 @@ const glp1t = vial({
   kits: true,
   purity: "99.7%",
   batch: "TR-202607-001",
-  coaFile: "PLP-Tirz-COA-TR-202607-001-scaled.webp",
 });
 
 const tesamorelin = vial({
@@ -94,7 +92,6 @@ const tesamorelin = vial({
   kits: true,
   purity: "99.8%",
   batch: "TSM-202604-001",
-  coaFile: "PLP-TSM-202604-001-scaled.webp",
 });
 
 const klow = vial({
@@ -102,6 +99,7 @@ const klow = vial({
   name: "KLOW Blend",
   code: "KLOW",
   slug: "klow",
+  category: "blends",
   className: "GHK-Cu, TB-500, BPC-157, KPV",
   description:
     "An 80 mg research blend: GHK-Cu 50 mg, TB-500 10 mg, BPC-157 10 mg and KPV 10 mg, supplied lyophilised.",
@@ -109,7 +107,6 @@ const klow = vial({
   kits: true,
   purity: "99.9%",
   batch: "KL-202604-001",
-  coaFile: "PLP-KL-202604-001-scaled.webp",
 });
 
 const bacWater = vial({
@@ -130,7 +127,6 @@ const bacWater = vial({
   ],
   purity: "99.8%",
   batch: "BAC-202604-001",
-  coaFile: "PLP-BAC-202604-001-scaled.webp",
 });
 
 const wolverine = vial({
@@ -138,6 +134,7 @@ const wolverine = vial({
   name: "BPC-157 + TB-500",
   code: "BPC+TB",
   slug: "wolverine",
+  category: "blends",
   className: "“Wolverine Stack” blend",
   description:
     "BPC-157 and TB-500 in one vial, supplied lyophilised for laboratory research and third-party tested.",
@@ -147,7 +144,6 @@ const wolverine = vial({
   ],
   purity: "99.8%",
   batch: "BB-202604-001",
-  coaFile: "PLP-BB-202604-001-scaled.webp",
 });
 
 const mots = vial({
@@ -166,7 +162,6 @@ const mots = vial({
   kits: true,
   purity: "99.8%",
   batch: "MS-202607-001",
-  coaFile: "PLP-MOTS-c-COA-7-29-26-Lot-MS-202607-001-scaled.webp",
 });
 
 const nad = vial({
@@ -185,7 +180,6 @@ const nad = vial({
   kits: true,
   purity: "99.9%",
   batch: "NJ-202604-001",
-  coaFile: "PLP-NJ-202604-001-scaled.webp",
 });
 
 const bpc = vial({
@@ -204,7 +198,6 @@ const bpc = vial({
   member: "$23.78–$38.86",
   purity: "99.7%",
   batch: "BC-202607-001",
-  coaFile: "PLP-BPC-COA-BC-202607-001-scaled.webp",
 });
 
 const ghk = vial({
@@ -222,7 +215,6 @@ const ghk = vial({
   ],
   purity: "99.8%",
   batch: "CU-202602-001",
-  coaFile: "PLP-CU-202602-001-scaled.webp",
 });
 
 const eloralintide = vial({
@@ -242,7 +234,7 @@ const eloralintide = vial({
 });
 
 // Research atomizers have no batch certificate of their own yet, so their
-// COA link opens the full certificate library.
+// COA link opens the certificates page.
 const atomizer = (id, name, price, was) => ({
   id,
   name,
@@ -273,14 +265,57 @@ export const newArrivals = [
   atomizer("dihexa-atomizer", "Dihexa Research Atomizer", 150),
 ];
 
-// Every product the cart, quick view and product pages can look up.
+const LABELS = {
+  glps: "GLP research compound",
+  blends: "Research blend",
+  peptides: "Research peptide",
+  supplies: "Laboratory supply",
+};
+
+const moreVials = vialRows.map(({ rows, ...product }) => {
+  const item = vial({
+    purity: "99%+",
+    className: LABELS[product.category],
+    description:
+      product.form === "Liquid"
+        ? "Supplied as a sterile liquid for laboratory research."
+        : "Supplied as a lyophilised powder for laboratory research.",
+    ...product,
+    slug: product.id,
+    rows,
+  });
+  // Kit renders exist only for some sizes.
+  item.sizes.forEach((size, index) => {
+    if (rows[index][3]) size.kit = size.image.replace("/products/", "/kits/");
+  });
+  if (product.form === "Liquid") item.storage = null;
+  return item;
+});
+
+const storageCases = caseRows.map(([id, name, fits, price, was]) => ({
+  id,
+  name,
+  image: `/assets/products/${id}.webp`,
+  category: "supplies",
+  className: fits,
+  description: `A hard-shell case for research vials. ${fits}.`,
+  form: "Hard-shell case",
+  sizes: [{ size: "Case", price, was }],
+  volume: false,
+  url: `/product/${id}`,
+}));
+
+// Every product the shop, cart, quick view and product pages can look up.
 export const products = [
   ...bestsellers,
   bpc,
   ghk,
   eloralintide,
   atomizer("dsip-atomizer", "DSIP Research Atomizer", 141.38, 195),
+  ...moreVials,
   ...newArrivals,
+  ...atomizerRows.map((row) => atomizer(...row)),
+  ...storageCases,
 ];
 
 // Vials pushed as 10-vial kits on the home page.

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { ClipboardCheck, House, Package, ShieldCheck, Truck } from "lucide-react";
 import { findOrder } from "../orders";
+import { Questions } from "../components/PageKit";
+import { TRACKING_FAQS } from "./CompanyPages";
 
 const STEPS = [
   [ClipboardCheck, "Order placed", "We have your order."],
@@ -21,11 +23,12 @@ export default function TrackPage() {
   };
 
   return (
-    <div className="wrap pb-16 pt-10 md:pb-24">
+    <>
+    <div className="wrap pb-10 pt-10">
       <div className="mx-auto max-w-[760px]">
-        <h1 className="h-section">Track your order</h1>
+        <h1 className="h-section">Track Your Peak Lab Order</h1>
         <p className="mt-3 text-muted">
-          Enter the order number from your confirmation and the email you used.
+          Real-time updates on every shipment. Enter the order number from your confirmation and the email you used.
         </p>
         <form onSubmit={submit} className="mt-7 grid items-end gap-4 sm:grid-cols-[1fr_1.4fr_auto]">
           <label className="field">
@@ -89,5 +92,11 @@ export default function TrackPage() {
         </div>
       </div>
     </div>
+    <Questions title="Frequently Asked Questions" items={TRACKING_FAQS} />
+    <p className="wrap pb-14 text-muted">
+      Still have questions? Our team replies within one business day.{" "}
+      <a href="mailto:support@peaklabpeptides.com" className="text-link">Email Support</a>
+    </p>
+    </>
   );
 }

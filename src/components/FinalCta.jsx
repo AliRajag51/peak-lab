@@ -36,7 +36,7 @@ export default function FinalCta() {
             We cut costs, <span className="cta-mark">not corners.</span>
           </h2>
 
-          <a href="#shop" className="cta-button">
+          <a href="/shop" className="cta-button">
             Shop now
             <svg aria-hidden="true" fill="none" viewBox="0 0 45 12">
               <path d="M0 6h43M38 1l5 5-5 5" stroke="currentColor" strokeWidth="1.4" />
@@ -46,7 +46,7 @@ export default function FinalCta() {
           <p className="mt-5 text-[13.5px] text-ink/60">
             Free shipping on orders $200+ ·{" "}
             <a
-              href="#membership"
+              href="/membership"
               className="font-semibold text-blue-deep underline underline-offset-4 hover:text-ink"
             >
               Members save 20%

@@ -40,7 +40,7 @@ export default function ConfirmationPage({ id }) {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={`/track-order?order=${order.id}`} className="btn btn-ink">Track this order</a>
-          <a href="/#shop" className="btn btn-line">Keep shopping</a>
+          <a href="/shop" className="btn btn-line">Keep shopping</a>
         </div>
       </div>
       <OrderSummary lines={order.lines} subtotal={order.subtotal} saved={order.saved} showItems />

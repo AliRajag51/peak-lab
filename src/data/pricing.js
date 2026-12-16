@@ -10,8 +10,9 @@ export const TIERS = [
 export const tierFor = (quantity) =>
   TIERS.findLast((tier) => quantity >= tier.min) || TIERS[0];
 
-// Volume tiers are for vials; atomizers sell at their listed price.
-export const hasVolume = (product) => product.category !== "sprays";
+// Volume tiers are for vials; atomizers and cases sell at their listed price.
+export const hasVolume = (product) =>
+  product.category !== "sprays" && product.volume !== false;
 
 // Each unit is rounded to the cent before multiplying, the way WooCommerce charges.
 export const lineTotal = (product, unit, quantity) => {

@@ -55,14 +55,16 @@ const requirements = [
         laboratory research only, not for human or veterinary use, and I agree
         to the{" "}
         <a
-          href="https://peaklabpeptides.com/terms-of-use/"
+          href="/terms"
+          target="_blank"
           className="font-semibold text-blue-deep underline underline-offset-2"
         >
           Terms
         </a>{" "}
         and{" "}
         <a
-          href="https://peaklabpeptides.com/disclaimer/"
+          href="/disclaimer"
+          target="_blank"
           className="font-semibold text-blue-deep underline underline-offset-2"
         >
           Disclaimer

@@ -306,7 +306,7 @@ export default function CartDrawer() {
               </p>
 
               <a
-                href="/#shop"
+                href="/shop"
                 onClick={() => setDrawerOpen(false)}
                 className="btn btn-ink mt-5"
               >

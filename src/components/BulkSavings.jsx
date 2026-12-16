@@ -90,7 +90,7 @@ export default function BulkSavings() {
         <p className="mt-6 text-[14px] text-muted">
           Volume pricing works on every vial in the store.{" "}
           <a
-            href="/#shop"
+            href="/shop"
             className="inline-flex items-center gap-1 font-semibold text-blue-deep underline underline-offset-4"
           >
             Choose your vials <ArrowRight size={14} aria-hidden="true" />

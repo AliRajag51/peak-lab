@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Check, ArrowUpRight, Sparkles } from "lucide-react";
 import { money } from "../data/products";
 
-const MEMBERS_URL = "https://peaklabpeptides.com/members/";
-const CONTACT_URL = "https://peaklabpeptides.com/contact-us/";
+const MEMBERS_URL = "/membership";
+const CONTACT_URL = "/contact";
 
 const TIERS = [
   {
@@ -78,7 +78,9 @@ function MemberCard({ tier }) {
   );
 }
 
-export default function Membership() {
+// `page` is the full membership page, where the plans lead to sign-up.
+export default function Membership({ page = false }) {
+  const Heading = page ? "h1" : "h2";
   const [order, setOrder] = useState(250);
   const savings = order * 0.2;
   const payback = Math.ceil(149 / savings);
@@ -97,14 +99,14 @@ export default function Membership() {
             <Sparkles size={14} strokeWidth={2} aria-hidden="true" />
             Peak Lab Membership
           </span>
-          <h2
+          <Heading
             id="membership-heading"
             className="font-display mt-5 text-[clamp(2.4rem,6vw,4.6rem)] font-bold leading-[1.02] tracking-[-0.045em]"
           >
             Research members
             <br className="hidden sm:block" />{" "}
             <span className="membership-20">save more.</span>
-          </h2>
+          </Heading>
           <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-white/65 sm:text-[18px]">
             Get access to the lowest prices on all peptides.
           </p>
@@ -166,10 +168,10 @@ export default function Membership() {
                 </ul>
 
                 <a
-                  href={tier.cta.href}
+                  href={page && tier.cta.href === MEMBERS_URL ? "/account" : tier.cta.href}
                   className={`btn ${tier.cta.style} mt-8 !h-14 w-full text-[15px]`}
                 >
-                  {tier.cta.label}
+                  {page && tier.cta.href === MEMBERS_URL ? "Join now" : tier.cta.label}
                   <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
                 </a>
               </div>

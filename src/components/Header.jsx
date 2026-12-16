@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Phone, ShoppingBag, Menu, X } from "lucide-react";
+import { Phone, ShoppingBag, Menu, User, X } from "lucide-react";
 import { useSite } from "../SiteContext";
 
 const navigation = [
-  { label: "Shop", href: "/#shop" },
+  { label: "Shop", href: "/shop" },
   { label: "10-Vial Kits", href: "/#bulk" },
-  { label: "Peak Lab Standard", href: "/#process" },
-  { label: "COAs", href: "/#tests" },
-  { label: "Membership", href: "/#membership" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "Peak Lab Standard", href: "/peak-lab-standard" },
+  { label: "COAs", href: "/coa" },
+  { label: "Membership", href: "/membership" },
+  { label: "FAQ", href: "/faq" },
 ];
 
 export default function Header() {
@@ -114,6 +114,15 @@ export default function Header() {
               />
 
               <span className="tnum whitespace-nowrap">605-524-2800</span>
+            </a>
+
+            {/* Account */}
+            <a
+              href="/account"
+              aria-label="Your account"
+              className="hidden size-11 place-items-center rounded-full border border-ink/10 bg-white text-ink transition-colors duration-300 hover:border-blue/30 hover:bg-blue/10 hover:text-blue-deep sm:grid"
+            >
+              <User size={19} strokeWidth={1.8} aria-hidden="true" />
             </a>
 
             {/* Cart */}

@@ -8,7 +8,7 @@ import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
 // Products with many sizes show the first few; the product page has them all.
 const SHOWN = 4;
 
-export default function ProductCard({ product, index }) {
+export default function ProductCard({ product, index = 0, still = false }) {
   const { add, setQuickView } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
   const [added, setAdded] = useState(false);
@@ -24,7 +24,7 @@ export default function ProductCard({ product, index }) {
 
   return (
     <li
-      className="reveal min-w-0"
+      className={`${still ? "" : "reveal "}min-w-0`}
       data-cat={product.category}
       style={{ "--rd": `${index * 90}ms` }}
     >
@@ -41,7 +41,7 @@ export default function ProductCard({ product, index }) {
           >
             <img
               src={variant.image || product.image}
-              alt={`${product.name} vial, Peak Lab Peptides`}
+              alt={`${product.name}, Peak Lab Peptides`}
               loading="lazy"
               className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
             />

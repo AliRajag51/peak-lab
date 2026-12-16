@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 const DEMO_LOT = "BC-202607-001";
-const COA_URL = "https://peaklabpeptides.com/certificate-of-analysis/";
+const COA_URL = "/coa";
 
 const steps = [
   { icon: ScanLine, label: "Scan batch" },

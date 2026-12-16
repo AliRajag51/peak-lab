@@ -10,6 +10,21 @@ import CheckoutPage from "./pages/CheckoutPage";
 import ConfirmationPage from "./pages/ConfirmationPage";
 import TrackPage from "./pages/TrackPage";
 import NotFound from "./pages/NotFound";
+import ShopPage from "./pages/ShopPage";
+import AccountPage from "./pages/AccountPages";
+import { CoaPage, VerifyPage } from "./pages/CoaPages";
+import PolicyPage, { POLICIES } from "./pages/PolicyPage";
+import {
+  AboutPage,
+  AffiliatesPage,
+  ContactPage,
+  FaqPage,
+  MembershipPage,
+  ReviewsPage,
+  RewardsPage,
+  StandardPage,
+  WholesalePage,
+} from "./pages/CompanyPages";
 import AgeGate from "./components/AgeGate";
 import Announcement from "./components/Announcement";
 import Header from "./components/Header";
@@ -63,11 +78,11 @@ function Home() {
                 </span>
               </p>
               <div className="format-banner-actions">
-                <a className="btn btn-ink format-banner-cta" href="#shop">
+                <a className="btn btn-ink format-banner-cta" href="/shop">
                   Shop vials
                   <ArrowRight size={17} strokeWidth={2.3} aria-hidden="true" />
                 </a>
-                <a className="btn btn-line format-banner-cta" href="#new">
+                <a className="btn btn-line format-banner-cta" href="/shop?category=sprays">
                   Shop atomizers
                   <ArrowRight size={17} strokeWidth={2.3} aria-hidden="true" />
                 </a>
@@ -83,16 +98,38 @@ function Home() {
   );
 }
 
+const PAGES = {
+  coa: ["Certificates of analysis", CoaPage],
+  verify: ["Verify your batch", VerifyPage],
+  about: ["About us", AboutPage],
+  "peak-lab-standard": ["The Peak Lab Standard", StandardPage],
+  contact: ["Contact us", ContactPage],
+  wholesale: ["Wholesale", WholesalePage],
+  affiliates: ["Affiliate program", AffiliatesPage],
+  membership: ["Membership", MembershipPage],
+  rewards: ["Peak Lab Rewards", RewardsPage],
+  reviews: ["Reviews", ReviewsPage],
+  faq: ["Frequently asked questions", FaqPage],
+  cart: ["Your cart", CartPage],
+  checkout: ["Checkout", CheckoutPage],
+  "track-order": ["Track your order", TrackPage],
+};
+
 // [page title, page] for a path.
 function route(path) {
   const [, page, id] = path.replace(/\/+$/, "").split("/").map(decodeURIComponent);
   if (!page) return [null, <Home />];
   if (page === "product" && id)
     return [products.find((item) => item.id === id)?.name, <ProductPage id={id} />];
-  if (page === "cart") return ["Your cart", <CartPage />];
-  if (page === "checkout") return ["Checkout", <CheckoutPage />];
+  // Keyed by the query so a link to another category starts fresh.
+  if (page === "shop") return ["Shop", <ShopPage key={location.search} />];
+  if (page === "account") return ["My Account", <AccountPage section={id} />];
   if (page === "order-confirmed" && id) return ["Order confirmed", <ConfirmationPage id={id} />];
-  if (page === "track-order") return ["Track your order", <TrackPage />];
+  if (Object.hasOwn(POLICIES, page)) return [POLICIES[page], <PolicyPage key={page} name={page} />];
+  if (Object.hasOwn(PAGES, page)) {
+    const [name, Page] = PAGES[page];
+    return [name, <Page />];
+  }
   return ["Page not found", <NotFound />];
 }
 
@@ -100,10 +137,13 @@ export default function App() {
   const path = usePath();
   const { setDrawerOpen, setMenuOpen, setQuickView } = useSite();
   const [title, page] = route(path);
+  // The age gate links to these, so they must be readable before it is passed.
+  const readable = /^\/(terms|disclaimer|privacy)\/?$/.test(path);
   useVisualEffects(path);
 
   useEffect(() => {
     document.title = title ? `${title} | Peak Lab Peptides` : HOME_TITLE;
+    document.body.classList.toggle("gate-off", readable);
     setDrawerOpen(false);
     setMenuOpen(false);
     setQuickView(null);
@@ -112,7 +152,7 @@ export default function App() {
   return (
     <>
       <div className="progress" id="progress" aria-hidden="true" />
-      <AgeGate />
+      {!readable && <AgeGate />}
       <Announcement />
       <Header />
       <main id="top" className="min-h-[60vh]">{page}</main>

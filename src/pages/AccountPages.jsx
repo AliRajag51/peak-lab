@@ -1,0 +1,587 @@
+import React, { useState } from "react";
+import {
+  ArrowUpRight,
+  ChevronRight,
+  CreditCard,
+  Download,
+  Eye,
+  EyeOff,
+  FileCheck2,
+  LayoutDashboard,
+  LockKeyhole,
+  LogOut,
+  MapPin,
+  Package,
+  UserRound,
+} from "lucide-react";
+import { money } from "../data/products";
+import { certificatesFor } from "../data/certificates";
+import { allOrders } from "../orders";
+import { navigate } from "../router";
+import NotFound from "./NotFound";
+
+/* Same screens and flow as the Voltera account area, in Peak Lab's look.
+   Nothing is connected yet: signing in opens a sample account in this tab, and
+   passwords are never read, kept or sent. */
+
+const NAV = [
+  ["dashboard", "Dashboard", LayoutDashboard],
+  ["orders", "Orders", Package],
+  ["downloads", "Downloads & COAs", Download],
+  ["addresses", "Addresses", MapPin],
+  ["details", "Account details", UserRound],
+  ["password", "Password", LockKeyhole],
+  ["payment-methods", "Payment methods", CreditCard],
+];
+
+const KEY = "peak-preview-user";
+const readUser = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY));
+  } catch {
+    return null;
+  }
+};
+const writeUser = (user) => {
+  try {
+    if (user) sessionStorage.setItem(KEY, JSON.stringify(user));
+    else sessionStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: the sample account lasts until the page is left.
+  }
+};
+
+const values = (event) => Object.fromEntries(new FormData(event.currentTarget));
+
+function Field({ label, name, type = "text", required = true, ...props }) {
+  const [shown, setShown] = useState(false);
+  const secret = type === "password";
+  return (
+    <label className="account-field">
+      <span>{label}</span>
+      <span className="relative block">
+        <input name={name} type={secret && shown ? "text" : type} required={required} {...props} />
+        {secret && (
+          <button
+            type="button"
+            aria-label="Show password"
+            aria-pressed={shown}
+            className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-muted hover:text-ink"
+            onClick={() => setShown(!shown)}
+          >
+            {shown ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+          </button>
+        )}
+      </span>
+    </label>
+  );
+}
+
+function Submit({ children }) {
+  return (
+    <button type="submit" className="btn btn-ink h-12 !px-7">
+      <span>{children}</span>
+      <ArrowUpRight size={17} aria-hidden="true" />
+    </button>
+  );
+}
+
+function Panel({ title, subtitle, children }) {
+  return (
+    <section className="account-card p-5 sm:p-7">
+      <div className="mb-6">
+        <h2 className="account-title">{title}</h2>
+        {subtitle && <p className="mt-2 leading-relaxed text-muted">{subtitle}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Empty({ icon: Icon, title, text, href, action }) {
+  return (
+    <div className="rounded-xl border border-dashed border-blue-deep/30 bg-ground px-5 py-10 text-center">
+      <Icon className="mx-auto text-blue-deep" size={34} aria-hidden="true" />
+      <h3 className="mt-4 font-display text-[21px] font-bold tracking-[-0.02em]">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted">{text}</p>
+      {href && (
+        <a href={href} className="btn btn-ink mt-5 h-11">
+          {action}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
+}
+
+/* ---- signed out ---- */
+
+function SignIn({ onSignIn }) {
+  return (
+    <div className="grid gap-6 py-10 lg:grid-cols-2 lg:gap-8 lg:py-14">
+      <section className="account-card p-5 sm:p-9">
+        <h2 className="account-title sm:!text-[32px]">Welcome back.</h2>
+        <p className="mt-2 text-muted">Sign in with the email you order with.</p>
+        <form
+          className="mt-7 space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const { email } = values(event);
+            onSignIn({ first: email.split("@")[0], last: "", email });
+          }}
+        >
+          <Field label="Email" name="email" type="email" autoComplete="email" />
+          <Field label="Password" name="password" type="password" autoComplete="current-password" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Submit>Sign in</Submit>
+            <a href="/account/lost-password" className="font-semibold hover:text-blue-deep">
+              Forgot password?
+            </a>
+          </div>
+        </form>
+      </section>
+
+      <section className="account-card bg-[linear-gradient(135deg,#fff,rgb(var(--soft)),#fff)] p-5 sm:p-9">
+        <h2 className="account-title sm:!text-[32px]">Open an Account.</h2>
+        <p className="mt-2 leading-relaxed text-muted">
+          Order history and batch certificates, filed under one address.
+        </p>
+        <form
+          className="mt-7 space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const { first, last, email } = values(event);
+            onSignIn({ first, last, email });
+          }}
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="First name" name="first" autoComplete="given-name" />
+            <Field label="Last name" name="last" autoComplete="family-name" />
+          </div>
+          <Field label="Email" name="email" type="email" autoComplete="email" />
+          <Field label="Password" name="password" type="password" minLength={8} autoComplete="new-password" />
+          <p className="text-[14.5px] text-muted">At least 8 characters.</p>
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-deep/25 bg-white px-4 py-3.5">
+            <input type="checkbox" name="updates" className="mt-0.5 size-5 shrink-0 accent-blue-deep" />
+            <span>
+              <strong className="block text-[15px]">Keep me subscribed to email updates.</strong>
+              <span className="mt-0.5 block text-[14px] leading-relaxed text-muted">
+                Receive product news, offers and marketing emails. You can unsubscribe at
+                any time.
+              </span>
+            </span>
+          </label>
+          <Submit>Open an Account</Submit>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function ForgotPassword() {
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="mx-auto max-w-xl py-12">
+      <Panel
+        title="Forgot password?"
+        subtitle="Enter the email you order with and we'll send you a link to set a new password."
+      >
+        <form
+          className="space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSent(true);
+          }}
+        >
+          <Field label="Email address" name="email" type="email" autoComplete="email" />
+          <Submit>Send reset link</Submit>
+        </form>
+        <a href="/account" className="mt-5 inline-block font-semibold hover:text-blue-deep">
+          Back to sign in
+        </a>
+        <div aria-live="polite">
+          {sent && (
+            <p className="preview-note mt-5">
+              Preview: no email was sent. The link in that email will open{" "}
+              <a href="/account/reset-password?key=preview" className="font-semibold underline">
+                the reset password screen
+              </a>
+              .
+            </p>
+          )}
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function PasswordForm({ reset = false }) {
+  const [notice, setNotice] = useState("");
+  return (
+    <Panel title={reset ? "Reset password" : "Change password"} subtitle="Use at least eight characters.">
+      <form
+        className="max-w-xl space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const { password, confirm } = values(event);
+          if (password !== confirm) {
+            setNotice("Passwords do not match.");
+            return;
+          }
+          event.currentTarget.reset();
+          setNotice("Preview: your password wasn't changed, because accounts aren't connected yet.");
+        }}
+      >
+        {!reset && <Field label="Current password" name="current" type="password" autoComplete="current-password" />}
+        <Field label="New password" name="password" type="password" minLength={8} autoComplete="new-password" />
+        <Field label="Confirm password" name="confirm" type="password" minLength={8} autoComplete="new-password" />
+        <Submit>Update password</Submit>
+        <p role="status" className="font-medium text-blue-deep">{notice}</p>
+      </form>
+      {reset && (
+        <a href="/account" className="mt-3 inline-block font-semibold hover:text-blue-deep">
+          Back to sign in
+        </a>
+      )}
+    </Panel>
+  );
+}
+
+function ExpiredLink() {
+  return (
+    <Panel
+      title="This link has expired"
+      subtitle="Reset links can only be used once, and they expire. Ask for a fresh one and it will arrive at the same address."
+    >
+      <a href="/account/lost-password" className="btn btn-ink h-12">
+        Request a new link
+        <ArrowUpRight size={17} aria-hidden="true" />
+      </a>
+    </Panel>
+  );
+}
+
+/* ---- signed in ---- */
+
+function Orders({ orders }) {
+  return (
+    <Panel title="Orders" subtitle="Your recent orders from Peak Lab Peptides.">
+      {orders.length ? (
+        <ul className="divide-y divide-ink/10">
+          {orders.map((order) => (
+            <li key={order.id} className="flex items-center justify-between gap-4 py-4">
+              <div>
+                <p className="tnum font-semibold">{order.id}</p>
+                <p className="mt-1 text-[14.5px] text-muted">
+                  Order placed ·{" "}
+                  {new Date(order.placedAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </p>
+              </div>
+              <div className="flex flex-col items-end gap-1.5">
+                <strong className="tnum">{money(order.subtotal)}</strong>
+                <a href={`/track-order?order=${order.id}`} className="text-link text-[14px]">
+                  Track order
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty
+          icon={Package}
+          title="No orders yet"
+          text="Orders you place will appear here."
+          href="/shop"
+          action="Browse compounds"
+        />
+      )}
+    </Panel>
+  );
+}
+
+function Downloads({ orders }) {
+  const bought = new Map(
+    orders.flatMap((order) => order.lines.map((line) => [line.key.split("|")[0], line.name]))
+  );
+  const files = [...bought].flatMap(([id, name]) => {
+    const latest = certificatesFor(id)[0];
+    return latest ? [{ ...latest, name }] : [];
+  });
+  return (
+    <Panel
+      title="Downloads & COAs"
+      subtitle="Latest certificate of analysis for the products you have ordered."
+    >
+      {files.length ? (
+        <ul className="space-y-4">
+          {files.map((item) => (
+            <li key={item.batch}>
+              <a href={item.file} target="_blank" rel="noopener noreferrer" className="account-row">
+                <span>{item.name} · Batch {item.batch}</span>
+                <ArrowUpRight size={18} className="ml-auto shrink-0" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty
+          icon={FileCheck2}
+          title="No documents available"
+          text="Certificates for the products you order will appear here."
+          href="/coa"
+          action="Browse COA library"
+        />
+      )}
+    </Panel>
+  );
+}
+
+const ADDRESSES = [
+  ["shipping", "Shipping address"],
+  ["billing", "Billing address"],
+];
+
+function Addresses() {
+  const [saved, setSaved] = useState({});
+  const [editing, setEditing] = useState(null);
+  const form = saved[editing] || {};
+
+  return (
+    <Panel title="Addresses" subtitle="Used to prefill checkout. You can still change them there.">
+      {editing ? (
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSaved({ ...saved, [editing]: values(event) });
+            setEditing(null);
+          }}
+        >
+          <p className="font-semibold">{ADDRESSES.find(([key]) => key === editing)[1]}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="First name" name="first" defaultValue={form.first} autoComplete="given-name" />
+            <Field label="Last name" name="last" defaultValue={form.last} autoComplete="family-name" />
+          </div>
+          <Field label="Company" name="company" required={false} defaultValue={form.company} autoComplete="organization" />
+          <Field label="Address line 1" name="line1" defaultValue={form.line1} autoComplete="address-line1" />
+          <Field label="Address line 2" name="line2" required={false} defaultValue={form.line2} autoComplete="address-line2" />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="City" name="city" defaultValue={form.city} autoComplete="address-level2" />
+            <Field label="State" name="state" defaultValue={form.state} autoComplete="address-level1" />
+            <Field label="ZIP" name="zip" defaultValue={form.zip} autoComplete="postal-code" />
+          </div>
+          <Field label="Phone" name="phone" type="tel" required={false} defaultValue={form.phone} autoComplete="tel" />
+          <div className="flex gap-3">
+            <Submit>Save address</Submit>
+            <button type="button" className="btn btn-line h-12" onClick={() => setEditing(null)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ADDRESSES.map(([key, label]) => {
+            const address = saved[key];
+            return (
+              <article key={key} className="rounded-xl border border-ink/10 bg-ground p-5">
+                <strong>{label}</strong>
+                {address ? (
+                  <address className="mt-3 leading-7 text-muted not-italic">
+                    {address.first} {address.last}
+                    {address.company && <><br />{address.company}</>}
+                    <br />
+                    {address.line1} {address.line2}
+                    <br />
+                    {address.city}, {address.state} {address.zip}
+                  </address>
+                ) : (
+                  <p className="mt-3 text-muted">Not set yet.</p>
+                )}
+                <button type="button" className="mt-4 font-semibold hover:text-blue-deep" onClick={() => setEditing(key)}>
+                  {address ? "Edit" : "Add address"}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function Details({ user, onSave }) {
+  const [notice, setNotice] = useState("");
+  return (
+    <Panel title="Account details" subtitle="Keep your information up to date.">
+      <form
+        className="max-w-2xl space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave(values(event));
+          setNotice("Account details saved in this preview.");
+        }}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="First name" name="first" defaultValue={user.first} autoComplete="given-name" />
+          <Field label="Last name" name="last" defaultValue={user.last} autoComplete="family-name" />
+        </div>
+        <Field label="Email" name="email" type="email" defaultValue={user.email} autoComplete="email" />
+        <Field label="Phone" name="phone" type="tel" required={false} defaultValue={user.phone} autoComplete="tel" />
+        <Submit>Save changes</Submit>
+        <p role="status" className="font-medium text-blue-deep">{notice}</p>
+      </form>
+    </Panel>
+  );
+}
+
+function Dashboard({ user, orders }) {
+  return (
+    <>
+      <div className="relative isolate overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgb(var(--ink)),#0b3f8a_60%,rgb(var(--blue-deep)))] p-6 text-white sm:p-8">
+        <LayoutDashboard
+          aria-hidden="true"
+          size={160}
+          strokeWidth={0.7}
+          className="pointer-events-none absolute -bottom-10 -right-5 -z-10 text-white/10"
+        />
+        <h2 className="font-display text-[26px] font-bold tracking-[-0.03em] sm:text-[34px]">
+          Welcome, {user.first}.
+        </h2>
+        <p className="mt-2 text-white/85">Your research account and documentation in one place.</p>
+      </div>
+      <Orders orders={orders.slice(0, 3)} />
+      <Panel title="Quick Access">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {NAV.slice(1, 5).map(([slug, label, Icon]) => (
+            <a key={slug} href={`/account/${slug}`} className="account-row">
+              <Icon size={21} className="shrink-0 text-blue-deep" aria-hidden="true" />
+              {label}
+              <ArrowUpRight size={16} className="ml-auto" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </Panel>
+    </>
+  );
+}
+
+function SignedIn({ user, section, onSave, onSignOut }) {
+  const orders = allOrders();
+  return (
+    <div className="grid items-start gap-7 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-14">
+      <aside className="account-card p-3 lg:sticky lg:top-28">
+        <div className="border-b border-ink/10 p-3 pb-5">
+          <p className="font-bold">{user.first} {user.last}</p>
+          <p className="mt-1 truncate text-[14.5px] text-muted">{user.email}</p>
+        </div>
+        <nav aria-label="Account sections" className="mt-3 grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
+          {NAV.map(([slug, label, Icon]) => (
+            <a
+              key={slug}
+              href={slug === "dashboard" ? "/account" : `/account/${slug}`}
+              aria-current={slug === section ? "page" : undefined}
+              className="account-nav"
+            >
+              <Icon size={18} className="shrink-0" aria-hidden="true" />
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="mt-3 flex w-full items-center gap-3 border-t border-ink/10 px-3 py-4 text-[14.5px] font-semibold text-muted transition-colors hover:text-red-600"
+        >
+          <LogOut size={18} aria-hidden="true" /> Sign out
+        </button>
+      </aside>
+      <div className="min-w-0 space-y-5">
+        <p className="preview-note">
+          Sample account. Sign-in isn't connected yet, so nothing here is saved to a real account.
+        </p>
+        {section === "dashboard" && <Dashboard user={user} orders={orders} />}
+        {section === "orders" && <Orders orders={orders} />}
+        {section === "downloads" && <Downloads orders={orders} />}
+        {section === "addresses" && <Addresses />}
+        {section === "details" && <Details user={user} onSave={onSave} />}
+        {section === "password" && <PasswordForm />}
+        {section === "payment-methods" && (
+          <Panel title="Payment methods" subtitle="Payment is taken securely at checkout.">
+            <Empty
+              icon={CreditCard}
+              title="No saved payment methods"
+              text="Your payment details are entered at checkout and are never stored on this site."
+            />
+          </Panel>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function AccountPage({ section = "dashboard" }) {
+  const [user, setUser] = useState(readUser);
+  const recovery = section === "lost-password" || section === "reset-password";
+  const current = NAV.find(([slug]) => slug === section);
+  if (!current && !recovery) return <NotFound />;
+
+  const save = (next) => {
+    writeUser(next);
+    setUser(next);
+  };
+  const signedIn = user && !recovery;
+
+  return (
+    <div className="bg-ground">
+      <header className="relative isolate overflow-hidden border-b border-ink/10 bg-[linear-gradient(110deg,#fff,rgb(var(--soft))_55%,#d3e9fb)]">
+        <UserRound
+          strokeWidth={0.7}
+          aria-hidden="true"
+          className="absolute -bottom-20 -right-10 -z-10 size-72 -rotate-[15deg] text-blue-deep/15 sm:right-12 sm:size-96"
+        />
+        <div className="wrap py-10 lg:py-14">
+          <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-[14px] text-muted">
+            <a href="/" className="hover:text-blue-deep">Home</a>
+            <ChevronRight size={15} aria-hidden="true" />
+            <span aria-current="page" className="font-semibold text-blue-deep">My Account</span>
+          </nav>
+          <h1 className="h-section">
+            {signedIn && section !== "dashboard" ? current[1] : "My Account"}
+            <span className="text-blue">.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-[16.5px] leading-relaxed text-muted">
+            {signedIn
+              ? "Manage your profile, orders and documents."
+              : "Sign in or create your account."}
+          </p>
+        </div>
+      </header>
+      <div className="wrap">
+        {section === "lost-password" ? (
+          <ForgotPassword />
+        ) : section === "reset-password" ? (
+          <div className="mx-auto max-w-xl py-12">
+            {new URLSearchParams(location.search).get("key") ? <PasswordForm reset /> : <ExpiredLink />}
+          </div>
+        ) : user ? (
+          <SignedIn
+            key={section}
+            user={user}
+            section={section}
+            onSave={save}
+            onSignOut={() => {
+              save(null);
+              navigate("/account");
+            }}
+          />
+        ) : (
+          <SignIn onSignIn={save} />
+        )}
+      </div>
+    </div>
+  );
+}

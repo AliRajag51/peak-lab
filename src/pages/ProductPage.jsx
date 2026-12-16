@@ -5,6 +5,7 @@ import { products, bestsellers, money } from "../data/products";
 import { hasVolume, lineTotal, nextTier } from "../data/pricing";
 import useDispatchClock from "../useDispatchClock";
 import ProductCard from "../components/ProductCard";
+import ProductRecord from "../components/ProductRecord";
 import NotFound from "./NotFound";
 import { CoaLink, SaleBadge, Stepper, VolumePicker, WasPrice } from "../components/ProductBits";
 
@@ -36,21 +37,12 @@ function Product({ product }) {
   const showKit = quantity >= 10 && variant.kit;
   const related = bestsellers.filter((item) => item.id !== product.id).slice(0, 4);
 
-  const specs = [
-    ["Purity", product.purity],
-    ["Batch", product.batch],
-    ["Form", product.form],
-    ["Storage", product.storage],
-    ["Lab", "Bioviridian · College Station, TX"],
-    ["Member price", product.member],
-  ].filter(([, value]) => value);
-
   return (
     <>
       <div className="wrap pb-14 pt-8 md:pb-20">
         <nav aria-label="Breadcrumb" className="mb-5 text-[13px] text-muted">
           <a href="/" className="hover:text-blue-deep">Home</a> <span aria-hidden="true">/</span>{" "}
-          <a href="/#shop" className="hover:text-blue-deep">Shop</a> <span aria-hidden="true">/</span>{" "}
+          <a href="/shop" className="hover:text-blue-deep">Shop</a> <span aria-hidden="true">/</span>{" "}
           <span className="text-ink" aria-current="page">{product.name}</span>
         </nav>
 
@@ -129,44 +121,36 @@ function Product({ product }) {
                   <ShipsLine /> Same-day shipping before 6pm ET, Monday to Friday. Free over $200.
                 </span>
               </li>
-              <li className="flex gap-3">
+              {product.coa && (<li className="flex gap-3">
                 <FileCheck size={19} className="mt-0.5 shrink-0 text-blue-deep" aria-hidden="true" />
                 <span>
                   Third-party tested.{" "}
                   <a
-                    href={product.coa}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="#certificates"
                     className="font-semibold text-blue-deep underline underline-offset-4"
                   >
-                    View the certificate of analysis
+                    See the certificates of analysis
                   </a>
                 </span>
-              </li>
+              </li>)}
               <li className="flex gap-3">
                 <ShieldCheck size={19} className="mt-0.5 shrink-0 text-blue-deep" aria-hidden="true" />
                 <span>For laboratory research use only. Not for human or veterinary use.</span>
               </li>
             </ul>
 
-            <dl className="mt-6 divide-y divide-ink/[0.07] border-y border-ink/[0.07] text-[14px]">
-              {specs.map(([key, value]) => (
-                <div key={key} className="flex justify-between gap-4 py-3">
-                  <dt className="text-muted">{key}</dt>
-                  <dd className="text-right font-semibold">{value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </div>
 
-      <section className="bg-ground py-12 md:py-16" aria-labelledby="related-heading">
+      <ProductRecord product={product} />
+
+      <section className="py-12 md:py-16" aria-labelledby="related-heading">
         <div className="wrap">
           <h2 id="related-heading" className="h-section mb-7">More bestsellers</h2>
           <ul className="grid grid-cols-2 gap-2.5 sm:gap-[15px] lg:grid-cols-4">
-            {related.map((item, index) => (
-              <ProductCard key={item.id} product={item} index={index} />
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} still />
             ))}
           </ul>
         </div>

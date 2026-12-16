@@ -21,6 +21,11 @@ export default function Shop(props) {
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </ul>
+        <div className="mt-8 text-center">
+          <a href="/shop" className="btn btn-line">
+            Shop all products
+          </a>
+        </div>
       </div>
     </section>
   );
