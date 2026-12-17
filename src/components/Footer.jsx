@@ -228,7 +228,7 @@ export default function Footer() {
                     className="shrink-0 text-blue"
                     aria-hidden="true"
                   />
-                  Watertown, SD 57201
+                  519 W 22nd St #100, Sioux Falls, SD 57105
                 </li>
               </ul>
 

@@ -320,7 +320,7 @@ function Downloads({ orders }) {
         <ul className="space-y-4">
           {files.map((item) => (
             <li key={item.batch}>
-              <a href={item.file} target="_blank" rel="noopener noreferrer" className="account-row">
+              <a href={item.url} className="account-row">
                 <span>{item.name} · Batch {item.batch}</span>
                 <ArrowUpRight size={18} className="ml-auto shrink-0" aria-hidden="true" />
               </a>

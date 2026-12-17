@@ -14,7 +14,8 @@ import ShopPage from "./pages/ShopPage";
 import AccountPage from "./pages/AccountPages";
 import AffiliateArea from "./pages/AffiliateArea";
 import { AffiliateLoginPage, AffiliateRegisterPage, AffiliatesPage } from "./pages/AffiliatePages";
-import { CoaPage, VerifyPage } from "./pages/CoaPages";
+import { CoaPage, CoaDetailPage, VerifyPage } from "./pages/CoaPages";
+import { certificateAt } from "./data/certificates";
 import PolicyPage, { POLICIES } from "./pages/PolicyPage";
 import {
   AboutPage,
@@ -126,6 +127,10 @@ function route(path) {
     return [products.find((item) => item.id === id)?.name, <ProductPage id={id} />];
   // Keyed by the query so a link to another category starts fresh.
   if (page === "shop") return ["Shop", <ShopPage key={location.search} />];
+  if (page === "coa" && id) {
+    const item = certificateAt(id);
+    return [item ? `${item.name} certificate, batch ${item.batch}` : "Page not found", <CoaDetailPage key={id} slug={id} />];
+  }
   if (page === "affiliate-area") return ["Affiliate dashboard", <AffiliateArea key={id} section={id} />];
   if (page === "account") return ["My Account", <AccountPage section={id} />];
   if (page === "order-confirmed" && id) return ["Order confirmed", <ConfirmationPage id={id} />];

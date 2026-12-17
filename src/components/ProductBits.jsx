@@ -29,7 +29,6 @@ export function CoaLink({ product, className = "" }) {
   return (
     <a
       href={product.coa}
-      target={product.batch ? "_blank" : undefined}
       className={`coa-link ${className}`}
       aria-label={`${product.purity} purity. View COA for ${product.name}`}
     >

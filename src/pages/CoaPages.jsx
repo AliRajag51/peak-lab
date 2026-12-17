@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { FileCheck, Search } from "lucide-react";
-import { certificates, certificatesFor } from "../data/certificates";
+import { ArrowRight, CheckCircle2, Download, FileCheck, Search } from "lucide-react";
+import { certificateAt, certificates, certificatesFor, issuedOn } from "../data/certificates";
+import { products } from "../data/products";
+import NotFound from "./NotFound";
 import { findOrder } from "../orders";
 import { EMAIL, PageHead } from "../components/PageKit";
 
@@ -11,11 +13,9 @@ function Certificate({ item }) {
   return (
     <li>
       <a
-        href={item.file}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={item.url}
         className="coa-card"
-        aria-label={`View certificate for ${item.name}, batch ${item.batch} (opens in a new tab)`}
+        aria-label={`View certificate for ${item.name}, batch ${item.batch}`}
       >
         <img src={item.file} alt="" loading="lazy" />
         <span className="flex min-w-0 flex-1 flex-col p-4">
@@ -168,8 +168,8 @@ export function VerifyPage() {
                     </div>
                   ))}
                 </dl>
-                <a href={result.file} target="_blank" rel="noopener noreferrer" className="btn btn-ink mt-6">
-                  Open full certificate
+                <a href={result.url} className="btn btn-ink mt-6">
+                  Open certificate page
                 </a>
               </div>
               <img
@@ -211,5 +211,102 @@ export function VerifyPage() {
         </div>
       </section>
     </>
+  );
+}
+
+/* One certificate: the document beside its details, linked back to the product. */
+export function CoaDetailPage({ slug }) {
+  const item = certificateAt(slug);
+  if (!item) return <NotFound />;
+  const product = products.find((entry) => entry.id === item.product);
+  const others = certificatesFor(item.product).filter((entry) => entry.batch !== item.batch);
+  const rows = [
+    ["Batch number", item.batch],
+    ["Sample tested", item.tested],
+    ["Content", item.content],
+    ["Molecular weight", item.weight],
+    ["Identity", `Confirmed by ${item.method}`],
+    ["Received", issuedOn({ issued: item.received }, "long")],
+    ["Issued", issuedOn(item, "long")],
+    ["Laboratory", "Bioviridian, College Station, TX"],
+    ["Verification code", item.code],
+  ].filter(([, value]) => value);
+
+  return (
+    <div className="bg-ground">
+      <div className="wrap pb-16 pt-8 md:pb-24">
+        <nav aria-label="Breadcrumb" className="mb-6 text-[14px] text-muted">
+          <a href="/" className="hover:text-blue-deep">Home</a> <span aria-hidden="true">/</span>{" "}
+          <a href="/coa" className="hover:text-blue-deep">COAs</a> <span aria-hidden="true">/</span>{" "}
+          <span className="text-ink" aria-current="page">{item.name}</span>
+        </nav>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
+          <a
+            href={item.file}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="coa-sheet"
+            aria-label={`Open the full certificate for ${item.name}, batch ${item.batch}, in a new tab`}
+          >
+            <img src={item.file} alt={`Certificate of analysis for ${item.name}, batch ${item.batch}`} />
+          </a>
+
+          <aside className="coa-facts lg:sticky lg:top-24" aria-labelledby="coa-heading">
+            <header className="flex items-center gap-4 p-6">
+              {product && (
+                <img src={product.image} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
+              )}
+              <div className="min-w-0">
+                <h1 id="coa-heading" className="account-title !text-[26px]">{item.name}</h1>
+                <p className="mt-1 text-muted">Certificate of analysis</p>
+              </div>
+            </header>
+            <div className="coa-score">
+              <p>
+                <strong className="tnum">{item.purity}</strong>
+                <span>purity by HPLC</span>
+              </p>
+              <span className="coa-conforms">
+                <CheckCircle2 size={18} aria-hidden="true" /> Conforms
+              </span>
+            </div>
+            <dl className="divide-y divide-ink/[0.08] px-6">
+              {rows.map(([name, value]) => (
+                <div key={name} className="flex justify-between gap-5 py-3.5 text-[15px]">
+                  <dt className="shrink-0 text-muted">{name}</dt>
+                  <dd className="text-right font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex flex-wrap gap-3 border-t border-ink/10 p-6">
+              <a href={item.file} download={`Peak-Lab-COA-${item.batch}.webp`} className="btn btn-ink min-h-[48px] flex-1">
+                <Download size={17} aria-hidden="true" /> Download COA
+              </a>
+              {product && (
+                <a href={product.url} className="btn btn-line min-h-[48px] flex-1">
+                  View product <ArrowRight size={17} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <p className="px-6 pb-6 text-[14px] leading-relaxed text-muted">
+              Enter the verification code in the certificate search on Bioviridian's
+              website to confirm this report with the lab.
+            </p>
+          </aside>
+        </div>
+
+        {others.length > 0 && (
+          <section className="mt-12" aria-labelledby="other-heading">
+            <h2 id="other-heading" className="h-section mb-6">More certificates for {item.name}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+              {others.map((entry) => (
+                <Certificate key={entry.batch} item={entry} />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

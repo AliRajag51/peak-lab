@@ -228,7 +228,7 @@ export function ContactPage() {
       >
         <dl className="space-y-6 text-[16px]">
           {[
-            ["Location", "Watertown, South Dakota USA 57201"],
+            ["Location", "519 W 22nd St #100, Sioux Falls, SD 57105"],
             ["Email", <a href={`mailto:${EMAIL}`}>{EMAIL}</a>],
             ["Phone", <a href="tel:6055242800" className="tnum">605-524-2800</a>],
           ].map(([name, value]) => (

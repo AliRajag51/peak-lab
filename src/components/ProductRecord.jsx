@@ -161,14 +161,12 @@ function CertificateTable({ product, records }) {
                 </td>
                 <td>
                   <a
-                    href={record.file}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={record.url}
                     className="btn btn-ink !px-4 !py-2.5"
-                    aria-label={`View certificate ${record.batch} (opens in a new tab)`}
+                    aria-label={`View certificate ${record.batch}`}
                   >
                     View
-                    <ArrowUpRight size={15} aria-hidden="true" />
+                    <ArrowRight size={15} aria-hidden="true" />
                   </a>
                 </td>
               </tr>

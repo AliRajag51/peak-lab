@@ -1,4 +1,5 @@
 import { atomizerRows, caseRows, vialRows } from "./catalog";
+import { certificatesFor } from "./certificates";
 
 export const COA_LIBRARY = "/coa";
 
@@ -24,7 +25,7 @@ const vial = ({ slug, rows, kits, ...product }) => {
     ...product,
     image: options[0].image,
     sizes: options,
-    coa: product.batch ? `/assets/coa/${product.batch}.webp` : COA_LIBRARY,
+    coa: certificatesFor(product.id)[0]?.url || COA_LIBRARY,
     url: `/product/${product.id}`,
   };
 };

@@ -87,7 +87,7 @@ export default function CheckoutPage() {
                 autoComplete="postal-code"
                 inputMode="numeric"
                 pattern="[0-9]{5}(-[0-9]{4})?"
-                title="Five digits, like 57201"
+                title="Five digits, like 57105"
                 className="sm:col-span-2"
               />
             </div>
