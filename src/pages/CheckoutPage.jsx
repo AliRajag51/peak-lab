@@ -1,10 +1,78 @@
 import React, { useState } from "react";
+import { CheckCircle2, Mail, Tag, X } from "lucide-react";
 import { useSite } from "../SiteContext";
 import useCartLines from "../useCartLines";
 import OrderSummary from "../components/OrderSummary";
 import { navigate } from "../router";
 import { saveOrder } from "../orders";
 import { EmptyCart } from "./CartPage";
+import { money } from "../data/products";
+import { checkPromo, copiedCode } from "../data/promos";
+
+// Coupon box in the order summary. A code copied from the announcement bar
+// is already filled in; the shopper still applies it.
+function PromoField({ goods, promo, onApply }) {
+  const [code, setCode] = useState(copiedCode);
+  const [error, setError] = useState("");
+
+  const apply = () => {
+    const result = checkPromo(code, goods);
+    setError(result.error || "");
+    if (!result.error) onApply(result);
+  };
+
+  if (promo) {
+    return (
+      <div className="promo-applied" role="status">
+        <CheckCircle2 size={18} aria-hidden="true" />
+        <span>
+          Promo code <strong>{promo.code}</strong> applied. You save {money(promo.amount)}.
+        </span>
+        <button type="button" aria-label={`Remove promo code ${promo.code}`} onClick={() => onApply(null)}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="promo-field">
+      <label htmlFor="promo" className="promo-label">
+        <Tag size={15} aria-hidden="true" /> Promo code
+      </label>
+      <div className="promo-row">
+        <input
+          id="promo"
+          value={code}
+          placeholder="Enter code"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? "promo-error" : undefined}
+          onChange={(event) => {
+            setCode(event.target.value);
+            setError("");
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              apply();
+            }
+          }}
+        />
+        <button type="button" className="btn btn-line" onClick={apply}>
+          Apply
+        </button>
+      </div>
+      {error && (
+        <p id="promo-error" role="alert" className="promo-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function Field({ label, name, className = "", required = true, ...input }) {
   return (
@@ -19,6 +87,7 @@ export default function CheckoutPage() {
   const { clearCart } = useSite();
   const { lines, subtotal, saved, goods, memberSaved, gift } = useCartLines();
   const [failed, setFailed] = useState(false);
+  const [promo, setPromo] = useState(null);
   if (!lines.length) return <EmptyCart />;
 
   const items = lines.map(({ key, product, variant, quantity, total }) => ({
@@ -47,6 +116,8 @@ export default function CheckoutPage() {
         saved,
         goods,
         memberSaved,
+        promo,
+        total: Math.round((subtotal - (promo?.amount || 0)) * 100) / 100,
       });
     } catch {
       setFailed(true);
@@ -106,15 +177,20 @@ export default function CheckoutPage() {
                 </label>
               ))}
             </div>
-            <p className="preview-note mt-4">
-              Preview checkout. Payment isn't connected yet, so no card details are
-              collected and nothing is charged or shipped.
-            </p>
+            <div className="pay-link-note mt-4">
+              <Mail size={18} aria-hidden="true" />
+              <p>
+                <strong>Secure payment link.</strong> After you place your order, we
+                email a secure payment link to the address above. No card details are
+                entered on this page. Your order moves to processing once payment is made.
+              </p>
+            </div>
           </fieldset>
         </div>
-        <OrderSummary lines={items} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved} showItems>
+        <OrderSummary lines={items} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved} promo={promo} showItems>
+          <PromoField goods={goods} promo={promo} onApply={setPromo} />
           <button type="submit" className="btn btn-ink mt-5 min-h-[48px] w-full">
-            Place preview order
+            Place order
           </button>
           {failed && (
             <p role="alert" className="mt-3 text-[13.5px] font-semibold text-red-700">

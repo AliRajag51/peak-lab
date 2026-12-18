@@ -10,11 +10,14 @@ export default function OrderSummary({
   saved,
   memberSaved = 0,
   goods = subtotal,
+  promo = null,
   showItems = false,
   children,
 }) {
   const shipping = shippingFor(goods);
   const items = subtotal + saved + memberSaved;
+  const off = promo?.amount || 0;
+  const total = Math.round((subtotal - off) * 100) / 100;
   return (
     <section aria-labelledby="summary-heading" className="page-card lg:sticky lg:top-24">
       <h2 id="summary-heading" className="font-display text-xl font-bold tracking-[-0.03em]">
@@ -39,7 +42,7 @@ export default function OrderSummary({
         </ul>
       )}
       <dl className="mt-5 space-y-2.5 border-t border-ink/10 pt-4 text-[14.5px]">
-        {(saved > 0.004 || memberSaved > 0) && (
+        {(saved > 0.004 || memberSaved > 0 || off > 0) && (
           <div className="flex justify-between gap-4 text-muted">
             <dt>Items</dt>
             <dd className="tnum">{money(items)}</dd>
@@ -57,6 +60,12 @@ export default function OrderSummary({
             <dd className="tnum">−{money(memberSaved)}</dd>
           </div>
         )}
+        {off > 0 && (
+          <div className="flex justify-between gap-4 font-semibold text-blue-deep">
+            <dt>Promo code {promo.code}</dt>
+            <dd className="tnum">−{money(off)}</dd>
+          </div>
+        )}
         <div className="flex justify-between gap-4 text-muted">
           <dt>Shipping</dt>
           <dd className={shipping ? "font-semibold text-blue-deep" : undefined}>
@@ -65,7 +74,7 @@ export default function OrderSummary({
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-3">
           <dt className="font-semibold">{shipping ? "Total" : "Total before shipping"}</dt>
-          <dd className="font-display tnum text-2xl font-bold tracking-tight">{money(subtotal)}</dd>
+          <dd className="font-display tnum text-2xl font-bold tracking-tight">{money(total)}</dd>
         </div>
       </dl>
       {children}

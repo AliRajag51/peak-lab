@@ -44,7 +44,7 @@ function MemberUpsell({ goods, onAdd }) {
 }
 
 
-/* Small product card used for the "Pairs well with" suggestions. */
+/* Small product card used for the "Often sold with" suggestions. */
 function Upsell({ product, onAdd, row }) {
   const first = product.sizes[0];
   const addButton = (
@@ -119,12 +119,12 @@ export default function CartDrawer() {
       >
         {/* Desktop: suggestions panel on the cart's left side */}
         {upsells.length > 0 && (
-          <section className="upsell-panel hidden lg:flex" aria-label="Pairs well with">
+          <section className="upsell-panel hidden lg:flex" aria-label="Often sold with">
             <p className="text-[12px] font-bold tracking-[0.12em] text-blue-deep uppercase">
               Complete your order
             </p>
             <h3 className="font-display mt-1 text-[19px] font-bold tracking-[-0.03em] text-ink">
-              Pairs well with
+              Often sold with
             </h3>
             <ul className="mt-4 flex flex-col gap-3">
               {upsells.map((product) => (
@@ -344,8 +344,8 @@ export default function CartDrawer() {
 
         {/* Suggestions on phones and tablets: a swipeable row */}
         {upsells.length > 0 && (
-          <section className="upsell-strip shrink-0 border-t border-ink/10 px-4 py-3 sm:px-5 lg:hidden" aria-label="Pairs well with">
-            <p className="mb-2 text-[12px] font-bold tracking-[0.1em] text-ink uppercase">Pairs well with</p>
+          <section className="upsell-strip shrink-0 border-t border-ink/10 px-4 py-3 sm:px-5 lg:hidden" aria-label="Often sold with">
+            <p className="mb-2 text-[12px] font-bold tracking-[0.1em] text-ink uppercase">Often sold with</p>
             <ul className="upsell-scroll">
               {upsells.map((product) => (
                 <Upsell key={product.id} product={product} onAdd={addUpsell} row />

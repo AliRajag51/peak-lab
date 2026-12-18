@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Copy, Check, Zap } from "lucide-react";
 
-const CODE = "CYBER5378";
+import { PROMO, rememberCopied } from "../data/promos";
+
+const CODE = PROMO.code;
 
 /* Copy-to-clipboard code chip. Falls back to a hidden textarea when the
    async clipboard API is unavailable (older browsers, non-secure contexts). */

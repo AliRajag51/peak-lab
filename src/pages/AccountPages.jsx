@@ -322,7 +322,7 @@ function Orders({ orders }) {
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1.5">
-                <strong className="tnum">{money(order.subtotal)}</strong>
+                <strong className="tnum">{money(order.total ?? order.subtotal)}</strong>
                 <a href={`/track-order?order=${order.id}`} className="text-link text-[14px]">
                   Track order
                 </a>
