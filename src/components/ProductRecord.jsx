@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ArrowRight, ArrowUpRight, FileText, Plus, ShieldCheck } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileCheck2, Plus, ShieldCheck } from "lucide-react";
 import { certificatesFor, issuedOn } from "../data/certificates";
 
 const CATEGORY = {
@@ -9,6 +9,8 @@ const CATEGORY = {
   sprays: "Research atomizers",
   supplies: "Supplies",
 };
+const LAB = "Bioviridian";
+const same = (a = "", b = "") => a.toLowerCase().replace(/\s+/g, "") === b.toLowerCase().replace(/\s+/g, "");
 
 function Rows({ items }) {
   return (
@@ -25,13 +27,12 @@ function Rows({ items }) {
   );
 }
 
-function ProductInfo({ product, count }) {
+function ProductInfo({ product }) {
   const [tab, setTab] = useState("record");
   const powder = product.form === "Lyophilised powder";
   const tabs = [
     ["record", "Product record"],
     ["storage", "Storage and handling"],
-    ...(product.coa ? [["documents", "Documentation"]] : []),
   ];
 
   return (
@@ -79,21 +80,6 @@ function ProductInfo({ product, count }) {
             />
           </>
         )}
-        {tab === "documents" && (
-          <>
-            <h2 className="record-title">Documentation</h2>
-            <p className="pt-3 leading-relaxed text-muted">
-              {count
-                ? "Each batch certificate lists HPLC purity, identity by mass spectrometry, the lot and the date it was issued."
-                : "No batch certificate has been filed for this product yet. Contact us for the most recent comparable report."}
-            </p>
-            <p className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
-              <a href="/verify" className="text-link">Verify a batch</a>
-              <a href="/peak-lab-standard" className="text-link">How we test</a>
-              {!count && <a href="/contact" className="text-link">Contact us</a>}
-            </p>
-          </>
-        )}
       </div>
 
       {product.coa && (
@@ -112,101 +98,199 @@ function ProductInfo({ product, count }) {
   );
 }
 
-function CertificateTable({ product, records }) {
+// Each certificate's results as label / value rows.
+const resultRows = (record) =>
+  [
+    ["Identity", record.method, record.name, "Confirmed", true],
+    ["Purity", "HPLC", record.purity, "Reported"],
+    ["Net content", record.tested && `Labeled ${record.tested}`, record.content, "Reported"],
+    ["Molecular weight", "", record.weight, "Reported"],
+  ].filter(([, , value]) => value);
+
+// After Rivn's product certificates: the selected size's report and its QC
+// results, then every batch on a sliding rail.
+function ProductCertificates({ product, records, size }) {
+  const railRef = useRef(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const [picked, setPicked] = useState(null);
+
+  // Choosing another size on the buy panel shows that size's certificate.
+  useEffect(() => setPicked(null), [size]);
+
+  const updateEdges = () => {
+    const rail = railRef.current;
+    if (rail)
+      setEdges({
+        start: rail.scrollLeft < 2,
+        end: rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 2,
+      });
+  };
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return undefined;
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(rail);
+    updateEdges();
+    return () => observer.disconnect();
+  }, []);
+
+  const move = (direction) => {
+    const rail = railRef.current;
+    const card = rail?.firstElementChild;
+    rail?.scrollBy({
+      left: direction * ((card?.getBoundingClientRect().width ?? 280) + 14),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
+  if (!records.length) {
+    return (
+      <div id="certificates" className="pcert-empty scroll-mt-28">
+        <FileCheck2 size={30} aria-hidden="true" />
+        <h2>Batch certificates</h2>
+        <p>No lot-specific certificate is listed for {product.name} yet.</p>
+        <a href="/coa">Browse the COA library</a>
+      </div>
+    );
+  }
+
+  const current =
+    records.find((record) => record.batch === picked) ||
+    records.find((record) => same(record.tested, size)) ||
+    records[0];
+
   return (
-    <section
-      id="certificates"
-      aria-labelledby="certificates-heading"
-      className="min-w-0 scroll-mt-28 overflow-hidden rounded-[22px] border border-ink/10 bg-white"
-    >
-      <header className="flex flex-wrap items-start justify-between gap-3 px-5 pb-5 pt-6 sm:px-7">
-        <div>
-          <h2 id="certificates-heading" className="record-title">Certificates of analysis</h2>
-          <p className="mt-1 text-[14.5px] text-muted">{product.name}</p>
-        </div>
-        <span className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white">
-          {records.length} on file
-        </span>
+    <div id="certificates" className="pcert scroll-mt-28">
+      <header className="pcert-head">
+        <h2>
+          Verified <span className="grad-text">test results</span>
+        </h2>
+        <p>Review the laboratory results for each listed batch and open its original certificate.</p>
       </header>
 
-      {records.length ? (
-        <table className="coa-table">
-          <caption className="sr-only">Batch certificates for {product.name}, newest first</caption>
-          <thead>
-            <tr>
-              <th scope="col">Lot</th>
-              <th scope="col">Issued</th>
-              <th scope="col">Purity</th>
-              <th scope="col">Laboratory</th>
-              <th scope="col"><span className="sr-only">File</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {records.map((record, index) => (
-              <tr key={record.batch}>
-                <th scope="row">
-                  <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    {record.batch}
-                    {index === 0 && <span className="coa-current">Current</span>}
-                  </span>
-                  <small>{record.tested} tested</small>
-                </th>
-                <td data-label="Issued">{issuedOn(record)}</td>
-                <td data-label="Purity" className="!font-bold !text-ink">{record.purity}</td>
-                <td data-label="Laboratory">
-                  <span>
-                    Bioviridian
-                    <small>HPLC + MS</small>
-                  </span>
-                </td>
-                <td>
-                  <a
-                    href={record.url}
-                    className="btn btn-ink !px-4 !py-2.5"
-                    aria-label={`View certificate ${record.batch}`}
-                  >
-                    View
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <div className="border-t border-ink/10 px-5 py-12 text-center">
-          <FileText size={28} className="mx-auto text-blue-deep" aria-hidden="true" />
-          <p className="mx-auto mt-3 max-w-[36ch] text-muted">
-            No batch certificate has been filed for this product yet.
-          </p>
-        </div>
-      )}
+      <div className="pcert-summary">
+        <article className="pcert-featured">
+          <div className="pcert-lab">
+            <ShieldCheck size={24} aria-hidden="true" />
+            <div>
+              <strong>{LAB}</strong>
+              <span>Certificate of Analysis</span>
+            </div>
+          </div>
+          <div className="pcert-purity">
+            <strong className="grad-text">{current.purity}</strong>
+            <span>Purity · HPLC</span>
+          </div>
+          <dl className="pcert-facts">
+            <div><dt>Lot</dt><dd>{current.batch}</dd></div>
+            <div><dt>Tested</dt><dd>{issuedOn(current)}</dd></div>
+            {current.tested && <div><dt>Labeled</dt><dd>{current.tested}</dd></div>}
+            {current.content && <div><dt>Measured</dt><dd>{current.content}</dd></div>}
+          </dl>
+          <a href={current.url} className="pcert-doc">
+            View certificate <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </article>
 
-      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-ink/10 px-5 py-4 text-[14px] text-muted sm:px-7">
-        <span className="flex items-center gap-2">
-          <ShieldCheck size={17} className="shrink-0 text-blue-deep" aria-hidden="true" />
+        <section className="pcert-panel" aria-label="Batch QC results">
+          <h3>Batch QC results</h3>
+          {resultRows(current).map(([label, method, value, status, pass]) => (
+            <div className="pcert-result" key={label}>
+              <span>
+                {label}
+                {method && <small>{method}</small>}
+              </span>
+              <strong>{value}</strong>
+              <em data-pass={pass || undefined}>{status}</em>
+            </div>
+          ))}
+          <div className="pcert-result">
+            <span>
+              Lab verification
+              <small>{LAB}</small>
+            </span>
+            <strong>{current.code}</strong>
+            <em>On file</em>
+          </div>
+          <p>See the original certificate for assay methods, specifications, and reporting limits.</p>
+        </section>
+      </div>
+
+      <section className="pcert-history" aria-label="Every batch on record">
+        <h3>Every batch on record</h3>
+        <p>Match the lot on your vial to its certificate.</p>
+        <div className="pcert-controls">
+          <button type="button" aria-label="Previous batches" disabled={edges.start} onClick={() => move(-1)}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Next batches" disabled={edges.end} onClick={() => move(1)}>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="pcert-rail" ref={railRef} onScroll={updateEdges} tabIndex={0} aria-label="Batch certificates">
+          {records.map((record, index) => (
+            <article className="pcert-batch" data-selected={record === current || undefined} key={record.batch}>
+              <header>
+                <h4>{record.name}</h4>
+                {record === current ? <span>Selected</span> : index === 0 && <span data-new>Newest</span>}
+              </header>
+              <p className="pcert-lot">
+                Lot {record.batch} · {issuedOn(record)}
+              </p>
+              <strong className="grad-text">{record.purity}</strong>
+              <small>Reported purity</small>
+              <dl>
+                {resultRows(record).map(([label, method, value]) => (
+                  <div key={label}>
+                    <dt>{method && label !== "Net content" ? `${label} (${method})` : label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+                <div><dt>Laboratory</dt><dd>{LAB}</dd></div>
+              </dl>
+              <button
+                type="button"
+                className="pcert-review"
+                onClick={() => {
+                  setPicked(record.batch);
+                  document.getElementById("certificates")?.scrollIntoView({
+                    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                  });
+                }}
+              >
+                Review this batch
+              </button>
+              <a href={record.url} className="pcert-doc">
+                View certificate <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <footer className="pcert-foot">
+        <span>
+          <ShieldCheck size={17} aria-hidden="true" />
           Published exactly as the lab issued them.
         </span>
         <a href="/coa" className="text-link inline-flex items-center gap-1.5">
           All certificates <ArrowRight size={14} aria-hidden="true" />
         </a>
       </footer>
-    </section>
+    </div>
   );
 }
 
-// Below the buy area: product details on the left, every certificate on the right.
-export default function ProductRecord({ product }) {
+// Below the buy area: the certificates across the full width, then the product record.
+export default function ProductRecord({ product, size }) {
   const records = certificatesFor(product.id);
   return (
-    <section className="bg-ground py-12 md:py-16" aria-label={`${product.name} details and certificates`}>
-      <div
-        className={`wrap grid items-start gap-6 lg:gap-8 ${
-          product.coa ? "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]" : "max-w-3xl"
-        }`}
-      >
-        <ProductInfo product={product} count={records.length} />
-        {product.coa && <CertificateTable product={product} records={records} />}
+    <section className="bg-ground py-12 md:py-16" aria-label={`${product.name} certificates and details`}>
+      <div className="wrap grid gap-8">
+        {product.coa && <ProductCertificates product={product} records={records} size={size} />}
+        <div className="max-w-3xl">
+          <ProductInfo product={product} />
+        </div>
       </div>
     </section>
   );

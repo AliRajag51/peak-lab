@@ -67,12 +67,28 @@ export default function Header() {
       }`}
     >
       <div className="wrap relative">
-        <div className="header-pill flex h-[64px] items-center justify-between gap-3 rounded-full pl-4 pr-2 sm:pl-5 sm:pr-2.5">
+        <div className="header-pill grid h-[64px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full px-2 sm:px-2.5 lg:flex lg:justify-between lg:pl-5">
+          {/* Mobile Menu */}
+          <button
+            type="button"
+            id="menuBtn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="grid size-10 justify-self-start place-items-center rounded-full border border-ink/10 bg-white text-ink transition-all duration-300 hover:border-blue/30 hover:bg-blue/10 hover:text-blue-deep active:scale-95 sm:size-11 lg:hidden"
+          >
+            {menuOpen ? (
+              <X size={21} strokeWidth={1.8} />
+            ) : (
+              <Menu size={21} strokeWidth={1.8} />
+            )}
+          </button>
+
           {/* Logo */}
           <a
             href="/"
             aria-label="Peak Lab Peptides home"
-            className="flex min-h-[44px] shrink-0 items-center"
+            className="flex min-h-[44px] shrink-0 items-center justify-self-center"
           >
             <img
               src="/assets/logo.png"
@@ -100,14 +116,14 @@ export default function Header() {
           </nav>
 
           {/* Header Actions */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center justify-self-end gap-2">
             <HeaderSearch />
 
             {/* Phone */}
             <a
               href="tel:6055242800"
               aria-label="Call Peak Lab Peptides"
-              className="group hidden items-center gap-2 rounded-full border border-blue/20 bg-blue/[0.04] px-3.5 py-2.5 text-[13px] font-semibold text-ink transition-all duration-300 hover:border-blue/40 hover:bg-blue/10 hover:text-blue-deep sm:inline-flex lg:hidden xl:inline-flex"
+              className="group hidden items-center gap-2 rounded-full border border-blue/20 bg-blue/[0.04] px-3.5 py-2.5 text-[13px] font-semibold text-ink transition-all duration-300 hover:border-blue/40 hover:bg-blue/10 hover:text-blue-deep xl:inline-flex"
             >
               <Phone
                 size={16}
@@ -149,22 +165,6 @@ export default function Header() {
               >
                 {count}
               </span>
-            </button>
-
-            {/* Mobile Menu */}
-            <button
-              type="button"
-              id="menuBtn"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white text-ink transition-all duration-300 hover:border-blue/30 hover:bg-blue/10 hover:text-blue-deep active:scale-95 sm:size-11 lg:hidden"
-            >
-              {menuOpen ? (
-                <X size={21} strokeWidth={1.8} />
-              ) : (
-                <Menu size={21} strokeWidth={1.8} />
-              )}
             </button>
           </div>
         </div>

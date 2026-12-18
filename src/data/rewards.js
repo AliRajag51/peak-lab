@@ -2,7 +2,7 @@
 // round-2 notes add the $450 and $800 steps to the $200 free shipping.
 export const REWARDS = [
   { at: 200, key: "shipping", title: "free 2-Day shipping", label: "Free shipping" },
-  { at: 450, key: "bac", title: "a free 30 mL BAC water", label: "Free BAC water" },
+  { at: 450, key: "bac", title: "a free 30 mL BAC water", label: "Free 30 mL BAC" },
   { at: 800, key: "next-day", title: "free next business day shipping", label: "Free next-day" },
 ];
 

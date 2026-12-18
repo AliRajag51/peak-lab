@@ -4,7 +4,7 @@ import { ShoppingBag, X, Minus, Plus, Trash2, Gift, Sparkles, ArrowRight } from 
 import { useSite } from "../SiteContext";
 import { products, bestsellers, money, memberships, MEMBER_DISCOUNT } from "../data/products";
 import useCartLines from "../useCartLines";
-import { FREE_SHIPPING } from "../data/rewards";
+import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import RewardsMeter from "./RewardsMeter";
 
 /* Offers the 3-Month Membership with what it would save on this cart. */
@@ -21,7 +21,7 @@ function MemberUpsell({ goods, onAdd }) {
           Members save 20%
         </p>
         <p className="member-upsell-title">
-          Save <span className="tnum">{money(saving)}</span> on this order
+          Save <span className="tnum">{money(saving)}</span> more on this order
         </p>
         <p className="member-upsell-note">
           {saving >= cost
@@ -287,7 +287,7 @@ export default function CartDrawer() {
                               onClick={() => change(key, next.min - quantity)}
                               className="font-semibold text-blue-deep underline underline-offset-2"
                             >
-                              Add {next.min - quantity} for {next.saving}
+                              Add {next.min - quantity} more for {next.saving}
                             </button>
                           )}
                         </p>
@@ -375,7 +375,13 @@ export default function CartDrawer() {
               {memberSaved > 0 && (
                 <strong className="text-blue-deep">Member discount {money(memberSaved)}. </strong>
               )}
-              Shipping not included.
+              {unlocked ? (
+                <strong className="text-blue-deep">
+                  {shippingFor(goods) === "Free next business day" ? "Free next business day shipping qualified." : "Free shipping qualified."}
+                </strong>
+              ) : (
+                "Shipping not included."
+              )}
             </p>
 
             <a

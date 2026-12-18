@@ -252,7 +252,7 @@ export default function AgeGate() {
             alt="Peak Lab Peptides"
             width="104"
             height="55"
-            className="h-[60px] w-auto object-contain lg:h-[84px]"
+            className="gate-logo h-[60px] w-auto object-contain lg:h-[84px]"
           />
         </a>
 
@@ -261,7 +261,7 @@ export default function AgeGate() {
           Before you enter <span className="grad-text">Peak Lab.</span>
         </h2>
 
-        <p className="mt-3 max-w-[45ch] text-sm leading-relaxed text-muted sm:text-[15px]">
+        <p className="gate-intro mt-3 max-w-[45ch] text-sm leading-relaxed text-muted sm:text-[15px]">
           Peak Lab Peptides supplies research-grade compounds for in vitro and
           laboratory research only. Please confirm the following to continue.
         </p>
@@ -312,7 +312,7 @@ export default function AgeGate() {
           </label>
 
           {/* Action Buttons */}
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="gate-actions mt-5 grid grid-cols-2 gap-3">
             <button
               type="submit"
               id="gateBtn"

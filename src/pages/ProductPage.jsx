@@ -25,9 +25,11 @@ function ShipsLine() {
 function Product({ product }) {
   const { add } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
-  const [quantity, setQuantity] = useState(() =>
-    new URLSearchParams(location.search).get("qty") === "10" ? 10 : 1
-  );
+  // A bulk card links here with ?qty=3, 5 or 10 to open on that deal.
+  const [quantity, setQuantity] = useState(() => {
+    const qty = Number(new URLSearchParams(location.search).get("qty"));
+    return [3, 5, 10].includes(qty) ? qty : 1;
+  });
 
   const variant = product.sizes[sizeIndex];
   const volume = hasVolume(product);
@@ -143,7 +145,7 @@ function Product({ product }) {
         </div>
       </div>
 
-      <ProductRecord product={product} />
+      <ProductRecord product={product} size={variant.size} />
 
       <section className="py-12 md:py-16" aria-labelledby="related-heading">
         <div className="wrap">
