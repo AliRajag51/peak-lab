@@ -3,16 +3,21 @@ import { Search } from "lucide-react";
 import { products, newArrivals } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import { PageHead } from "../components/PageKit";
+import { searchProducts } from "../data/search";
 
 const isNew = new Set([...newArrivals.map((product) => product.id), "glp-4e"]);
 
+// A product shows under its own category and any it is also listed in.
+const inCategory = (key) => (product) =>
+  product.category === key || Boolean(product.also?.includes(key));
+
 const FILTERS = [
   ["all", "All", () => true],
-  ["glps", "GLPs", (product) => product.category === "glps"],
-  ["peptides", "Peptides", (product) => product.category === "peptides"],
-  ["blends", "Blends", (product) => product.category === "blends"],
-  ["sprays", "Atomizers", (product) => product.category === "sprays"],
-  ["supplies", "Supplies", (product) => product.category === "supplies"],
+  ["glps", "GLPs", inCategory("glps")],
+  ["peptides", "Peptides", inCategory("peptides")],
+  ["blends", "Blends", inCategory("blends")],
+  ["sprays", "Atomizers", inCategory("sprays")],
+  ["supplies", "Supplies", inCategory("supplies")],
   ["new", "New", (product) => isNew.has(product.id)],
 ];
 
@@ -23,8 +28,6 @@ const SORTS = {
   high: ["Price, high to low", (a, b) => price(b) - price(a)],
   name: ["Name, A to Z", (a, b) => a.name.localeCompare(b.name)],
 };
-
-const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export default function ShopPage() {
   const start = new URLSearchParams(location.search);
@@ -41,10 +44,7 @@ export default function ShopPage() {
   };
 
   const matches = FILTERS.find(([key]) => key === filter)[2];
-  const shown = products.filter(
-    (product) =>
-      matches(product) && plain(`${product.name} ${product.className}`).includes(plain(query))
-  );
+  const shown = searchProducts(query, products.filter(matches));
   if (SORTS[sort][1]) shown.sort(SORTS[sort][1]);
 
   return (

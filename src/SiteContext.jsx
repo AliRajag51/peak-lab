@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { products } from './data/products';
+import { findProduct } from './data/products';
 
 const Context = createContext(null);
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -22,10 +22,18 @@ export function SiteProvider({ children }) {
   }, []);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 2400); return () => clearTimeout(timer); }, [toast]);
   const add = (id, size, quantity = 1) => {
-    const product = products.find(item => item.id === id);
+    const product = findProduct(id);
     if (!product) return;
     const chosen = size || product.sizes[0].size;
-    setCart(previous => ({ ...previous, [`${id}|${chosen}`]: (previous[`${id}|${chosen}`] || 0) + quantity }));
+    const key = `${id}|${chosen}`;
+    setCart(previous => {
+      // A membership is one per order: adding one replaces any other.
+      if (product.single) {
+        const next = Object.fromEntries(Object.entries(previous).filter(([line]) => findProduct(line.split('|')[0])?.category !== product.category));
+        return { ...next, [key]: 1 };
+      }
+      return { ...previous, [key]: (previous[key] || 0) + quantity };
+    });
     // Open the cart so the shopper sees the shipping meter and suggestions.
     setQuickView(null);
     setDrawerOpen(true);

@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { Plus, Mail, MessageCircle } from "lucide-react";
-import { faqs } from "../data/products";
+import { HELP_CENTRE } from "../data/helpCentre";
+import { Answer } from "../pages/FaqPage";
+
+// The client's "Most asked questions", the same as on the FAQ page.
+const faqs = HELP_CENTRE[0].items;
 
 export default function Faq() {
   const [open, setOpen] = useState(0);
@@ -26,7 +30,8 @@ export default function Faq() {
 
         {/* FAQ Accordion */}
         <div id="faqs" className="space-y-2.5">
-          {faqs.map(([question, answer], index) => {
+          {faqs.map((item, index) => {
+            const question = item.q;
             const isOpen = open === index;
 
             return (
@@ -92,9 +97,9 @@ export default function Faq() {
                   }`}
                 >
                   <div className="min-h-0 overflow-hidden">
-                    <p className="px-4 pb-4 pr-10 text-sm leading-[1.8] text-muted sm:px-6 sm:pb-5 sm:pr-16">
-                      {answer}
-                    </p>
+                    <div className="px-4 pr-10 text-sm sm:px-6 sm:pr-16">
+                      <Answer item={item} />
+                    </div>
                   </div>
                 </div>
               </article>
@@ -109,7 +114,8 @@ export default function Faq() {
           </h3>
 
           <p className="mt-1.5 text-sm text-muted">
-            Our US-based support team is here to help.
+            Text or call 605-524-2800, or{" "}
+            <a href="/faq" className="text-link">see every answer</a>.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">

@@ -256,7 +256,8 @@ export const bestsellers = [glp3, glp1t, tesamorelin, klow, bacWater, wolverine,
 
 // Newest additions to the Peak Lab store, newest first.
 export const newArrivals = [
-  atomizer("glp-3-atomizer", "GLP-3 Research Atomizer", 196, 280),
+  // Also listed with the GLPs, as the client asked.
+  { ...atomizer("glp-3-atomizer", "GLP-3 Research Atomizer", 196, 280), also: ["glps"] },
   atomizer("cerebrolysin-atomizer", "Cerebrolysin Research Atomizer", 311.5),
   atomizer("glow-atomizer", "GLOW Blend 70mg Research Atomizer", 364.7),
   atomizer("klow-atomizer", "KLOW Blend 80mg Research Atomizer", 364),
@@ -319,6 +320,32 @@ export const products = [
   ...storageCases,
 ];
 
+// Memberships go in the cart like a product, one at a time, but are not
+// listed in the shop. Members get MEMBER_DISCOUNT off the peptides in the
+// same order.
+export const MEMBER_DISCOUNT = 0.2;
+const membership = (id, name, term, price, card) => ({
+  id,
+  name,
+  image: `/assets/membership/${card}.svg`,
+  category: "membership",
+  className: "20% off every order",
+  description: `${name}: 20% off every order site-wide, priority restocks and member support.`,
+  form: "Membership",
+  sizes: [{ size: term, price }],
+  volume: false,
+  single: true,
+  url: "/membership",
+});
+export const memberships = [
+  membership("membership-3-month", "3-Month Membership", "3 months", 149, "silver"),
+  membership("membership-yearly", "Yearly Membership", "12 months", 490, "blue"),
+];
+
+// Any item that can sit in the cart.
+export const findProduct = (id) =>
+  products.find((item) => item.id === id) || memberships.find((item) => item.id === id);
+
 // Vials pushed as 10-vial kits on the home page.
 export const kitProducts = [glp3, glp1t, klow, tesamorelin];
 
@@ -345,40 +372,5 @@ export const moreProducts = [
   "Selank",
   "Tesamorelin",
   "Research Atomizers",
-  "10-Vial Kits",
-];
-export const faqs = [
-  [
-    "What is this peptide intended for?",
-    "Laboratory and research use only. Our products are not for human, medical, therapeutic or veterinary use.",
-  ],
-  [
-    "Is the peptide sterile?",
-    "Yes. Products are sterile and sealed with a sterility plug and safety cap.",
-  ],
-  [
-    "How is product quality verified?",
-    "Every batch goes through internal quality control, then third-party testing at Bioviridian in Texas before it ships. COAs are posted to the site as soon as we receive them.",
-  ],
-  [
-    "What purity can I expect?",
-    "99% or higher. Period. The expected purity is listed on each product page and its COA.",
-  ],
-  [
-    "How long does shipping take?",
-    "Orders placed before 6pm ET, Monday to Friday, ship the same day. Most US orders arrive in 1–5 business days, and you'll get a tracking email.",
-  ],
-  [
-    "Do you ship internationally?",
-    "No. We currently ship within the United States only.",
-  ],
-  ["What payment methods do you accept?", "All major credit cards and Zelle."],
-  [
-    "How should I store the peptide?",
-    "Store lyophilised powder at −20°C (−4°F) long term and reconstituted solutions at 2–8°C. Most unreconstituted peptides have a 2-year expiration.",
-  ],
-  [
-    "Can I return my order?",
-    "For the safety of our researchers and the integrity of our products, we can't accept returns. If your order arrives damaged, email support@peaklabpeptides.com with your order number and photos.",
-  ],
+  "Bulk - 40% off",
 ];

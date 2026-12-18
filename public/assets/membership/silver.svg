@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset="1" stop-color="#b9c3d1"/></linearGradient>
+    <radialGradient id="ground" cx="0.5" cy="0.45" r="0.7"><stop offset="0" stop-color="#f4f8fd"/><stop offset="1" stop-color="#dfe7f2"/></radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#ground)"/>
+  <g transform="translate(40 105) rotate(-6 160 95)">
+    <rect width="320" height="200" rx="20" fill="url(#g)"/>
+    <path d="M150 200 L222 92 L248 126 L282 74 L320 132 L320 180 A20 20 0 0 1 300 200 Z" fill="#0a1024" opacity="0.14"/>
+    <text x="24" y="44" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="800" fill="#0a1024" letter-spacing="0.5">PEAK LAB</text>
+    <rect x="232" y="24" width="66" height="24" rx="12" fill="none" stroke="#0a1024" stroke-opacity="0.45"/>
+    <text x="265" y="41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#0a1024" letter-spacing="1.2">MEMBER</text>
+    <rect x="24" y="70" width="40" height="30" rx="6" fill="#e6c766" opacity="0.9"/>
+    <text x="24" y="150" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#0a1024" opacity="0.7" letter-spacing="1.4">MEMBERSHIP</text>
+    <text x="24" y="176" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" fill="#0a1024">3-Month</text>
+    <text x="296" y="178" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#0a1024">20%</text>
+  </g>
+</svg>

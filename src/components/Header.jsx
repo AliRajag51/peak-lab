@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Phone, ShoppingBag, Menu, User, X } from "lucide-react";
 import { useSite } from "../SiteContext";
+import HeaderSearch from "./HeaderSearch";
 
 const navigation = [
   { label: "Shop", href: "/shop" },
-  { label: "10-Vial Kits", href: "/#bulk" },
+  { label: "Bulk - 40% off", href: "/#bulk" },
   { label: "Peak Lab Standard", href: "/peak-lab-standard" },
   { label: "COAs", href: "/coa" },
   { label: "Membership", href: "/membership" },
@@ -65,7 +66,7 @@ export default function Header() {
         hidden && !menuOpen ? " is-hidden" : ""
       }`}
     >
-      <div className="wrap">
+      <div className="wrap relative">
         <div className="header-pill flex h-[64px] items-center justify-between gap-3 rounded-full pl-4 pr-2 sm:pl-5 sm:pr-2.5">
           {/* Logo */}
           <a
@@ -100,11 +101,13 @@ export default function Header() {
 
           {/* Header Actions */}
           <div className="flex shrink-0 items-center gap-2">
+            <HeaderSearch />
+
             {/* Phone */}
             <a
               href="tel:6055242800"
               aria-label="Call Peak Lab Peptides"
-              className="group hidden items-center gap-2 rounded-full border border-blue/20 bg-blue/[0.04] px-3.5 py-2.5 text-[13px] font-semibold text-ink transition-all duration-300 hover:border-blue/40 hover:bg-blue/10 hover:text-blue-deep sm:inline-flex"
+              className="group hidden items-center gap-2 rounded-full border border-blue/20 bg-blue/[0.04] px-3.5 py-2.5 text-[13px] font-semibold text-ink transition-all duration-300 hover:border-blue/40 hover:bg-blue/10 hover:text-blue-deep sm:inline-flex lg:hidden xl:inline-flex"
             >
               <Phone
                 size={16}

@@ -17,7 +17,7 @@ function Field({ label, name, className = "", required = true, ...input }) {
 
 export default function CheckoutPage() {
   const { clearCart } = useSite();
-  const { lines, subtotal, saved } = useCartLines();
+  const { lines, subtotal, saved, goods, memberSaved, gift } = useCartLines();
   const [failed, setFailed] = useState(false);
   if (!lines.length) return <EmptyCart />;
 
@@ -29,6 +29,7 @@ export default function CheckoutPage() {
     quantity,
     total,
   }));
+  if (gift) items.push(gift);
 
   const submit = (event) => {
     event.preventDefault();
@@ -44,6 +45,8 @@ export default function CheckoutPage() {
         lines: items,
         subtotal,
         saved,
+        goods,
+        memberSaved,
       });
     } catch {
       setFailed(true);
@@ -109,7 +112,7 @@ export default function CheckoutPage() {
             </p>
           </fieldset>
         </div>
-        <OrderSummary lines={items} subtotal={subtotal} saved={saved} showItems>
+        <OrderSummary lines={items} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved} showItems>
           <button type="submit" className="btn btn-ink mt-5 min-h-[48px] w-full">
             Place preview order
           </button>

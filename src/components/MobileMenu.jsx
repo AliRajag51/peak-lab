@@ -15,7 +15,7 @@ export default function MobileMenu() {
       </div>
       <nav className="wrap flex-1 flex flex-col gap-1 pt-4" aria-label="Mobile" onClick={event => { if (event.target.closest('a')) setMenuOpen(false); }}>
         <a href="/shop" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Shop</a>
-        <a href="/#bulk" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">10-Vial Kits</a>
+        <a href="/#bulk" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Bulk - 40% off</a>
         <a href="/peak-lab-standard" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Peak Lab Standard</a>
         <a href="/coa" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">COAs</a>
         <a href="/membership" className="mlink font-display text-[32px] font-bold tracking-[-0.03em] py-1.5">Membership</a>

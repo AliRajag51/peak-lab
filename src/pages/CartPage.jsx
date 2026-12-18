@@ -18,7 +18,7 @@ export function EmptyCart() {
 
 export default function CartPage() {
   const { change, remove } = useSite();
-  const { lines, subtotal, saved } = useCartLines();
+  const { lines, subtotal, saved, goods, memberSaved, gift } = useCartLines();
   if (!lines.length) return <EmptyCart />;
 
   return (
@@ -53,11 +53,17 @@ export default function CartPage() {
                   </div>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <Stepper
-                    label={`${product.name} quantity`}
-                    quantity={quantity}
-                    onChange={(value) => change(key, value - quantity)}
-                  />
+                  {product.single ? (
+                    <span className="text-[13.5px] font-semibold text-blue-deep">
+                      20% off the peptides in this order
+                    </span>
+                  ) : (
+                    <Stepper
+                      label={`${product.name} quantity`}
+                      quantity={quantity}
+                      onChange={(value) => change(key, value - quantity)}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => remove(key)}
@@ -82,8 +88,18 @@ export default function CartPage() {
               </div>
             </li>
           ))}
+          {gift && (
+            <li className="flex items-center gap-4 py-5 sm:gap-5">
+              <img src={gift.image} alt="" className="size-24 shrink-0 rounded-2xl bg-soft object-cover sm:size-28" />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold leading-snug sm:text-lg">{gift.name}</p>
+                <p className="mt-0.5 text-[13.5px] text-muted">{gift.size} · added free on orders over $450</p>
+              </div>
+              <p className="tnum font-bold text-blue-deep sm:text-lg">Free</p>
+            </li>
+          )}
         </ul>
-        <OrderSummary lines={lines} subtotal={subtotal} saved={saved}>
+        <OrderSummary lines={lines} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved}>
           <a href="/checkout" className="btn btn-ink mt-5 min-h-[48px] w-full">Checkout</a>
           <a href="/shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
         </OrderSummary>

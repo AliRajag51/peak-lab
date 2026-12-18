@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Check, ArrowUpRight, Sparkles } from "lucide-react";
+import { Check, ArrowUpRight, Sparkles, ShoppingBag } from "lucide-react";
 import { money } from "../data/products";
+import { useSite } from "../SiteContext";
 
 const MEMBERS_URL = "/membership";
 const CONTACT_URL = "/contact";
@@ -20,6 +21,7 @@ const TIERS = [
       "Typically pays for itself in 1 order",
     ],
     cta: { label: "Learn more", href: MEMBERS_URL, style: "btn-line-light" },
+    product: "membership-3-month",
   },
   {
     key: "yearly",
@@ -35,6 +37,7 @@ const TIERS = [
       "Typically pays for itself in 3-4 orders",
     ],
     cta: { label: "Learn more", href: MEMBERS_URL, style: "btn-white" },
+    product: "membership-yearly",
     featured: true,
   },
   {
@@ -80,6 +83,7 @@ function MemberCard({ tier }) {
 
 // `page` is the full membership page, where the plans lead to sign-up.
 export default function Membership({ page = false }) {
+  const { add } = useSite();
   const Heading = page ? "h1" : "h2";
   const [order, setOrder] = useState(250);
   const savings = order * 0.2;
@@ -167,13 +171,35 @@ export default function Membership({ page = false }) {
                   ))}
                 </ul>
 
-                <a
-                  href={page && tier.cta.href === MEMBERS_URL ? "/account" : tier.cta.href}
-                  className={`btn ${tier.cta.style} mt-8 !h-14 w-full text-[15px]`}
-                >
-                  {page && tier.cta.href === MEMBERS_URL ? "Join now" : tier.cta.label}
-                  <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
-                </a>
+                {tier.product ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => add(tier.product)}
+                      className={`btn ${tier.cta.style} mt-8 !h-14 w-full text-[15px]`}
+                    >
+                      <ShoppingBag size={17} strokeWidth={2.2} aria-hidden="true" />
+                      Add to cart
+                    </button>
+                    {!page && (
+                      <a
+                        href={MEMBERS_URL}
+                        className="mt-3 inline-flex items-center justify-center gap-1 text-[13.5px] font-semibold text-white/70 underline underline-offset-4 hover:text-white"
+                      >
+                        Learn more
+                        <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
+                      </a>
+                    )}
+                  </>
+                ) : (
+                  <a
+                    href={tier.cta.href}
+                    className={`btn ${tier.cta.style} mt-8 !h-14 w-full text-[15px]`}
+                  >
+                    {tier.cta.label}
+                    <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </article>
           ))}

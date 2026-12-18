@@ -51,7 +51,7 @@ export default function Hero() {
       className={`hero${gateOpen ? " hero-wait" : ""} relative isolate overflow-hidden -mt-[76px] pt-[76px]`}
       aria-labelledby="hero-h"
     >
-      <div className="wrap hero-wrap grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)] items-center gap-4 lg:gap-8 pt-10 sm:pt-14 lg:pt-8 pb-10 lg:pb-14 lg:min-h-[clamp(620px,calc(100svh-112px),820px)]">
+      <div className="wrap hero-wrap grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)] items-center gap-4 lg:gap-8 pt-10 sm:pt-14 lg:pt-5 pb-10 lg:pb-6">
         <div className="hero-copy min-w-0 max-w-[640px]">
           <span className="badge inline-flex items-center gap-2.5 sm:gap-3 rounded-full pl-1.5 pr-4 py-1.5 text-[12.5px] sm:text-[13px] font-semibold text-ink">
             <span className="grid place-items-center h-8 w-8 rounded-full bg-ink shrink-0">
@@ -73,7 +73,7 @@ export default function Hero() {
 
           <h1
             id="hero-h"
-            className="font-display mt-4 sm:mt-6 font-bold text-[clamp(2.3rem,9vw,4.4rem)] lg:text-[clamp(2.8rem,4.1vw,4.4rem)] leading-[1.02] tracking-[-0.045em]"
+            className="font-display mt-4 sm:mt-6 font-bold text-[clamp(2.3rem,9vw,4.4rem)] lg:text-[clamp(2.5rem,min(4.1vw,5.4svh),4.4rem)] leading-[1.02] tracking-[-0.045em]"
           >
             <span className="block">Research-grade peptides,</span>
             <span className="block grad-text w-fit">third-party tested.</span>
@@ -207,7 +207,7 @@ export default function Hero() {
               )
             )}
           </div>
-          <p className="mt-3 text-center text-[12px] text-muted hidden sm:block">
+          <p className="mt-3 text-center text-[12px] text-muted hidden sm:block lg:hidden">
             Click a vial, use ← → or swipe to rotate the lineup
           </p>
         </div>

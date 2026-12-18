@@ -43,7 +43,7 @@ export default function ConfirmationPage({ id }) {
           <a href="/shop" className="btn btn-line">Keep shopping</a>
         </div>
       </div>
-      <OrderSummary lines={order.lines} subtotal={order.subtotal} saved={order.saved} showItems />
+      <OrderSummary lines={order.lines} subtotal={order.subtotal} saved={order.saved} goods={order.goods ?? order.subtotal} memberSaved={order.memberSaved || 0} showItems />
     </div>
   );
 }

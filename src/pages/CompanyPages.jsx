@@ -1,7 +1,6 @@
 import React from "react";
 import { Star } from "lucide-react";
 import { products, money } from "../data/products";
-import faq from "../data/faq.json";
 import { COUNT, QUOTES, RATING } from "../components/ReviewBadge";
 import Membership from "../components/Membership";
 import { EMAIL, Input, PageHead, PreviewForm, Questions } from "../components/PageKit";
@@ -405,22 +404,6 @@ const MEMBER_FAQS = [
   ["Is lifetime research membership cancellable?", "Lifetime research membership is a one-time purchase with ongoing benefits; monthly and yearly can be cancelled anytime."],
   ["When does the lifetime discount apply?", "Immediately—your discount applies to your current cart and all future orders."],
 ];
-
-export function FaqPage() {
-  return (
-    <>
-      <PageHead title="Frequently Asked Questions">
-        Still have questions?{" "}
-        <a href="/contact" className="text-link">Contact us</a>.
-      </PageHead>
-      {faq.map(([category, items]) => (
-        <Questions key={category} title={category} items={items} />
-      ))}
-      <Questions title="Tracking" items={TRACKING_FAQS} />
-      <Questions title="Membership" items={MEMBER_FAQS} />
-    </>
-  );
-}
 
 export function MembershipPage() {
   const examples = ["bpc", "glp", "wolverine"].map((id) => products.find((item) => item.id === id));

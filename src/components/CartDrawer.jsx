@@ -1,10 +1,47 @@
 import React, { useEffect, useRef } from "react";
-import { ShoppingBag, X, Minus, Plus, Trash2, Truck, Check } from "lucide-react";
+import { ShoppingBag, X, Minus, Plus, Trash2, Gift, Sparkles, ArrowRight } from "lucide-react";
 
 import { useSite } from "../SiteContext";
-import { products, bestsellers, money } from "../data/products";
+import { products, bestsellers, money, memberships, MEMBER_DISCOUNT } from "../data/products";
 import useCartLines from "../useCartLines";
-import { FREE_SHIPPING } from "./OrderSummary";
+import { FREE_SHIPPING } from "../data/rewards";
+import RewardsMeter from "./RewardsMeter";
+
+/* Offers the 3-Month Membership with what it would save on this cart. */
+function MemberUpsell({ goods, onAdd }) {
+  const plan = memberships[0];
+  const cost = plan.sizes[0].price;
+  const saving = Math.round(goods * MEMBER_DISCOUNT * 100) / 100;
+  return (
+    <aside className="member-upsell" aria-label="Peak Lab Membership">
+      <img src={plan.image} alt="" className="member-upsell-card" />
+      <div className="min-w-0 flex-1">
+        <p className="member-upsell-eyebrow">
+          <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
+          Members save 20%
+        </p>
+        <p className="member-upsell-title">
+          Save <span className="tnum">{money(saving)}</span> on this order
+        </p>
+        <p className="member-upsell-note">
+          {saving >= cost
+            ? "The membership pays for itself today."
+            : `Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <button type="button" className="member-upsell-add" onClick={() => onAdd(plan)}>
+            <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
+            Add membership
+          </button>
+          <a href="/membership" className="member-upsell-link">
+            Compare plans
+            <ArrowRight size={13} strokeWidth={2.4} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}
 
 
 /* Small product card used for the "Pairs well with" suggestions. */
@@ -52,10 +89,9 @@ export default function CartDrawer() {
     if (drawerOpen) closeRef.current?.focus();
   }, [drawerOpen]);
 
-  const { lines, subtotal, saved } = useCartLines();
+  const { lines, subtotal, saved, goods, membership, memberSaved, gift } = useCartLines();
 
-  const shippingProgress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
-  const unlocked = subtotal >= FREE_SHIPPING;
+  const unlocked = goods >= FREE_SHIPPING;
 
   // Four suggestions the shopper does not already have, bestsellers first.
   const inCart = new Set(lines.map((line) => line.product.id));
@@ -95,9 +131,9 @@ export default function CartDrawer() {
                 <Upsell key={product.id} product={product} onAdd={addUpsell} />
               ))}
             </ul>
-            {!unlocked && subtotal > 0 && (
+            {!unlocked && goods > 0 && (
               <p className="mt-auto pt-4 text-[12.5px] leading-relaxed text-muted">
-                Add <strong className="text-ink tnum">{money(FREE_SHIPPING - subtotal)}</strong> more to ship free.
+                Add <strong className="text-ink tnum">{money(FREE_SHIPPING - goods)}</strong> more to ship free.
               </p>
             )}
           </section>
@@ -132,45 +168,9 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        {/* Free Shipping Meter */}
+        {/* Order rewards: free shipping, free BAC water, next-day shipping */}
         <div className="shrink-0 px-4 pt-4 sm:px-5">
-          <div className={`ship-meter${unlocked ? " is-unlocked" : ""}`}>
-            <div className="flex items-center justify-between gap-3">
-              <p id="shipMsg" className="text-[13.5px] font-semibold leading-snug text-ink">
-                {unlocked ? (
-                  <>You've unlocked <span className="text-blue-deep">free shipping!</span></>
-                ) : subtotal === 0 ? (
-                  <>Free shipping on orders <span className="text-blue-deep">{money(FREE_SHIPPING)}+</span></>
-                ) : (
-                  <>
-                    You're <span className="text-blue-deep tnum">{money(FREE_SHIPPING - subtotal)}</span>{" "}
-                    away from free shipping
-                  </>
-                )}
-              </p>
-              <span className="shrink-0 text-[12px] font-semibold text-muted tnum">
-                {money(Math.min(subtotal, FREE_SHIPPING))} / {money(FREE_SHIPPING)}
-              </span>
-            </div>
-
-            <div
-              role="progressbar"
-              aria-label="Free shipping progress"
-              aria-valuenow={Math.round(shippingProgress)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              className="ship-track"
-            >
-              <span className="ship-bar" style={{ width: `${shippingProgress}%` }} />
-              <span
-                className="ship-truck"
-                style={{ left: `${shippingProgress}%` }}
-                aria-hidden="true"
-              >
-                {unlocked ? <Check size={14} strokeWidth={3} /> : <Truck size={14} strokeWidth={2.2} />}
-              </span>
-            </div>
-          </div>
+          <RewardsMeter goods={goods} />
         </div>
 
         {/* Cart Products */}
@@ -179,6 +179,7 @@ export default function CartDrawer() {
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
         >
           {lines.length ? (
+            <>
             <ul className="space-y-3">
               {lines.map(
                 ({ key, quantity, product, variant, total, full, tier, next }) => (
@@ -194,7 +195,7 @@ export default function CartDrawer() {
                     >
                       <img
                         src={variant.image || product.image}
-                        alt={`${product.name} vial`}
+                        alt=""
                         loading="lazy"
                         className="h-full w-full object-cover"
                       />
@@ -233,6 +234,11 @@ export default function CartDrawer() {
 
                       {/* Quantity & Total */}
                       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                        {product.single ? (
+                          <span className="text-[12px] font-semibold text-blue-deep">
+                            20% off this order
+                          </span>
+                        ) : (
                         <div
                           role="group"
                           aria-label={`${product.name} quantity`}
@@ -260,6 +266,7 @@ export default function CartDrawer() {
                             <Plus size={13} />
                           </button>
                         </div>
+                        )}
 
                         <span className="text-[15px] font-bold tracking-tight text-ink tnum">
                           {full - total > 0.004 && (
@@ -289,7 +296,26 @@ export default function CartDrawer() {
                   </li>
                 )
               )}
+              {gift && (
+                <li className="flex items-center gap-3 rounded-2xl border border-dashed border-blue/30 bg-blue/[0.04] p-2.5">
+                  <span className="relative size-[64px] shrink-0 overflow-hidden rounded-xl bg-[#E2E3EE]">
+                    <img src={gift.image} alt="" className="h-full w-full object-cover" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] text-blue-deep uppercase">
+                      <Gift size={13} strokeWidth={2.2} aria-hidden="true" />
+                      Free gift
+                    </p>
+                    <p className="font-display text-[14.5px] font-bold leading-snug text-ink">
+                      Bacteriostatic Water, {gift.size}
+                    </p>
+                  </div>
+                  <span className="text-[14px] font-bold text-blue-deep">Free</span>
+                </li>
+              )}
             </ul>
+            {!membership && goods > 0 && <MemberUpsell goods={goods} onAdd={addUpsell} />}
+            </>
           ) : (
             /* Empty Cart */
             <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center">
@@ -345,6 +371,9 @@ export default function CartDrawer() {
             <p className="mt-1 text-xs text-muted">
               {saved > 0.004 && (
                 <strong className="text-blue-deep">Volume savings {money(saved)}. </strong>
+              )}
+              {memberSaved > 0 && (
+                <strong className="text-blue-deep">Member discount {money(memberSaved)}. </strong>
               )}
               Shipping not included.
             </p>

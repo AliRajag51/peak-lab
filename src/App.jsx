@@ -17,10 +17,11 @@ import { AffiliateLoginPage, AffiliateRegisterPage, AffiliatesPage } from "./pag
 import { CoaPage, CoaDetailPage, VerifyPage } from "./pages/CoaPages";
 import { certificateAt } from "./data/certificates";
 import PolicyPage, { POLICIES } from "./pages/PolicyPage";
+import FaqPage from "./pages/FaqPage";
+import ClaimsPage from "./pages/ClaimsPage";
 import {
   AboutPage,
   ContactPage,
-  FaqPage,
   MembershipPage,
   ReviewsPage,
   RewardsPage,
@@ -117,6 +118,7 @@ const PAGES = {
   cart: ["Your cart", CartPage],
   checkout: ["Checkout", CheckoutPage],
   "track-order": ["Track your order", TrackPage],
+  "shipping-claims": ["Shipment protection claims", ClaimsPage],
 };
 
 // [page title, page] for a path.
