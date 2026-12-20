@@ -1,19 +1,30 @@
 // Order rewards, by the product total after volume pricing. The client's
 // round-2 notes add the $450 and $800 steps to the $200 free shipping.
-export const REWARDS = [
+export let REWARDS = [
   { at: 200, key: "shipping", title: "free 2-Day shipping", label: "Free shipping" },
   { at: 450, key: "bac", title: "a free 30 mL BAC water", label: "Free 30 mL BAC" },
   { at: 800, key: "next-day", title: "free next business day shipping", label: "Free next-day" },
 ];
 
-export const FREE_SHIPPING = REWARDS[0].at;
+export let FREE_SHIPPING = REWARDS[0].at;
+
+/**
+ * WooCommerce's free-shipping threshold (NVM /shipping-rule, read on the
+ * server and passed with the catalogue) replaces the design's first step. The
+ * later steps are the client's own reward tiers and stay as they are.
+ */
+export function setShippingRule(rule) {
+  if (!rule?.enabled || !Number.isFinite(rule.minAmount) || rule.minAmount === REWARDS[0].at) return;
+  REWARDS = [{ ...REWARDS[0], at: rule.minAmount }, ...REWARDS.slice(1)].sort((a, b) => a.at - b.at);
+  FREE_SHIPPING = rule.minAmount;
+}
 export const FREE_GIFT = { product: "bac-water", size: "30 ml", at: REWARDS[1].at };
 
 export const earned = (goods) => REWARDS.filter((reward) => goods >= reward.at);
 export const nextReward = (goods) => REWARDS.find((reward) => goods < reward.at) || null;
 
 export const shippingFor = (goods) =>
-  goods >= REWARDS[2].at
+  goods >= (REWARDS.find((reward) => reward.key === "next-day")?.at ?? Infinity)
     ? "Free next business day"
     : goods >= FREE_SHIPPING
       ? "Free 2-Day"

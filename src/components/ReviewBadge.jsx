@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Star, ArrowUpRight } from "lucide-react";
 
-// From the public WiserReview store page (4.88 average, 531 reviews).
-export const RATING = "4.9";
-export const COUNT = 531;
+// WiserReview's live totals (src/data/reviews.js); re-exported as live bindings.
+import { RATING, COUNT } from "../data/reviews";
+export { RATING, COUNT } from "../data/reviews";
 
 // Short excerpts of verified 5-star reviews, about ordering, shipping and service.
 export const QUOTES = [

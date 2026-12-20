@@ -106,3 +106,44 @@ must match what WooCommerce actually charges:
   sender, plain text, hourly limits, 10-minute de-duplication. Nothing touches WooCommerce or orders.
 - Needs only the bridge key on the server. Until an isolated test WordPress is configured, the local
   emulator validates the same way and prints the message to the dev-server log (no email).
+
+## R9. Catalogue change notices (revalidation) — prepared on the storefront, off on WordPress
+
+NVM Headless Core 2.3.13 already contains the sender (`includes/catalogue-revalidation.php`):
+on a price, sale, stock status, name, slug, visibility, image or description change it posts once to
+`{frontend}/api/revalidate` with `x-revalidate-secret` (30 s cooldown, non-blocking, 3 s timeout,
+never retried). The storefront route exists (`src/app/api/revalidate/route.js`, constant-time
+secret check, refreshes the cached catalogue).
+
+- **Production change needed (not made):** `define( 'NVM_REVALIDATE_SECRET', '<≥32 chars>' );` in
+  wp-config.php and an `https://` frontend URL in WooCommerce → Headless Core; the same value as
+  `REVALIDATE_SECRET` on the storefront.
+- Impact: one small outgoing request from WordPress per product save; nothing on page loads.
+- Rollback: remove the constant (no hook is registered without it).
+
+## R10. Store API response time on production (observed 2026-12-21)
+
+One anonymous `GET /wp-json/wc/store/v1/products?per_page=1&_fields=id` took **13 s**; the full
+catalogue read (100 products a page) exceeded the storefront's 20 s timeout, so the storefront fell
+back to its snapshot. Per CLAUDE.md §7 no further catalogue requests were made, and local
+development is back on `CATALOG_SOURCE=snapshot`.
+
+Before the storefront reads the catalogue live (`CATALOG_SOURCE=live`), the owner/host should check
+why uncached REST requests are slow (PHP workers, Object Cache Pro, plugins hooking REST, WAF). The
+storefront already limits itself to sequential reads, an hourly cache, an in-memory copy and a
+30-minute back-off after a failure; with R9 enabled the cache can be much longer.
+
+## R11. Read-only public data the storefront uses from production (no change needed)
+
+Allowed by `src/lib/wp/production-guard.js`, anonymous GET only, cached:
+
+| Data | Endpoint | Refresh |
+|---|---|---|
+| Catalogue (products, variations, prices, stock, images, descriptions, categories) | `/wp-json/wc/store/v1/products…` (4 sequential pages) | ≤ 1/hour; after a slow (>10 s) or failed read only in 01–06 New York time; last good copy in `.local/catalog-live.json` |
+| COA library | `/certificate-of-analysis/` (public page) | ≤ 2/day |
+| Free-shipping threshold | `/wp-json/nvm/v1/shipping-rule` (NVM 2.3.13, public) | ≤ 1/hour |
+
+Cart, account, sign-in, orders, contact and checkout handoff go to `WOOCOMMERCE_URL`, which in
+development is the isolated test WordPress (`npm run wp:test`). Switching them to production is a
+go-live decision that needs the owner's explicit authorisation, and for checkout from a non-production
+origin a wp-config change (`NVM_BRIDGE_DEV_ORIGINS`) that will not be made.

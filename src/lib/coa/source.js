@@ -1,6 +1,7 @@
 import "server-only";
 import { companionApi } from "../wp/store-api";
-import { certificates } from "../../data/certificates";
+import { certificates, coaLibraryMeta, setCoaLibrary } from "../../data/certificates";
+import { getCoaLibrary } from "./library";
 import { compoundOfBatch } from "./batches";
 
 /*
@@ -8,6 +9,8 @@ import { compoundOfBatch } from "./batches";
  *
  * COA_SOURCE
  *   fixture (default) — src/data/certificates.js, mirroring wp_pl_batches.
+ *   live              — the same records, built from the live COA library page
+ *                       (src/lib/coa/library.js).
  *   companion         — POST /wp-json/peaklab/v1/batches on an ISOLATED test
  *                       WordPress running the prepared companion plugin. The
  *                       production guard refuses this against the live site.
@@ -47,5 +50,7 @@ export async function getBatches() {
     const data = await companionApi("/batches");
     return { source, batches: fromCompanion(Array.isArray(data?.batches) ? data.batches : []) };
   }
-  return { source: "fixture", batches: fromFixture() };
+  const coa = await getCoaLibrary();
+  if (coa) setCoaLibrary(coa);
+  return { source: coaLibraryMeta.source === "live" ? "live" : "fixture", batches: fromFixture() };
 }

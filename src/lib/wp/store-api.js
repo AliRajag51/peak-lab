@@ -17,6 +17,10 @@ import { assertAllowed } from "./production-guard";
  */
 
 export const WP_URL = (process.env.WOOCOMMERCE_URL || "https://peaklabpeptides.com").replace(/\/$/, "");
+// Where public catalogue data (products, COA page) is read from: the live
+// store, the single source of truth. Cart, account and checkout use WP_URL,
+// which during development is an isolated test WordPress.
+export const CATALOG_URL = (process.env.CATALOG_URL || "https://peaklabpeptides.com").replace(/\/$/, "");
 
 const configuredTimeout = Number(process.env.WOOCOMMERCE_REQUEST_TIMEOUT_MS);
 const READ_TIMEOUT_MS = Number.isFinite(configuredTimeout)
@@ -222,4 +226,70 @@ export async function bridgeReadApi(path, body = {}) {
     await wait(READ_RETRY_DELAY_MS);
     return bridgeApi(path, body);
   }
+}
+
+/**
+ * Read a public WordPress page as an anonymous visitor (no cookies, no keys),
+ * cached by Next for `revalidate` seconds. Against production the guard allows
+ * only the pages it lists (the published COA library). Returns the HTML.
+ */
+export async function publicPage(path, { revalidate, tags } = {}) {
+  const url = `${CATALOG_URL}${path}`;
+  assertAllowed(url, { kind: "page", method: "GET" });
+  const res = await send(
+    url,
+    { method: "GET", headers: { Accept: "text/html" }, next: { revalidate, ...(tags?.length ? { tags } : {}) } },
+    READ_TIMEOUT_MS,
+  );
+  if (!res.ok) {
+    const error = new Error(`WordPress answered ${res.status} for ${path}.`);
+    error.status = res.status;
+    error.code = "page_unavailable";
+    throw error;
+  }
+  return res.text();
+}
+
+/**
+ * One public catalogue read from CATALOG_URL: anonymous Store API GET of
+ * /products..., never retried (a slow store is not asked twice), cached by Next
+ * for `revalidate` seconds. Returns { data, totalPages, ms } so the caller can
+ * tell a slow answer from a fast one.
+ */
+export async function catalogRead(path, { revalidate, tags, timeoutMs = 45_000 } = {}) {
+  if (!/^\/products(?:[/?]|$)/.test(path)) throw new Error("catalogRead only reads /products");
+  const url = `${CATALOG_URL}/wp-json/wc/store/v1${path}`;
+  assertAllowed(url, { kind: "store", method: "GET" });
+  const started = Date.now();
+  const res = await send(
+    url,
+    { method: "GET", headers: { Accept: "application/json" }, next: { revalidate, ...(tags?.length ? { tags } : {}) } },
+    timeoutMs,
+  );
+  const ms = Date.now() - started;
+  if (!res.ok) {
+    const error = new Error(`Store API answered ${res.status} for ${path.split("?")[0]}.`);
+    error.status = res.status;
+    error.code = "catalog_http_error";
+    throw error;
+  }
+  return { data: await res.json(), totalPages: Number(res.headers.get("x-wp-totalpages")) || 1, ms };
+}
+
+/** A public JSON endpoint on CATALOG_URL (guard: listed public paths only), cached by Next. */
+export async function publicJson(path, { revalidate, tags, timeoutMs = 15_000 } = {}) {
+  const url = `${CATALOG_URL}${path}`;
+  assertAllowed(url, { kind: "page", method: "GET" });
+  const res = await send(
+    url,
+    { method: "GET", headers: { Accept: "application/json" }, next: { revalidate, ...(tags?.length ? { tags } : {}) } },
+    timeoutMs,
+  );
+  if (!res.ok) {
+    const error = new Error(`WordPress answered ${res.status} for ${path}.`);
+    error.status = res.status;
+    error.code = "public_json_unavailable";
+    throw error;
+  }
+  return res.json();
 }

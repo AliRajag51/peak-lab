@@ -4,8 +4,9 @@ import library from "../../fixtures/coa/live-coa-library.json" with { type: "jso
 /*
  * Certificates of analysis — Peak Lab's REAL published COAs.
  *
- * Source: fixtures/coa/live-coa-library.json, a read-only snapshot of the live
- * COA library (https://peaklabpeptides.com/certificate-of-analysis/, each
+ * Source: the live COA library page, read anonymously and cached
+ * (COA_SOURCE=live, src/lib/coa/library.js), or fixtures/coa/live-coa-library.json,
+ * a read-only snapshot of the same page (default, and the fallback). The COA library (https://peaklabpeptides.com/certificate-of-analysis/, each
  * card's data-report: name, purity, method, lab, batch, test date, document,
  * earlier batches). Documents stay on WordPress (wp-content/uploads); nothing
  * is copied or modified. The production data lives in the Batch Verification
@@ -113,20 +114,39 @@ function record(report, entry, latest) {
   };
 }
 
-export const certificates = library.reports.flatMap((report) => [
-  record(report, report, true),
-  ...(report.history || []).map((entry) => record(report, entry, false)),
-]);
-
-// Compound code per record, as the plugin derives it from the batch number.
-// Older numbers ("BPC206") take the compound of the same product's batches.
-for (const item of certificates) item.compound = compoundOfBatch(item.batch);
-for (const item of certificates) {
-  if (item.compound) continue;
-  item.compound = certificates.find((other) => other.product === item.product && other.compound)?.compound || null;
+function build(reports) {
+  const list = reports.flatMap((report) => [
+    record(report, report, true),
+    ...(report.history || []).map((entry) => record(report, entry, false)),
+  ]);
+  // Compound code per record, as the plugin derives it from the batch number.
+  // Older numbers ("BPC206") take the compound of the same product's batches.
+  for (const item of list) item.compound = compoundOfBatch(item.batch);
+  for (const item of list) {
+    if (item.compound) continue;
+    item.compound = list.find((other) => other.product === item.product && other.compound)?.compound || null;
+  }
+  // The plugin keeps one active batch per compound: the published (latest) one.
+  for (const item of list) item.active = item.latest;
+  return list;
 }
-// The plugin keeps one active batch per compound: the published (latest) one.
-for (const item of certificates) item.active = item.latest;
+
+// The saved snapshot until the live library is installed (ES live binding).
+export let certificates = build(library.reports);
+export let coaLibraryMeta = { source: "snapshot", fetchedAt: library.fetchedAt };
+
+/**
+ * Install the COA library read from the live page (server: src/lib/coa/library.js;
+ * browser: passed with the catalogue). Ignored when empty, so a failed read
+ * keeps the snapshot. Idempotent per payload.
+ */
+let installedReports = null;
+export function setCoaLibrary(coa) {
+  if (!coa || coa.reports === installedReports || !Array.isArray(coa.reports) || !coa.reports.length) return;
+  installedReports = coa.reports;
+  certificates = build(coa.reports);
+  coaLibraryMeta = { source: coa.source || "live", fetchedAt: coa.fetchedAt || null };
+}
 
 export const certificateAt = (slug) => certificates.find((item) => item.url === `/coa/${slug}`);
 

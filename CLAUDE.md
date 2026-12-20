@@ -441,6 +441,37 @@ Visual checks: headless Chrome at `C:/Program Files/Google/Chrome/Application/ch
   Novamira read-only `read-file` (NVM includes/contact-relay.php). Nothing written to production; no
   production cart/account/bridge calls (guard). `npm test` 31/31, build OK, browser checks OK.
 
+- 2026-12-21 — Home page: BulkSavings now shows the real WooCommerce 10-vial kit products
+  (`KIT_SLUGS`, WC price/regular/image, adds the kit ×1) instead of design-computed tier prices; the
+  3/5/10-vial picker was removed. Membership 3-Month/Yearly prices read from WC. No production calls.
+
+- 2026-12-21 — Novamira connection verified (2 read-only calls: list-directory, README read).
+  COA library can now be read live (`COA_SOURCE=live`: anonymous GET of the public
+  /certificate-of-analysis/ page, parser `src/lib/coa/parse-library.js` = 48/48 identical to the
+  snapshot, 12 h cache + memo, 30 min back-off; guard allows exactly that page, `kind: "page"`).
+  The COA library travels with the catalogue payload (`setCoaLibrary`). `/api/revalidate` added for
+  NVM's revalidation sender (R9, off on WordPress). Live catalogue attempt: production Store API took
+  13 s for a 1-product id-only GET and the full read timed out → stopped, `.env.local` back to
+  `CATALOG_SOURCE=snapshot` (R10). Production traffic: 1 COA page GET, ~4 catalogue GETs (timed
+  out), 1 tiny probe GET. Nothing written. `npm test` 36/36, build OK.
+
+- 2026-12-21 — **Backend connected (owner decision: data live, transactions on a test site).**
+  - Public data from the live store (CATALOG_URL, anonymous GETs only, guard-enforced): catalogue
+    (`CATALOG_SOURCE=live`, ≤1 refresh/hour in the background, last good copy `.local/catalog-live.json`,
+    a read slower than 10 s stops it and retries wait for 01–06 New York; seeded as slow after the 13 s
+    probe), COA library (`COA_SOURCE=live`), free-shipping threshold (NVM `/shipping-rule`, public).
+  - Isolated test WordPress: `npm run wp:test` (WordPress Playground, no Docker) → http://127.0.0.1:9400,
+    WooCommerce 11.4.1 + NVM Headless Core 2.3.13 (read-only copy from the live site, `.local/wordpress/
+    plugins`), Peak Lab's real catalogue imported with the LIVE ids (129/113), offline TEST payment only,
+    all mail caught in `wp-content/test-mail.log`. Files: `tests/wordpress/peak-lab/` (blueprint, setup.php,
+    mu-plugin: localhost-only guard, NVM_BRIDGE_DEV_ORIGINS, mail catcher, SQLite `BINARY` shim).
+  - `.env.local`: WOOCOMMERCE_URL=http://127.0.0.1:9400, NVM_BRIDGE_KEY = test key; the live key kept as
+    NVM_BRIDGE_KEY_LIVE_UNUSED. Verified end to end: cart (WC totals), register, sign in/out, wrong
+    password, reset mail, address save, checkout handoff → native WC checkout → test order #66001 →
+    WC thank-you → storefront cart empty → order in account, track-order (wrong email refused),
+    contact relay. No production writes; production traffic this step: 21 Novamira read-file + 3
+    list-directory (plugin copy). `npm test` 41/41, build OK.
+
 ## 13. Known issues / open questions / remaining tasks
 
 - Migration path decided (2026-12-20): convert in place to Next.js, incrementally (step 1 done).

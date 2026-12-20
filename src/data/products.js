@@ -12,8 +12,10 @@
  */
 
 import * as design from "./local-catalog";
-import { registerCompounds, certificates } from "./certificates";
+import { registerCompounds, certificates, setCoaLibrary } from "./certificates";
 import { BESTSELLER_SLUGS, HERO_SLUGS, KIT_SLUGS } from "./merchandising";
+import { setShippingRule } from "./rewards";
+import { setReviewSummary } from "./reviews";
 
 export { money, price, moreProducts, COA_LIBRARY } from "./local-catalog";
 
@@ -39,6 +41,12 @@ const pick = (list, slugs) => slugs.map((slug) => list.find((p) => p.id === slug
 export function setCatalog(catalog) {
   if (!catalog || catalog === installed || !Array.isArray(catalog.products) || !catalog.products.length) return;
   installed = catalog;
+  // The live COA library, when the server read it; otherwise the snapshot stays.
+  setCoaLibrary(catalog.coa);
+  // WooCommerce's free-shipping threshold, when the server could read it.
+  setShippingRule(catalog.shipping);
+  // WiserReview's rating and review count, when the server could read them.
+  setReviewSummary(catalog.reviews);
 
   const all = catalog.products;
   const designMembers = new Map(design.memberships.map((m) => [catalog.legacy?.[m.id] || m.id, m]));

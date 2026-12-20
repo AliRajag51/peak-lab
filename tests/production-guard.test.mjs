@@ -38,3 +38,13 @@ test("an isolated test site is not restricted", () => {
   assertAllowed("https://peaklab-test.local/wp-json/nvm/v1/signin", { kind: "bridge", method: "POST", credentials: true });
   assertAllowed("http://localhost:8080/wp-json/wc/store/v1/cart/add-item", { kind: "store", method: "POST" });
 });
+
+test("the public COA page is the only page that may be read, anonymously", () => {
+  assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "page" });
+  blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/?x=1`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "page", method: "POST" }));
+  blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "page", credentials: true }));
+  blocked(() => assertAllowed(`${LIVE}/my-account/`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/wp-admin/admin-ajax.php`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "store" }));
+});

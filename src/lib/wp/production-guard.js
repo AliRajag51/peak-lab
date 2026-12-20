@@ -2,9 +2,11 @@
  * Production protection, enforced in code (see CLAUDE.md §6.0).
  *
  * During this development phase the live Peak Lab WordPress site is strictly
- * read-only. The ONLY request this storefront may send to a production host is
- * a public, anonymous catalogue read: GET /wp-json/wc/store/v1/products...
- * (no Cart-Token, no credentials). Store API cart routes create WooCommerce
+ * read-only. The ONLY requests this storefront may send to a production host
+ * are public, anonymous reads that any visitor makes: the Store API catalogue
+ * (GET /wp-json/wc/store/v1/products...), the published COA library page
+ * (GET /certificate-of-analysis/) and NVM's public free-shipping rule
+ * (GET /wp-json/nvm/v1/shipping-rule), with no Cart-Token, cookies or credentials. Store API cart routes create WooCommerce
  * sessions and NVM bridge routes sign people in, mint handoff codes or send
  * emails, so both are refused against production.
  *
@@ -35,10 +37,16 @@ export function isProductionUrl(url) {
 }
 
 const PUBLIC_CATALOGUE = /^\/wp-json\/wc\/store\/v1\/products(?:[/?]|$)/;
+// Public pages read as an anonymous visitor would (exact paths, no query).
+const PUBLIC_PAGES = new Set([
+  "/certificate-of-analysis/",
+  // NVM Headless Core's public free-shipping rule (GET, no key, cached by WordPress).
+  "/wp-json/nvm/v1/shipping-rule",
+]);
 
 /**
  * Throws unless the request is allowed under the production directive.
- * kind: "store" | "bridge" | "rest"
+ * kind: "store" | "bridge" | "rest" | "page"
  */
 export function assertAllowed(url, { kind, method = "GET", token = null, credentials = false } = {}) {
   if (!isProductionUrl(url)) return;
@@ -50,8 +58,10 @@ export function assertAllowed(url, { kind, method = "GET", token = null, credent
     !token &&
     !credentials &&
     PUBLIC_CATALOGUE.test(pathname + search);
+  const publicPage =
+    kind === "page" && method === "GET" && !token && !credentials && !search && PUBLIC_PAGES.has(pathname);
 
-  if (!publicRead) {
+  if (!publicRead && !publicPage) {
     const error = new Error(
       `Blocked by production guard: ${method} ${pathname} (${kind}) is not a public catalogue read. ` +
         "The live site is read-only in this phase; use an isolated test WordPress or local fixtures.",

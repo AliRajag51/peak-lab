@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Check, ArrowUpRight, Sparkles, ShoppingBag } from "lucide-react";
-import { money } from "../data/products";
+import { money, findProduct } from "../data/products";
 import { useSite } from "../SiteContext";
 
 const MEMBERS_URL = "/membership";
@@ -51,6 +51,13 @@ const TIERS = [
     cta: { label: "Contact us", href: CONTACT_URL, style: "btn-line-light" },
   },
 ];
+
+// The plan's price as WooCommerce sells it; the design value only if the
+// membership product is missing from the catalogue.
+function priceOf(tier) {
+  const amount = tier.product ? findProduct(tier.product)?.sizes?.[0]?.price : null;
+  return amount != null ? money(amount).replace(/\.00$/, "") : tier.price;
+}
 
 /* The physical-looking membership card at the top of each tier. */
 function MemberCard({ tier }) {
@@ -151,7 +158,7 @@ export default function Membership({ page = false }) {
                   {tier.title}
                 </h3>
                 <p className="font-display mt-3 flex items-baseline gap-1.5 text-[clamp(2.6rem,4vw,3.4rem)] font-bold leading-none tracking-[-0.045em] tnum">
-                  {tier.price}
+                  {priceOf(tier)}
                   {tier.period && (
                     <span className="text-[16px] font-semibold tracking-normal text-white/50">
                       {tier.period}
