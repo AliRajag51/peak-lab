@@ -2,3 +2,15 @@ node_modules/
 dist/
 ssr/
 .DS_Store
+
+# next.js
+/.next/
+/.next-dev/
+next-env.d.ts
+
+# local env files: never commit secrets
+.env
+.env*.local
+
+# Local commerce emulator state (carts, test accounts) — never commit
+.local/

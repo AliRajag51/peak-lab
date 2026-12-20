@@ -1,11 +1,38 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { findProduct } from './data/products';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { findProduct, memberships } from './data/products';
+
+/*
+ * Site UI state plus the cart, which mirrors WooCommerce (Voltera's
+ * CartContext pattern). The browser only ever talks to /api/cart; the cart
+ * token stays in an httpOnly cookie and every figure (prices, discounts,
+ * shipping, tax, totals) comes back from WooCommerce — or, in the local
+ * preview, from the Store API emulator. Nothing is priced here.
+ */
 
 const Context = createContext(null);
-const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+
+const EMPTY = { items: [], itemCount: 0, subtotal: 0, discount: 0, shipping: null, tax: 0, total: 0, fees: [], coupons: [], needsShipping: true, currency: 'USD', preview: false };
+
+async function cartRequest(body) {
+  const res = await fetch('/api/cart', body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' }
+    : { credentials: 'same-origin', cache: 'no-store' });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, ...data };
+}
+
+/** The WooCommerce id to add for a storefront product + size label. */
+function purchasableId(product, size) {
+  const variant = product.sizes.find((s) => s.size === size) || product.sizes[0];
+  return { variant, id: variant?.variationId || product.wcId || null };
+}
 
 export function SiteProvider({ children }) {
-  const [cart, setCart] = useState(() => read('peak-cart2', {}));
+  const [cart, setCart] = useState(EMPTY);
+  const [ready, setReady] = useState(false);
+  const [pending, setPending] = useState(0);
+  const [busyKeys, setBusyKeys] = useState(() => new Set());
+  const [cartError, setCartError] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [quickView, setQuickView] = useState(null);
@@ -13,37 +40,108 @@ export function SiteProvider({ children }) {
   const [gateOpen, setGateOpen] = useState(() => {
     try { return !localStorage.getItem('peak-age-ok') && !sessionStorage.getItem('peak-age-ok') && !/[?&]preview/.test(location.search); } catch { return true; }
   });
-  const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
-  useEffect(() => { try { localStorage.setItem('peak-cart2', JSON.stringify(cart)); } catch {} }, [cart]);
+  // Answers can arrive out of order; only the newest one is applied.
+  const sequence = useRef(0);
+
+  const apply = useCallback((result, seq) => {
+    if (result.cart && seq === sequence.current) setCart(result.cart);
+    if (!result.ok) {
+      const message = result.error || 'That change could not be made to your cart.';
+      setCartError(message);
+      setToast({ error: true, message });
+    } else {
+      setCartError(null);
+    }
+    return result;
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const seq = ++sequence.current;
+    try {
+      apply(await cartRequest(), seq);
+    } catch {
+      setCartError('Your cart is temporarily unavailable.');
+    } finally {
+      setReady(true);
+    }
+  }, [apply]);
+
+  // Load once, and again when the tab comes back (another tab, or the
+  // return from WooCommerce checkout, may have changed it).
+  useEffect(() => {
+    refresh();
+    const onFocus = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onFocus);
+    return () => document.removeEventListener('visibilitychange', onFocus);
+  }, [refresh]);
+
+  const send = useCallback(async (body, keys = []) => {
+    const seq = ++sequence.current;
+    setPending((n) => n + 1);
+    if (keys.length) setBusyKeys((prev) => new Set([...prev, ...keys]));
+    try {
+      return apply(await cartRequest(body), seq);
+    } catch {
+      return apply({ ok: false, error: 'The store did not answer. Your cart was not changed — please try again.' }, seq);
+    } finally {
+      setPending((n) => n - 1);
+      if (keys.length) setBusyKeys((prev) => { const next = new Set(prev); keys.forEach((k) => next.delete(k)); return next; });
+    }
+  }, [apply]);
+
+  const add = useCallback(async (productId, size, quantity = 1) => {
+    const product = findProduct(productId);
+    if (!product) return;
+    const { variant, id } = purchasableId(product, size);
+    setQuickView(null);
+    if (!id) {
+      setToast({ error: true, message: `${product.name} isn't sold online yet.` });
+      return;
+    }
+    // Open the cart straight away so the shopper sees it update.
+    setDrawerOpen(true);
+    if (product.single) {
+      // One membership per order: a new plan replaces the other.
+      const slugs = new Set(memberships.map((m) => m.id));
+      const current = cart.items.filter((item) => slugs.has(item.slug));
+      if (current.some((item) => item.id === id)) return;
+      for (const item of current) await send({ action: 'remove', key: item.key }, [item.key]);
+      quantity = 1;
+    }
+    const result = await send({ action: 'add', id, quantity });
+    if (result.ok) setToast({ product, size: variant?.size, quantity });
+  }, [cart.items, send]);
+
+  const setQuantity = useCallback((key, quantity) => {
+    if (quantity <= 0) return send({ action: 'remove', key }, [key]);
+    return send({ action: 'update', key, quantity }, [key]);
+  }, [send]);
+
+  const change = useCallback((key, delta) => {
+    const line = cart.items.find((item) => item.key === key);
+    if (!line) return;
+    return setQuantity(key, line.quantity + delta);
+  }, [cart.items, setQuantity]);
+
+  const remove = useCallback((key) => send({ action: 'remove', key }, [key]), [send]);
+  const clearCart = useCallback(() => send({ action: 'clear' }), [send]);
+  const applyCoupon = useCallback((code) => send({ action: 'apply-coupon', code }), [send]);
+  const removeCoupon = useCallback((code) => send({ action: 'remove-coupon', code }), [send]);
+
+  const count = cart.itemCount;
+
   useEffect(() => { document.body.style.overflow = gateOpen || drawerOpen || menuOpen || quickView ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [gateOpen, drawerOpen, menuOpen, quickView]);
   useEffect(() => {
     const close = event => { if (event.key === 'Escape') { setDrawerOpen(false); setMenuOpen(false); setQuickView(null); } };
     window.addEventListener('keydown', close); return () => window.removeEventListener('keydown', close);
   }, []);
-  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 2400); return () => clearTimeout(timer); }, [toast]);
-  const add = (id, size, quantity = 1) => {
-    const product = findProduct(id);
-    if (!product) return;
-    const chosen = size || product.sizes[0].size;
-    const key = `${id}|${chosen}`;
-    setCart(previous => {
-      // A membership is one per order: adding one replaces any other.
-      if (product.single) {
-        const next = Object.fromEntries(Object.entries(previous).filter(([line]) => findProduct(line.split('|')[0])?.category !== product.category));
-        return { ...next, [key]: 1 };
-      }
-      return { ...previous, [key]: (previous[key] || 0) + quantity };
-    });
-    // Open the cart so the shopper sees the shipping meter and suggestions.
-    setQuickView(null);
-    setDrawerOpen(true);
-  };
-  const change = (key, delta) => setCart(previous => {
-    const next = { ...previous }; next[key] = Math.max(0, (next[key] || 0) + delta); if (!next[key]) delete next[key]; return next;
-  });
-  const remove = key => setCart(previous => { const next = { ...previous }; delete next[key]; return next; });
-  const clearCart = () => setCart({});
-  const value = useMemo(() => ({ cart, count, add, change, remove, clearCart, drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, gateOpen, setGateOpen }), [cart, count, drawerOpen, menuOpen, quickView, toast, gateOpen]);
+  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), toast.error ? 4200 : 2400); return () => clearTimeout(timer); }, [toast]);
+
+  const value = useMemo(() => ({
+    cart, count, ready, pending: pending > 0, busyKeys, cartError, refresh,
+    add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
+    drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, setGateOpen,
+  }), [cart, count, ready, pending, busyKeys, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

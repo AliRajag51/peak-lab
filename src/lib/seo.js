@@ -1,0 +1,157 @@
+import "server-only";
+import { certificateAt } from "@/data/certificates";
+
+/*
+ * Server-side page metadata and structured data for the storefront.
+ *
+ * The approved UI renders in the browser (it reads window/location while
+ * rendering), so search engines and link previews get their per-page title,
+ * description, canonical URL, Open Graph image and Product JSON-LD from here,
+ * in the server HTML, without touching the UI. Every value comes from the
+ * catalogue (WooCommerce) or the real COA records; nothing is invented.
+ */
+
+export const SITE_NAME = "Peak Lab Peptides";
+export const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+
+const STATIC = {
+  shop: ["Shop Research Peptides", "Third-party tested research peptides, blends and atomizers from Peak Lab Peptides. For research use only."],
+  coa: ["Certificates of Analysis", "Every Peak Lab batch tested by an independent third-party laboratory. Certificates published as issued."],
+  verify: ["Verify Your Batch", "Enter your batch number or order details to view the certificate of analysis for your vial."],
+  about: ["About Us", null],
+  "peak-lab-standard": ["The Peak Lab Standard", null],
+  contact: ["Contact Us", "Questions about an order, a COA or bulk pricing? Contact the Peak Lab Peptides team."],
+  wholesale: ["Wholesale & Bulk Peptides", "Volume pricing for research buyers, with lot-level traceability and published batch data."],
+  affiliates: ["Affiliate Program", null],
+  membership: ["Membership", null],
+  rewards: ["Peak Lab Rewards", "Earn points on every order. 100 points = $1, applied at checkout."],
+  reviews: ["Reviews", null],
+  faq: ["Frequently Asked Questions", null],
+  "track-order": ["Track Your Order", null],
+  "shipping-claims": ["Shipment Protection Claims", null],
+  terms: ["Terms & Conditions", null],
+  privacy: ["Privacy Policy", null],
+  disclaimer: ["Disclaimer & Terms of Sale", null],
+  refunds: ["Refund & Return Policy", null],
+  shipping: ["Shipping & Delivery Policy", null],
+  guarantee: ["Purity Guarantee", null],
+  "affiliate-terms": ["Affiliate Terms and Conditions", null],
+  "lifetime-membership": ["Lifetime Membership", null],
+};
+
+// Private or per-visitor pages: never indexed.
+const NOINDEX = new Set(["account", "cart", "affiliate-area", "affiliate-login", "affiliate-registration"]);
+
+const clip = (text, max = 160) => {
+  const plain = String(text || "").replace(/\s+/g, " ").trim();
+  return plain.length > max ? `${plain.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : plain;
+};
+
+const findProduct = (catalog, slug) =>
+  catalog?.products?.find((product) => product.slug === slug || product.id === slug) || null;
+
+function parts(slug) {
+  return (slug || []).map((part) => decodeURIComponent(part)).filter(Boolean);
+}
+
+/** Next.js metadata for a catch-all path (`slug` = the [[...slug]] segments). */
+export function metadataFor(slug, catalog) {
+  const [page, id] = parts(slug);
+
+  if (!page) return { alternates: { canonical: "/" } };
+
+  if (page === "product" && id) {
+    const product = findProduct(catalog, id);
+    if (!product) return { title: `Product not found | ${SITE_NAME}`, robots: { index: false } };
+    const title = `${product.name} | ${SITE_NAME}`;
+    const description = clip(product.description || `${product.name}. For laboratory research use only.`);
+    const image = product.imageLarge || product.image;
+    return {
+      title,
+      description,
+      alternates: { canonical: `/product/${product.slug || product.id}` },
+      openGraph: {
+        type: "website",
+        siteName: SITE_NAME,
+        title,
+        description,
+        url: `/product/${product.slug || product.id}`,
+        ...(image ? { images: [{ url: image, alt: product.name }] } : {}),
+      },
+      twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}) },
+    };
+  }
+
+  if (page === "coa" && id) {
+    const record = certificateAt(id);
+    if (!record) return { title: `Certificate not found | ${SITE_NAME}`, robots: { index: false } };
+    return {
+      title: `${record.name} COA, Batch ${record.batch} | ${SITE_NAME}`,
+      description: clip(
+        `Certificate of analysis for ${record.name}, batch ${record.batch}: ${record.purity} purity by ${record.method}, tested by ${record.lab}.`
+      ),
+      alternates: { canonical: `/coa/${id}` },
+    };
+  }
+
+  if (NOINDEX.has(page)) {
+    return { title: `${page === "cart" ? "Your Cart" : "My Account"} | ${SITE_NAME}`, robots: { index: false, follow: false } };
+  }
+
+  const known = STATIC[page];
+  if (known) {
+    const [name, description] = known;
+    return {
+      title: `${name} | ${SITE_NAME}`,
+      ...(description ? { description } : {}),
+      alternates: { canonical: `/${page}` },
+    };
+  }
+
+  return { title: `Page not found | ${SITE_NAME}`, robots: { index: false } };
+}
+
+/** schema.org Product + BreadcrumbList for a product path, or null. */
+export function structuredDataFor(slug, catalog) {
+  const [page, id] = parts(slug);
+  if (page !== "product" || !id) return null;
+  const product = findProduct(catalog, id);
+  if (!product) return null;
+
+  const url = `${SITE_URL}/product/${product.slug || product.id}`;
+  const image = product.imageLarge || product.image;
+  const offers = (product.sizes || [])
+    .filter((size) => Number.isFinite(size.price))
+    .map((size) => ({
+      "@type": "Offer",
+      name: size.size,
+      ...(size.sku ? { sku: size.sku } : {}),
+      price: size.price.toFixed(2),
+      priceCurrency: "USD",
+      availability: size.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      url,
+    }));
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      ...(product.description ? { description: clip(product.description, 500) } : {}),
+      ...(image ? { image: image.startsWith("http") ? image : `${SITE_URL}${image}` } : {}),
+      ...(product.sku ? { sku: product.sku } : {}),
+      brand: { "@type": "Brand", name: SITE_NAME },
+      url,
+      ...(offers.length ? { offers } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
+        { "@type": "ListItem", position: 3, name: product.name, item: url },
+      ],
+    },
+  ];
+}

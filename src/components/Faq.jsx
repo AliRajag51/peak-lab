@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Plus, Mail, MessageCircle } from "lucide-react";
 import { HELP_CENTRE } from "../data/helpCentre";
-import { Answer } from "../pages/FaqPage";
+import { Answer } from "../screens/FaqPage";
 
 // The client's "Most asked questions", the same as on the FAQ page.
 const faqs = HELP_CENTRE[0].items;

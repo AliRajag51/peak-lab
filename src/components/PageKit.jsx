@@ -88,30 +88,72 @@ export function Input({ label, className = "", options, rows, required = true, .
   );
 }
 
-// Front-end only for now: nothing typed here is read, stored or sent.
-export function PreviewForm({ button, children, className = "" }) {
-  const [done, setDone] = useState(false);
+// The approved contact / wholesale form. With `kind` it is sent to /api/contact
+// (NVM Headless Core's contact relay on WordPress, which emails support@); without
+// it, it stays a front-end preview. Same markup either way.
+export function PreviewForm({ button, children, className = "", kind = null }) {
+  const [done, setDone] = useState(null);
+  const [sending, setSending] = useState(false);
   return (
     <form
       className={`grid gap-4 sm:grid-cols-2 ${className}`}
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
-        setDone(true);
+        if (!kind) return setDone({ preview: true });
+        if (sending) return;
+        const form = event.currentTarget;
+        setSending(true);
+        setDone(null);
+        try {
+          const res = await fetch("/api/contact", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), kind }),
+          });
+          const data = await res.json().catch(() => ({}));
+          setDone(res.ok ? { sent: true, local: data.local } : { error: data.error });
+          if (res.ok) form.reset();
+        } catch {
+          setDone({ error: null });
+        } finally {
+          setSending(false);
+        }
       }}
     >
       {children}
+      {kind && (
+        // Left empty by people; bots that fill it are answered without sending.
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      )}
       <div className="sm:col-span-2">
         <button type="submit" className="btn btn-ink min-h-[48px] w-full sm:w-auto sm:!px-9">
           {button}
         </button>
         <div aria-live="polite">
-          {done && (
+          {done?.preview && (
             <p className="preview-note mt-4">
               This form is a preview and didn't send anything. Email{" "}
               <a href={`mailto:${EMAIL}`} className="font-semibold underline">
                 {EMAIL}
               </a>{" "}
               and we'll help.
+            </p>
+          )}
+          {done?.sent && (
+            <p className="preview-note mt-4">
+              {done.local
+                ? "Local preview: your message was checked but not emailed (it is printed in the dev-server log)."
+                : "Thank you. Your message was sent and we'll reply within one business day."}
+            </p>
+          )}
+          {done && "error" in done && (
+            <p className="preview-note mt-4">
+              {done.error || "Your message could not be sent just now."} You can also email{" "}
+              <a href={`mailto:${EMAIL}`} className="font-semibold underline">
+                {EMAIL}
+              </a>
+              .
             </p>
           )}
         </div>

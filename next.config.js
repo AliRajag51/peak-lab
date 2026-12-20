@@ -1,0 +1,34 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { nvmPathAliases, oldLinkRedirects } from "./src/old-links.js";
+
+/** @type {import("next").NextConfig} */
+const config = {
+  // Mirrors Voltera: builds read the cached catalogue rather than many pages
+  // asking WordPress at once.
+  staticPageGenerationTimeout: 180,
+  experimental: {
+    cpus: 2,
+    staticGenerationMaxConcurrency: 2,
+  },
+  images: {
+    // Product photography is served by WooCommerce.
+    remotePatterns: [
+      { protocol: "https", hostname: "peaklabpeptides.com", pathname: "/wp-content/uploads/**" },
+      { protocol: "https", hostname: "www.peaklabpeptides.com", pathname: "/wp-content/uploads/**" },
+    ],
+    // Product photos rarely change: keep optimised copies for 30 days so the
+    // live host is asked for each file about once a month at most.
+    minimumCacheTTL: 2592000,
+  },
+  // The SEO 301 map from the WordPress URLs (src/old-links.js) is served only
+  // with OLD_LINKS=on, for the approved cutover. NVM's default path names are
+  // always aliased. Redirects here only affect this Next.js app, never WordPress.
+  async redirects() {
+    return [...(process.env.OLD_LINKS === "on" ? oldLinkRedirects() : []), ...nvmPathAliases()];
+  },
+};
+
+export default (phase) => ({
+  ...config,
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+});

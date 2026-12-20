@@ -1,23 +1,22 @@
-# Peak Lab Peptides
+# Peak Lab Peptides — headless storefront
 
-The original single-file page is preserved at `reference/index.original.html`.
-The site now uses React, Vite, and Tailwind CSS. Each major page section lives in
-`src/components`, shared cart and overlay state lives in `src/SiteContext.jsx`,
-and product data lives in `src/data/products.js`.
+Next.js 15 (App Router) storefront for peaklabpeptides.com, following the Voltera reference
+architecture. WordPress/WooCommerce (with NVM Headless Core) stays the source of truth.
+
+**Read [CLAUDE.md](CLAUDE.md) first** — it holds the mandatory production-protection rules, the
+architecture and the progress log. Future WordPress requirements (prepared, not installed) are in
+[docs/production-requirements.md](docs/production-requirements.md).
 
 ## Run locally
 
 ```sh
 npm install
-npm run dev
+cp .env.example .env.local
+npm run dev      # http://localhost:3000
+npm test
 ```
 
-## Production build
+With the default `.env.example` the site reads a local catalogue snapshot and sends no requests to
+the live WordPress site.
 
-```sh
-npm run build
-```
-
-Deploy the `dist` directory on Vercel or Netlify. The approved product
-renders are in `public/assets/products` (one per size), and the transparent
-cut-outs made from them are in `public/assets/vials`.
+The original single-file design is preserved at `reference/index.original.html`.

@@ -1,0 +1,108 @@
+# Production requirements — prepared, NOT performed
+
+Status: **nothing in this document has been done on peaklabpeptides.com.** The owner has forbidden
+any production modification during the current development phase (CLAUDE.md §6.0). Each item lists
+what would be needed later, why, its impact and its rollback, so a future cutover can be planned and
+approved deliberately. Test every item on an isolated WordPress copy first.
+
+Facts below come from read-only checks on 2026-12-20 (plugin READMEs and source files via Novamira,
+public Store API reads).
+
+---
+
+## R1. Read API for COA batches (Peak Lab Batch Verification v1.6.0)
+
+- **Why:** batches live in the custom table `wp_pl_batches`; the plugin exposes only the `/verify` page,
+  two admin-ajax actions (`pl_bv_verify_batch`, `pl_bv_verify_order`) and shortcodes. No REST route.
+  The storefront currently uses the local fixture `src/data/certificates.js` (same batch numbers/files).
+- **Prepared:** `integrations/wordpress/peak-lab-headless-companion/` → `POST /wp-json/peaklab/v1/batches`.
+  Read-only SELECT of the table, cached 10 min in a transient, protected by NVM Headless Core's own
+  `rest_permission` (bridge key + throttle). Inert if NVM Headless Core is absent.
+- **Storefront switch:** `COA_SOURCE=companion` (`src/lib/coa/source.js`). Matching rules already mirror
+  the plugin (longest SKU-prefix compound code, excluded SKUs `CASE-1..4`, `SP-KIT`).
+- **Impact:** one indexed query per 10 minutes at most. No writes, no hooks on orders or checkout.
+- **Rollback:** deactivate the companion plugin; storefront falls back to `COA_SOURCE=fixture`.
+- **Alternative with zero install:** none that is safe. Proxying the nopriv admin-ajax lookup would
+  only answer one batch at a time and boots full WordPress per call.
+
+## R2. Read API for a customer's Rewards balance (Peak Lab Rewards v3.9.1)
+
+- **Why:** the points ledger is user meta `_peak_lab_balance_ledger`; there is no REST/bridge route.
+- **Prepared:** same companion → `POST /wp-json/peaklab/v1/me/rewards { auth }`. The customer is
+  resolved from the NVM session (`NVM_Headless_Bridge::affiliate_user`, public wrapper of
+  `require_user`), never from a caller-supplied id. Uses the plugin's own
+  `plb_get_available_balance()` and `plb_ledger_get_raw()`. Read-only, `Cache-Control: private, no-store`.
+- **Storefront switch:** `REWARDS_SOURCE=companion` (`src/lib/rewards/source.js`). Default is a clearly
+  marked sample balance.
+- **Important behaviour (no change needed):** `plb_auto_apply_at_checkout` applies points only when
+  `is_user_logged_in()`. Store API cart calls from the storefront are not logged-in requests, so the
+  **headless cart total will not include the Rewards discount**; it is applied on the native WooCommerce
+  checkout after the handoff. The storefront must say so and must never compute it itself.
+- **Rollback:** as R1.
+
+## R3. NVM Headless Core configuration (plugin already installed, v2.3.13)
+
+All of these are option changes, i.e. production writes. **Not to be done in this phase.**
+
+| Setting | Needed for | Notes |
+|---|---|---|
+| Frontend URL / allowed origins | checkout handoff, auth return | Must be the deployed storefront origin (never localhost on production). |
+| `nvm_bridge_paths` | redirects into the storefront | Default contract matches this project (`/product/{slug}`, `/cart`, `/account/...`). WordPress product permalinks are `/products/<slug>/`; only the 301 map needs that. |
+| Traffic owner = Next.js | SEO cutover | Turns on 301s from WordPress pages. Cutover only. |
+| `NVM_REVALIDATE_SECRET` (wp-config) | instant catalogue refresh | Optional; storefront falls back to time-based revalidation. Needs an `/api/revalidate` route (not built yet). |
+| `NVM_BRIDGE_KEY` shared secret | every bridge call | Generate per environment; never reuse the test key on production. |
+
+- Current values are unknown: reading them needs the bridge key (`/nvm/v1/health`) or executing PHP,
+  both out of bounds now.
+
+## R4. Read-only WooCommerce REST key (optional)
+
+- Voltera also reads `/wc/v3` with a read-only consumer key. Peak Lab does **not** need it so far: the
+  public Store API returns names, prices, sale prices, stock state, images, categories and variations.
+  Creating a key is a production write → not done. Revisit only if a needed field is missing
+  (e.g. exact stock quantities, which the Store API exposes only as `low_stock_remaining`).
+
+## R5. Business rules that must be confirmed in WooCommerce before go-live
+
+The current UI still contains design-phase rules that run in the browser-only (fixture) cart. In the
+WooCommerce-backed cart they are replaced by WooCommerce's own totals, but the **displayed promises**
+must match what WooCommerce actually charges:
+
+| UI rule (local) | File | Observed in WooCommerce | Action |
+|---|---|---|---|
+| Volume tiers: 3 = 15% off, 5 = 1 free, 10+ = 40% off | `src/data/pricing.js` | No quantity-discount plugin listed. 10-vial kits are **separate products**, e.g. GLP-3 5 mg kit **$560** (= $56/vial) vs UI "10+ vials 40% off, $37.63 each". | Owner to confirm the real rule; likely show kit products instead of computed tiers. |
+| Promo `CYBER5378`, $53.78 off over $180 | `src/data/promos.js` | Unknown (coupons not readable without admin). | Use WooCommerce coupon validation via Store API in the real cart. |
+| Free shipping ≥ $200, free 30 ml BAC ≥ $450, next-day ≥ $800 | `src/data/rewards.js` | Unknown (shipping zones not read). | Confirm; display WooCommerce's shipping rates. |
+| Member discount 20% | `src/data/products.js` | WooCommerce Memberships active; discount rules not read. | Confirm; WooCommerce applies it. |
+| Order rewards copy vs Peak Lab Rewards points | `src/data/rewards.js` | Points: 100 = $1, min 1,000, 90-day expiry, 5% Zelle / 2% other. | Align copy with the real points programme. |
+
+## R6. SEO cutover (later phase)
+
+- One-to-one 301 map from WordPress URLs (`/products/<slug>/`, `/product-category/<slug>/`, pages) to
+  storefront routes, in `src/old-links.js` (Voltera pattern). Rank Math redirections are readable
+  read-only (`rank-math/get-redirections`) when the map is built.
+- Activation = NVM traffic owner switch + DNS. Rollback = switch back to WordPress ownership.
+
+## R7. Order source (attribution) reader — prepared, not installed
+
+- **Why:** orders placed through the headless storefront reach the WooCommerce checkout by a server
+  handoff, with no referrer and no campaign tags, so WooCommerce's Order Attribution records them as
+  "direct". The storefront middleware (`src/middleware.js`, `src/lib/attribution.js`) keeps the real
+  first/last non-direct source in the first-party `pl_attr` cookie (domain `.peaklabpeptides.com`, so
+  only useful once the storefront runs on `www.peaklabpeptides.com`).
+- **Prepared:** `integrations/wordpress/peak-lab-attribution-bridge.php`, a **log-only** plugin. On
+  each new order it saves `_peak_lab_attribution` and `_peak_lab_attribution_compare` order meta. It
+  never changes WooCommerce's own fields, never blocks an order (every step is wrapped), and has an
+  Off switch plus a wp-config kill switch (`PEAK_LAB_ATTRIBUTION_BRIDGE`).
+- **Impact / risk:** one meta write per new order; no customer-facing change. PHP not linted locally
+  (no PHP runtime here): lint and test on the isolated test WordPress first.
+- **Rollback:** switch to Off, or deactivate the plugin. Saved meta is inert.
+- **Status:** not installed (owner directive §6.0).
+
+## R8. Contact form relay — already available, nothing to install
+
+- `/api/contact` posts to NVM Headless Core 2.3.13 `POST /nvm/v1/contact` (`includes/contact-relay.php`,
+  read once, read-only, 2026-12-20): `wp_mail()` to the fixed `support@peaklabpeptides.com`, fixed
+  sender, plain text, hourly limits, 10-minute de-duplication. Nothing touches WooCommerce or orders.
+- Needs only the bridge key on the server. Until an isolated test WordPress is configured, the local
+  emulator validates the same way and prints the message to the dev-server log (no email).

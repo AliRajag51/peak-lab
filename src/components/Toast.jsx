@@ -12,7 +12,12 @@ export default function Toast() {
       aria-live="polite"
       className={`toast${toast ? " on" : ""}`}
     >
-      {toast && (
+      {toast?.message && (
+        <div className={`flex w-max max-w-[calc(100vw-32px)] items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-sm font-semibold shadow-[0_12px_40px_rgb(var(--ink)/0.12)] ${toast.error ? "border-red-200 text-red-700" : "border-blue/20 text-ink"}`}>
+          {toast.message}
+        </div>
+      )}
+      {toast?.product && (
         <div className="flex w-max max-w-[calc(100vw-32px)] items-center gap-3 rounded-2xl border border-blue/20 bg-white p-2.5 pr-4 shadow-[0_12px_40px_rgb(var(--ink)/0.12)]">
           {/* Product Image */}
           <div className="size-12 shrink-0 overflow-hidden rounded-xl bg-[#E2E3EE]">
@@ -31,7 +36,7 @@ export default function Toast() {
             </p>
 
             <p className="mt-0.5 text-xs font-medium text-muted">
-              {toast.size} · Added to cart
+              {toast.size ? `${toast.size} · ` : ""}Added to cart
             </p>
           </div>
 

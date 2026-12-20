@@ -101,7 +101,7 @@ function ProductInfo({ product }) {
 // Each certificate's results as label / value rows.
 const resultRows = (record) =>
   [
-    ["Identity", record.method, record.name, "Confirmed", true],
+    ["Identity", record.identity || record.method, record.name, "Confirmed", true],
     ["Purity", "HPLC", record.purity, "Reported"],
     ["Net content", record.tested && `Labeled ${record.tested}`, record.content, "Reported"],
     ["Molecular weight", "", record.weight, "Reported"],

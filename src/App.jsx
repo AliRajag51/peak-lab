@@ -4,21 +4,19 @@ import useVisualEffects from "./useVisualEffects";
 import { usePath } from "./router";
 import { useSite } from "./SiteContext";
 import { products } from "./data/products";
-import ProductPage from "./pages/ProductPage";
-import CartPage from "./pages/CartPage";
-import CheckoutPage from "./pages/CheckoutPage";
-import ConfirmationPage from "./pages/ConfirmationPage";
-import TrackPage from "./pages/TrackPage";
-import NotFound from "./pages/NotFound";
-import ShopPage from "./pages/ShopPage";
-import AccountPage from "./pages/AccountPages";
-import AffiliateArea from "./pages/AffiliateArea";
-import { AffiliateLoginPage, AffiliateRegisterPage, AffiliatesPage } from "./pages/AffiliatePages";
-import { CoaPage, CoaDetailPage, VerifyPage } from "./pages/CoaPages";
+import ProductPage from "./screens/ProductPage";
+import CartPage from "./screens/CartPage";
+import TrackPage from "./screens/TrackPage";
+import NotFound from "./screens/NotFound";
+import ShopPage from "./screens/ShopPage";
+import AccountPage from "./screens/AccountPages";
+import AffiliateArea from "./screens/AffiliateArea";
+import { AffiliateLoginPage, AffiliateRegisterPage, AffiliatesPage } from "./screens/AffiliatePages";
+import { CoaPage, CoaDetailPage, VerifyPage } from "./screens/CoaPages";
 import { certificateAt } from "./data/certificates";
-import PolicyPage, { POLICIES } from "./pages/PolicyPage";
-import FaqPage from "./pages/FaqPage";
-import ClaimsPage from "./pages/ClaimsPage";
+import PolicyPage, { POLICIES } from "./screens/PolicyPage";
+import FaqPage from "./screens/FaqPage";
+import ClaimsPage from "./screens/ClaimsPage";
 import {
   AboutPage,
   ContactPage,
@@ -27,7 +25,7 @@ import {
   RewardsPage,
   StandardPage,
   WholesalePage,
-} from "./pages/CompanyPages";
+} from "./screens/CompanyPages";
 import AgeGate from "./components/AgeGate";
 import Announcement from "./components/Announcement";
 import Header from "./components/Header";
@@ -116,7 +114,6 @@ const PAGES = {
   reviews: ["Reviews", ReviewsPage],
   faq: ["Frequently asked questions", FaqPage],
   cart: ["Your cart", CartPage],
-  checkout: ["Checkout", CheckoutPage],
   "track-order": ["Track your order", TrackPage],
   "shipping-claims": ["Shipment protection claims", ClaimsPage],
 };
@@ -135,7 +132,6 @@ function route(path) {
   }
   if (page === "affiliate-area") return ["Affiliate dashboard", <AffiliateArea key={id} section={id} />];
   if (page === "account") return ["My Account", <AccountPage section={id} />];
-  if (page === "order-confirmed" && id) return ["Order confirmed", <ConfirmationPage id={id} />];
   if (Object.hasOwn(POLICIES, page)) return [POLICIES[page], <PolicyPage key={page} name={page} />];
   if (Object.hasOwn(PAGES, page)) {
     const [name, Page] = PAGES[page];
