@@ -108,6 +108,7 @@ export function normalizeCart(cart) {
       .filter((fee) => fee.amount !== 0),
     coupons: (cart.coupons || []).map((coupon) => ({
       code: coupon.code,
+      type: coupon.discount_type || "percent",
       discount: toMajor(coupon.totals?.total_discount, minor) ?? 0,
     })),
     needsShipping: cart.needs_shipping !== false,

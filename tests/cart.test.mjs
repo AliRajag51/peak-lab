@@ -50,7 +50,7 @@ test("normalizeCart only converts WooCommerce's minor units", () => {
   assert.equal(cart.discount, 25.5);
   assert.equal(cart.shipping, 0);
   assert.equal(cart.total, 302.95);
-  assert.deepEqual(cart.coupons, [{ code: "save10", discount: 25.5 }]);
+  assert.deepEqual(cart.coupons, [{ code: "save10", type: "percent", discount: 25.5 }]);
   assert.deepEqual(cart.fees, [{ key: "route", name: "Shipping Protection", amount: 2.95 }]);
   const [line, free] = cart.items;
   assert.equal(line.unitPrice, 162.75);

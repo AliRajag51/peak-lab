@@ -18,7 +18,7 @@ export function EmptyCart() {
 
 export default function CartPage() {
   const { change, remove } = useSite();
-  const { lines, subtotal, saved, goods, memberSaved, gift } = useCartLines();
+  const { lines, subtotal, saved, goods, memberSaved, gift, codes } = useCartLines();
   if (!lines.length) return <EmptyCart />;
 
   return (
@@ -99,7 +99,7 @@ export default function CartPage() {
             </li>
           )}
         </ul>
-        <OrderSummary lines={lines} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved}>
+        <OrderSummary lines={lines} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved} codes={codes}>
           <CheckoutButton className="btn btn-ink mt-5 min-h-[48px] w-full" />
           <a href="/shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
         </OrderSummary>

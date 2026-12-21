@@ -171,3 +171,19 @@ A cart that holds a membership is not affected (the 20% applies at once).
 Needed on WordPress: let the token's own customer count as the member for Store API cart requests (for
 example in `plp_is_active_member()`, after the bridge has verified the token), tested on a copy first.
 The storefront needs no change: `src/data/member.js` already recognises the discounted lines.
+
+## R14. Bulk pricing and "codes do not stack with bulk pricing" (prepared, not installed)
+
+Devin, 22 Dec 2026: "Don't let codes stack with bulk pricing", then "the same for Peak Lab when that launches".
+
+- **Prepared:** `integrations/wordpress/peak-lab-deals.php`. WooCommerce charges the bulk prices the storefront shows
+  (3 = 15% off, 5 = 1 free, 10+ = 40% off) and percentage codes such as WINTER20 skip every bulk-priced line, 10-vial
+  kits included. Fixed-amount codes and the 20% member discount are unchanged. Checked: PHP syntax and the price rules
+  (same cents as `src/data/pricing.js`). **Not** checked in a real Peak Lab cart: there is no test copy of the store.
+- **Install at launch**, with the owner's approval, before the storefront's checkout button is opened. It changes prices on
+  the current WordPress shop too, from the moment it is active. Test first: 10 vials with WINTER20, a mixed cart, a kit
+  with WINTER20, a member's cart, a fixed-amount code.
+- **Storefront:** `src/data/codes.js` already shows the same rule.
+- **Rollback:** deactivate, or `define( 'PEAK_LAB_DEALS', false );` in wp-config.php.
+- **To confirm with Devin:** whether the 20% member discount should also stop on bulk pricing (10 vials + membership is
+  52% off today's rules).

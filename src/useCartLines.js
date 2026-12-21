@@ -2,6 +2,7 @@ import { useSite } from "./SiteContext";
 import { findProduct } from "./data/products";
 import { lineTotal, nextTier, tierFor, hasVolume } from "./data/pricing";
 import { beforeMemberDiscount } from "./data/member";
+import { codesOnCart } from "./data/codes";
 import { FREE_GIFT } from "./data/rewards";
 
 /*
@@ -89,6 +90,8 @@ export default function useCartLines() {
       full,
       tier: volume ? tierFor(item.quantity) : null,
       next: volume ? nextTier(product, item.quantity) : null,
+      // What WooCommerce's codes took off this line (see src/data/codes.js).
+      code: Math.max(0, (item.lineSubtotal ?? item.lineTotal) - item.lineTotal),
       // Used by the order summary's item list.
       name: product.name,
       size: variant.size,
@@ -119,5 +122,7 @@ export default function useCartLines() {
     };
   }
 
-  return { lines, goods, membership, memberSaved, subtotal, saved, gift };
+  const codes = codesOnCart(lines, cart.coupons);
+
+  return { lines, goods, membership, memberSaved, subtotal, saved, gift, codes };
 }

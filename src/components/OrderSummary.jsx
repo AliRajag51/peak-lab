@@ -11,7 +11,7 @@ export default function OrderSummary({
   saved,
   memberSaved = 0,
   goods = subtotal,
-  promo = null,
+  codes = null,
   showItems = false,
   children,
 }) {
@@ -23,10 +23,12 @@ export default function OrderSummary({
   const wcShipping = cart.needsShipping && cart.shipping > 0 ? money(cart.shipping) : null;
   const shipping = wcShipping || shippingRule;
   const items = subtotal + saved + memberSaved;
-  const coupons = cart.coupons || [];
+  // Codes do not stack with bulk pricing: what WooCommerce still takes off there is put back (src/data/codes.js).
+  const coupons = codes?.coupons || cart.coupons || [];
+  const held = codes?.held || 0;
   const fees = cart.fees || [];
   const offers = cart.items.reduce((sum, item) => sum + (item.lineSubtotal ?? item.lineTotal), 0) - subtotal;
-  const total = Math.max(0, Math.round((cart.total - offers) * 100) / 100);
+  const total = Math.max(0, Math.round((cart.total - offers + held) * 100) / 100);
   return (
     <section aria-labelledby="summary-heading" className="page-card lg:sticky lg:top-24">
       <h2 id="summary-heading" className="font-display text-xl font-bold tracking-[-0.03em]">
@@ -75,6 +77,11 @@ export default function OrderSummary({
             <dd className="tnum">−{money(coupon.discount)}</dd>
           </div>
         ))}
+        {held > 0 && (
+          <p className="text-[13px] leading-snug text-muted">
+            Codes cannot be combined with bulk pricing. They work on items without it.
+          </p>
+        )}
         {fees.map((fee) => (
           <div key={fee.key} className="flex justify-between gap-4 text-muted">
             <dt>{fee.name}</dt>
