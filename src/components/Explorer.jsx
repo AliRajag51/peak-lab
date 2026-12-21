@@ -16,11 +16,11 @@ export default function Explorer() {
   };
   const specs = [
     ["Purity", product.purity],
-    ["Testing", "HPLC + MS · Bioviridian"],
-    ["Form", "Lyophilised powder"],
-    ["Storage", "−20°C (−4°F) long term"],
+    ["Laboratory", product.lab],
+    ["Form", product.form],
+    ["Storage", product.storage],
     ...(product.member ? [["Member price", product.member]] : []),
-  ];
+  ].filter(([, value]) => value);
   return (
     <section
       id="explore"

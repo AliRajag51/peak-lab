@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { bridgeApi, storeApi } from "@/lib/wp/store-api";
-import { sessionBackend } from "@/lib/wp/backend";
+import { checkoutHandoffAvailable } from "@/lib/wp/backend";
 import {
   AUTH_COOKIE,
   TOKEN_COOKIE,
@@ -40,7 +40,7 @@ export async function GET(request) {
   const url = new URL(request.url);
   const destination = new URL(safePath(url.searchParams.get("to")), url.origin);
   const code = url.searchParams.get("code");
-  if (!code || !sessionBackend().ok) return NextResponse.redirect(destination, 302);
+  if (!code || !checkoutHandoffAvailable()) return NextResponse.redirect(destination, 302);
 
   const jar = await cookies();
   const existingToken = jar.get(TOKEN_COOKIE)?.value || null;

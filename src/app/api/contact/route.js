@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { accountApi, commerceMode } from "@/lib/wp/commerce";
+import { accountApi } from "@/lib/wp/commerce";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
 
@@ -104,7 +104,7 @@ export async function POST(request) {
 
   try {
     await accountApi("/contact", { name, email, topic, reference, message, id });
-    return NextResponse.json({ ok: true, local: commerceMode() === "local" }, { headers: noStore });
+    return NextResponse.json({ ok: true }, { headers: noStore });
   } catch (error) {
     const status = error?.status === 429 ? 429 : error?.status === 400 ? 400 : 503;
     const text =

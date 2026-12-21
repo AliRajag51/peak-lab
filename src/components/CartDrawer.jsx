@@ -2,16 +2,19 @@ import React, { useEffect, useRef } from "react";
 import { ShoppingBag, X, Minus, Plus, Trash2, Gift, Sparkles, ArrowRight } from "lucide-react";
 
 import { useSite } from "../SiteContext";
-import { products, bestsellers, money, memberships, MEMBER_DISCOUNT } from "../data/products";
+import { products, bestsellers, money, memberships } from "../data/products";
 import useCartLines from "../useCartLines";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import RewardsMeter from "./RewardsMeter";
+import { CheckoutButton } from "./ProductBits";
 
-/* Offers the 3-Month Membership with what it would save on this cart. */
-function MemberUpsell({ goods, onAdd }) {
+/* Offers the 3-Month Membership. The member saving itself is WooCommerce
+   Memberships' to apply (at WooCommerce's checkout), so no amount is worked
+   out here. */
+function MemberUpsell({ onAdd }) {
   const plan = memberships[0];
+  if (!plan) return null;
   const cost = plan.sizes[0].price;
-  const saving = Math.round(goods * MEMBER_DISCOUNT * 100) / 100;
   return (
     <aside className="member-upsell" aria-label="Peak Lab Membership">
       <img src={plan.image} alt="" className="member-upsell-card" />
@@ -20,13 +23,9 @@ function MemberUpsell({ goods, onAdd }) {
           <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
           Members save 20%
         </p>
-        <p className="member-upsell-title">
-          Save <span className="tnum">{money(saving)}</span> more on this order
-        </p>
+        <p className="member-upsell-title">Become a member</p>
         <p className="member-upsell-note">
-          {saving >= cost
-            ? "The membership pays for itself today."
-            : `Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
+          {`Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <button type="button" className="member-upsell-add" onClick={() => onAdd(plan)}>
@@ -168,7 +167,7 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        {/* Order rewards: free shipping, free BAC water, next-day shipping */}
+        {/* Order rewards: free standard shipping, free 2-Day Air (WordPress Shipping Policy) */}
         <div className="shrink-0 px-4 pt-4 sm:px-5">
           <RewardsMeter goods={goods} />
         </div>
@@ -307,7 +306,7 @@ export default function CartDrawer() {
                       Free gift
                     </p>
                     <p className="font-display text-[14.5px] font-bold leading-snug text-ink">
-                      Bacteriostatic Water, {gift.size}
+                      {gift.name.replace(/, free gift$/, "")}{gift.size ? `, ${gift.size}` : ""}
                     </p>
                   </div>
                   <span className="text-[14px] font-bold text-blue-deep">Free</span>
@@ -370,26 +369,21 @@ export default function CartDrawer() {
 
             <p className="mt-1 text-xs text-muted">
               {saved > 0.004 && (
-                <strong className="text-blue-deep">Volume savings {money(saved)}. </strong>
+                <strong className="text-blue-deep">Savings {money(saved)}. </strong>
               )}
               {memberSaved > 0 && (
                 <strong className="text-blue-deep">Member discount {money(memberSaved)}. </strong>
               )}
               {unlocked ? (
                 <strong className="text-blue-deep">
-                  {shippingFor(goods) === "Free next business day" ? "Free next business day shipping qualified." : "Free shipping qualified."}
+                  {shippingFor(goods) === "Free 2-Day Air" ? "Free 2-Day Air qualified." : "Free shipping qualified."}
                 </strong>
               ) : (
                 "Shipping not included."
               )}
             </p>
 
-            <a
-              href="/checkout"
-              className="btn btn-ink mt-4 w-full"
-            >
-              Checkout
-            </a>
+            <CheckoutButton className="btn btn-ink mt-4 w-full" />
 
             <a href="/cart" className="btn btn-line mt-2 w-full">
               View cart

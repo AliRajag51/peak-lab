@@ -10,8 +10,8 @@ import TrackPage from "./screens/TrackPage";
 import NotFound from "./screens/NotFound";
 import ShopPage from "./screens/ShopPage";
 import AccountPage from "./screens/AccountPages";
-import AffiliateArea from "./screens/AffiliateArea";
-import { AffiliateLoginPage, AffiliateRegisterPage, AffiliatesPage } from "./screens/AffiliatePages";
+import { AffiliatesPage } from "./screens/AffiliatePages";
+import { AFFILIATE } from "./data/affiliate";
 import { CoaPage, CoaDetailPage, VerifyPage } from "./screens/CoaPages";
 import { certificateAt } from "./data/certificates";
 import PolicyPage, { POLICIES } from "./screens/PolicyPage";
@@ -107,8 +107,6 @@ const PAGES = {
   contact: ["Contact us", ContactPage],
   wholesale: ["Wholesale", WholesalePage],
   affiliates: ["Affiliate program", AffiliatesPage],
-  "affiliate-registration": ["Become an affiliate", AffiliateRegisterPage],
-  "affiliate-login": ["Affiliate login", AffiliateLoginPage],
   membership: ["Membership", MembershipPage],
   rewards: ["Peak Lab Rewards", RewardsPage],
   reviews: ["Reviews", ReviewsPage],
@@ -130,7 +128,12 @@ function route(path) {
     const item = certificateAt(id);
     return [item ? `${item.name} certificate, batch ${item.batch}` : "Page not found", <CoaDetailPage key={id} slug={id} />];
   }
-  if (page === "affiliate-area") return ["Affiliate dashboard", <AffiliateArea key={id} section={id} />];
+  // Affiliate sign-up, login and dashboard are AffiliatePress pages on WordPress.
+  const wordpress = { "affiliate-registration": AFFILIATE.register, "affiliate-login": AFFILIATE.login, "affiliate-area": AFFILIATE.area }[page];
+  if (wordpress) {
+    location.replace(wordpress);
+    return ["Affiliates", null];
+  }
   if (page === "account") return ["My Account", <AccountPage section={id} />];
   if (Object.hasOwn(POLICIES, page)) return [POLICIES[page], <PolicyPage key={page} name={page} />];
   if (Object.hasOwn(PAGES, page)) {

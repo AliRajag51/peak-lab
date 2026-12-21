@@ -54,7 +54,7 @@ function customerMessage(error, fallback) {
   return raw && raw.length < 240 ? raw : fallback;
 }
 
-const empty = () => ({ ...EMPTY_CART, preview: commerceMode() === "local" });
+const empty = () => ({ ...EMPTY_CART, connected: commerceMode() === "woocommerce" });
 
 export async function GET() {
   const { token, auth } = await heldToken();

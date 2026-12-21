@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { FileCheck, ShieldCheck, Truck } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { products, bestsellers, money } from "../data/products";
-import { hasVolume, lineTotal, nextTier } from "../data/pricing";
+import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
+import { FREE_SHIPPING } from "../data/rewards";
 import useDispatchClock from "../useDispatchClock";
 import ProductCard from "../components/ProductCard";
 import ProductRecord from "../components/ProductRecord";
@@ -89,7 +90,7 @@ function Product({ product }) {
               </fieldset>
             )}
 
-            {volume && (
+            {volume && VOLUME_TIERS && (
               <div className="mt-6">
                 <h2 className="mb-2 text-[14px] font-semibold">Buy more, save more</h2>
                 <VolumePicker product={product} variant={variant} quantity={quantity} onChange={setQuantity} />
@@ -120,7 +121,7 @@ function Product({ product }) {
               <li className="flex gap-3">
                 <Truck size={19} className="mt-0.5 shrink-0 text-blue-deep" aria-hidden="true" />
                 <span>
-                  <ShipsLine /> Same-day shipping before 6pm ET, Monday to Friday. Free over $200.
+                  <ShipsLine /> Same-day shipping before 6pm ET, Monday to Friday. Free over {money(FREE_SHIPPING)}.
                 </span>
               </li>
               {product.coa && (<li className="flex gap-3">

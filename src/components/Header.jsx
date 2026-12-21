@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Phone, ShoppingBag, Menu, User, X } from "lucide-react";
 import { useSite } from "../SiteContext";
 import HeaderSearch from "./HeaderSearch";
+import { kitSaving } from "../data/products";
 
 const navigation = [
   { label: "Shop", href: "/shop" },
-  { label: "Bulk - 40% off", href: "/#bulk" },
+  // The highest WooCommerce sale percentage among the 10-vial kits (read at render).
+  { label: () => (kitSaving > 0 ? `Bulk - up to ${kitSaving}% off` : "Bulk kits"), href: "/#bulk" },
   { label: "Peak Lab Standard", href: "/peak-lab-standard" },
   { label: "COAs", href: "/coa" },
   { label: "Membership", href: "/membership" },
@@ -110,7 +112,7 @@ export default function Header() {
                 href={href}
                 className="whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold text-ink transition-colors duration-300 hover:bg-blue/[0.08] hover:text-blue-deep"
               >
-                {label}
+                {typeof label === "function" ? label() : label}
               </a>
             ))}
           </nav>

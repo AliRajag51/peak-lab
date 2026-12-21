@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { products, money } from "../data/products";
-import { hasVolume, lineTotal } from "../data/pricing";
+import { VOLUME_TIERS, hasVolume, lineTotal } from "../data/pricing";
 import { CoaLink, SaleBadge, VolumePicker, WasPrice } from "./ProductBits";
 
 export default function QuickView() {
@@ -36,7 +36,7 @@ export default function QuickView() {
   const specs = [
     ...(product.purity ? [["Purity", product.purity]] : []),
     ...(product.batch ? [["Batch", product.batch]] : []),
-    ...(product.batch ? [["Lab", "Bioviridian · College Station, TX"]] : []),
+    ...(product.batch && product.lab ? [["Lab", product.lab]] : []),
     ["Form", product.form],
     ...(product.member ? [["Member price", product.member]] : []),
   ];
@@ -150,7 +150,7 @@ export default function QuickView() {
             </div>
           </div>
 
-          {hasVolume(product) && (
+          {hasVolume(product) && VOLUME_TIERS && (
             <div className="mt-4">
               <VolumePicker product={product} variant={variant} quantity={quantity} onChange={setQuantity} />
             </div>

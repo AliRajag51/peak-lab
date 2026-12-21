@@ -32,7 +32,28 @@ The live store and its uninterrupted WooCommerce order flow always come before d
   `next.config.js` `redirects()`). Never activated without explicit approval.
 - Preserve the existing WooCommerce order lifecycle end to end.
 
-## 3. Current state of this repo (as of 2026-12-20)
+## 3. Current state of this repo (updated 2026-12-21)
+
+> **2026-12-21 — connected to the LIVE store (owner decision, see §6.0a).** This replaces the
+> snapshot/fixture/test-WordPress setup described further down in this section, wherever they conflict:
+> - Data: `WOOCOMMERCE_URL=https://peaklabpeptides.com` only. Catalogue (Store API, server-side, 1 h),
+>   COAs (live `/certificate-of-analysis/` page, 1 h), shipping rule, page text, WiserReview totals.
+>   **No** snapshot/design fallback: without a successful live read → "Store not connected" (no products,
+>   no prices). Deleted: `fixtures/store-api`, `fixtures/coa`, `src/data/local-catalog.js`,
+>   `src/data/catalog.js`, `src/lib/local/*` emulators, `tests/wordpress`, `scripts/test-wordpress.mjs`,
+>   `CATALOG_SOURCE`/`COA_SOURCE`/`CATALOG_URL`. Design artwork/labels only: `src/data/presentation.js`.
+> - Accounts + cart: `ALLOW_LIVE_SESSIONS=on` lets the guard (`src/lib/wp/production-guard.js`) send the
+>   Store API cart routes and the NVM routes signin, register, logout, lost-password, reset-password, me,
+>   me/update, me/orders, me/order, me/addresses, me/address, me/password, track-order to production.
+>   Never: Store API /checkout or /batch, NVM handoff-code/confirm-handoff/redeem-code/redeem-auth/contact.
+> - Checkout: button reads "Checkout opens at go-live" (`checkoutHandoffAvailable()` false for production);
+>   the NVM handoff needs NVM's Frontend URL / `NVM_BRIDGE_DEV_ORIGINS` on WordPress — not changed.
+> - Design-only numbers removed: volume tiers, $450/$800 rewards, same-order member discount, member price
+>   table/example, sample affiliate dashboard (affiliate links go to AffiliatePress pages on WordPress),
+>   rewards sample balance. Order summary shows WooCommerce's items, coupons, fees (Route) and total.
+> - Vercel: `vercel.json` pins `framework: nextjs` (the project was detected as Vite from `main`). Env vars
+>   to set there: `WOOCOMMERCE_URL`, `NVM_BRIDGE_KEY`, `ALLOW_LIVE_SESSIONS=on` (+ optional `SITE_URL`).
+
 
 **Stack:** Next.js 15 App Router (Turbopack dev, `.next-dev` dist), React 19, Tailwind 4 via
 `@tailwindcss/postcss`, plain JS/JSX, `@/` → `src/`. `npm run dev` → http://localhost:3000
@@ -288,6 +309,21 @@ Omnisend, FluentCRM, Google Auto-fill Address, PDF Invoices, Code Snippets + WPC
 - **COA:** reuse Peak Lab's existing COA plugin/meta structure; multiple COAs, batch/lot numbers,
   search/filter, per-product display. Never use Voltera COAs.
 
+## 6.0a Owner decision (2026-12-21) — live store connected, still NO WordPress changes
+
+Replaces the "keep test WordPress" choice and the parts of §6.0 that forbid production cart sessions,
+customer accounts and the related NVM calls. There is no test WordPress any more.
+- Connect only through what is already installed: the public Store API and NVM Headless Core 2.3.13
+  with the existing bridge key. Signing up on the storefront creates a real WordPress customer; carts
+  create normal WooCommerce sessions — that is intended (behave exactly like WordPress / Voltera).
+- Still NEVER: change WordPress (plugins, settings, options, snippets, wp-config, theme, database), run
+  PHP, use Novamira at runtime (Novamira = read-only inspection by Claude only), touch NVM settings
+  (traffic owner stays WordPress, no redirects, checkout skin off, maintenance off), place real orders,
+  touch payment gateways. Customers on peaklabpeptides.com must notice nothing.
+- Test accounts only with the owner's own email; at most a few sign-ups; don't spam password resets.
+- If something needs a WordPress change: don't make it, list it in the report.
+- No push/deploy without the owner saying "push".
+
 ## 6.0 Owner directive (2026-12-20) — NO production modifications in this phase
 
 The owner has stated explicitly: **no modification of the live Peak Lab WordPress site under any
@@ -471,6 +507,18 @@ Visual checks: headless Chrome at `C:/Program Files/Google/Chrome/Application/ch
     WC thank-you → storefront cart empty → order in account, track-order (wrong email refused),
     contact relay. No production writes; production traffic this step: 21 Novamira read-file + 3
     list-directory (plugin copy). `npm test` 41/41, build OK.
+
+- 2026-12-21 — **Live store connected (owner decision §6.0a).** Guard switch `ALLOW_LIVE_SESSIONS`;
+  snapshot/design/emulator/test-WordPress data paths removed; "Store not connected" state; COAs live
+  only; design-only pricing rules and sample data removed; affiliate links → AffiliatePress on WordPress;
+  checkout button "Checkout opens at go-live"; `vercel.json` (framework nextjs). Tested on localhost
+  against peaklabpeptides.com: live catalogue (129 products / 113 variations / 12 best sellers), COA
+  library (52 batches), product/COA/membership pages, guest cart add/update/remove, coupon WINTER20
+  (−$25.08) and unknown code refused, Route fee and WC total in the cart page. Checkout Gate source not
+  readable without DB access (Code Snippets); guest Store API add-to-cart is NOT blocked. Accounts not yet
+  tested (waiting for the owner's email). Production traffic: public GETs + one guest cart session
+  (emptied); Novamira read-only: wpcode/list-snippets (0 active), 3 list-directory. Nothing written to
+  WordPress. `npm test` 49/49, build OK without env vars.
 
 ## 13. Known issues / open questions / remaining tasks
 

@@ -1,11 +1,15 @@
-import { money } from "./products";
+// The announcement the live store shows in its header (Woodmart header text on
+// https://peaklabpeptides.com/, read 2026-12-20). The code itself is a WooCommerce
+// coupon: WooCommerce checks and applies it in the cart and at checkout, so the
+// storefront never works out its value.
+export const PROMO = {
+  code: "WINTER20",
+  tag: "Winter Sale",
+  offer: "an extra 20% off sale price",
+  source: "https://peaklabpeptides.com/ header, 2026-12-20",
+};
 
-// Promo codes the front end knows about until the store's coupons are connected.
-// `min` is the order value (products, after volume savings) the code needs.
-export const PROMO = { code: "CYBER5378", amount: 53.78, min: 180 };
-const PROMOS = [PROMO];
-
-// A code copied from the announcement bar waits here for the checkout field.
+// A code copied from the announcement bar waits here for the cart's coupon field.
 const COPIED = "peak-promo-copied";
 export const rememberCopied = (code) => {
   try {
@@ -21,16 +25,3 @@ export const copiedCode = () => {
     return "";
   }
 };
-
-// Returns { code, amount } when the code applies, or { error } saying why not.
-export function checkPromo(input, goods) {
-  const code = input.trim().toUpperCase();
-  if (!code) return { error: "Enter a promo code." };
-  const promo = PROMOS.find((item) => item.code === code);
-  if (!promo) return { error: `${code} isn't a valid promo code.` };
-  if (goods < promo.min)
-    return {
-      error: `${code} needs an order of ${money(promo.min)} or more. Add ${money(promo.min - goods)} to use it.`,
-    };
-  return { code: promo.code, amount: promo.amount };
-}

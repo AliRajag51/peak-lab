@@ -12,12 +12,25 @@ test("production hosts are recognised", () => {
   assert.equal(isProductionUrl("not a url"), true, "unparsable targets are never trusted");
 });
 
-test("anonymous product reads are the only thing allowed on production", () => {
+// Each test sets the owner switch it needs (off unless a test turns it on).
+const withLiveSessions = (fn) => {
+  const before = process.env.ALLOW_LIVE_SESSIONS;
+  process.env.ALLOW_LIVE_SESSIONS = "on";
+  try {
+    fn();
+  } finally {
+    if (before === undefined) delete process.env.ALLOW_LIVE_SESSIONS;
+    else process.env.ALLOW_LIVE_SESSIONS = before;
+  }
+};
+delete process.env.ALLOW_LIVE_SESSIONS;
+
+test("anonymous product reads are always allowed on production", () => {
   assertAllowed(`${LIVE}/wp-json/wc/store/v1/products?per_page=100&page=1`, { kind: "store" });
   assertAllowed(`${LIVE}/wp-json/wc/store/v1/products/123`, { kind: "store" });
 });
 
-test("cart routes are refused on production (they create WooCommerce sessions)", () => {
+test("without ALLOW_LIVE_SESSIONS=on, cart routes are refused on production", () => {
   blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart`, { kind: "store" }));
   blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart/add-item`, { kind: "store", method: "POST" }));
 });
@@ -27,14 +40,44 @@ test("product reads with a cart token or as writes are refused", () => {
   blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/products`, { kind: "store", method: "POST" }));
 });
 
-test("NVM bridge and companion routes are refused on production", () => {
+test("without ALLOW_LIVE_SESSIONS=on, NVM bridge and companion routes are refused on production", () => {
   for (const path of ["signin", "register", "lost-password", "handoff-code", "me", "health"]) {
     blocked(() => assertAllowed(`${LIVE}/wp-json/nvm/v1/${path}`, { kind: "bridge", method: "POST", credentials: true }));
   }
   blocked(() => assertAllowed(`${LIVE}/wp-json/peaklab/v1/batches`, { kind: "bridge", method: "POST", credentials: true }));
 });
 
-test("an isolated test site is not restricted", () => {
+test("with ALLOW_LIVE_SESSIONS=on: Store API cart routes are allowed, checkout and batch never", () => {
+  withLiveSessions(() => {
+    assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart`, { kind: "store", token: "t" });
+    for (const route of ["add-item", "update-item", "remove-item", "apply-coupon", "remove-coupon", "select-shipping-rate", "update-customer"]) {
+      assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart/${route}`, { kind: "store", method: "POST", token: "t" });
+    }
+    blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/checkout`, { kind: "store", method: "POST", token: "t" }));
+    blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/batch`, { kind: "store", method: "POST", token: "t" }));
+    blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart`, { kind: "store", method: "DELETE", token: "t" }));
+    blocked(() => assertAllowed(`${LIVE}/wp-json/wc/v3/orders`, { kind: "store" }));
+  });
+});
+
+test("with ALLOW_LIVE_SESSIONS=on: only the owner's list of NVM routes is allowed", () => {
+  withLiveSessions(() => {
+    for (const path of [
+      "signin", "register", "logout", "lost-password", "reset-password", "me", "me/update",
+      "me/orders", "me/order", "me/addresses", "me/address", "me/password", "track-order",
+    ]) {
+      assertAllowed(`${LIVE}/wp-json/nvm/v1/${path}`, { kind: "bridge", method: "POST", credentials: true });
+    }
+    for (const path of ["handoff-code", "confirm-handoff", "redeem-code", "redeem-auth", "contact", "health", "me/downloads", "me/payment-method/delete"]) {
+      blocked(() => assertAllowed(`${LIVE}/wp-json/nvm/v1/${path}`, { kind: "bridge", method: "POST", credentials: true }));
+    }
+    blocked(() => assertAllowed(`${LIVE}/wp-json/nvm/v1/signin`, { kind: "bridge", method: "GET", credentials: true }));
+    blocked(() => assertAllowed(`${LIVE}/wp-json/peaklab/v1/batches`, { kind: "bridge", method: "POST", credentials: true }));
+    blocked(() => assertAllowed(`${LIVE}/wp-admin/admin-ajax.php`, { kind: "page", method: "POST" }));
+  });
+});
+
+test("a non-production site is not restricted", () => {
   assertAllowed("https://peaklab-test.local/wp-json/nvm/v1/signin", { kind: "bridge", method: "POST", credentials: true });
   assertAllowed("http://localhost:8080/wp-json/wc/store/v1/cart/add-item", { kind: "store", method: "POST" });
 });
@@ -47,4 +90,12 @@ test("the public COA page is the only page that may be read, anonymously", () =>
   blocked(() => assertAllowed(`${LIVE}/my-account/`, { kind: "page" }));
   blocked(() => assertAllowed(`${LIVE}/wp-admin/admin-ajax.php`, { kind: "page" }));
   blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "store" }));
+});
+
+test("published pages may be read by slug only", () => {
+  assertAllowed(`${LIVE}/wp-json/wp/v2/pages?slug=terms-of-use,guarantee&per_page=20&_fields=slug,title,content,modified`, { kind: "page" });
+  blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/pages?status=draft`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/pages?slug=x&context=edit`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/users`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/pages?slug=x`, { kind: "page", method: "POST" }));
 });

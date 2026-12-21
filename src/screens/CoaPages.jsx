@@ -192,9 +192,9 @@ export function VerifyPage() {
                   {[
                     ["Batch", result.batch],
                     ["Purity", result.purity],
-                    ["Method", "HPLC + MS"],
-                    ["Lab", "Bioviridian"],
-                  ].map(([key, value]) => (
+                    ["Method", result.method],
+                    ["Lab", result.lab],
+                  ].filter(([, value]) => value).map(([key, value]) => (
                     <div key={key} className="flex justify-between gap-4 py-3.5">
                       <dt className="text-muted">{key}</dt>
                       <dd className="font-semibold">{value}</dd>
@@ -259,10 +259,10 @@ export function CoaDetailPage({ slug }) {
     ["Sample tested", item.tested],
     ["Content", item.content],
     ["Molecular weight", item.weight],
-    ["Identity", `Confirmed by ${item.identity || item.method}`],
+    ["Identity", (item.identity || item.method) && `Confirmed by ${item.identity || item.method}`],
     ["Received", issuedOn({ issued: item.received }, "long")],
     ["Issued", issuedOn(item, "long")],
-    ["Laboratory", "Bioviridian, College Station, TX"],
+    ["Laboratory", item.lab],
     ["Verification code", item.code],
   ].filter(([, value]) => value);
 
@@ -323,10 +323,12 @@ export function CoaDetailPage({ slug }) {
                 </a>
               )}
             </div>
-            <p className="px-6 pb-6 text-[14px] leading-relaxed text-muted">
-              Enter the verification code in the certificate search on Bioviridian's
-              website to confirm this report with the lab.
-            </p>
+            {item.code && (
+              <p className="px-6 pb-6 text-[14px] leading-relaxed text-muted">
+                Enter the verification code in the certificate search on the lab's
+                website to confirm this report with the lab.
+              </p>
+            )}
           </aside>
         </div>
 

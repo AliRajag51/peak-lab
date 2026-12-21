@@ -5,13 +5,12 @@ import { findProduct, memberships } from './data/products';
  * Site UI state plus the cart, which mirrors WooCommerce (Voltera's
  * CartContext pattern). The browser only ever talks to /api/cart; the cart
  * token stays in an httpOnly cookie and every figure (prices, discounts,
- * shipping, tax, totals) comes back from WooCommerce — or, in the local
- * preview, from the Store API emulator. Nothing is priced here.
+ * shipping, tax, totals) comes back from WooCommerce. Nothing is priced here.
  */
 
 const Context = createContext(null);
 
-const EMPTY = { items: [], itemCount: 0, subtotal: 0, discount: 0, shipping: null, tax: 0, total: 0, fees: [], coupons: [], needsShipping: true, currency: 'USD', preview: false };
+const EMPTY = { items: [], itemCount: 0, subtotal: 0, discount: 0, shipping: null, tax: 0, total: 0, fees: [], coupons: [], needsShipping: true, currency: 'USD' };
 
 async function cartRequest(body) {
   const res = await fetch('/api/cart', body

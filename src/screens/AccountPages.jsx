@@ -609,12 +609,6 @@ function SignedIn({ user, account, section, onSave, onSignOut }) {
         </button>
       </aside>
       <div className="min-w-0 space-y-5">
-        {account.mode === "local" && (
-          <p className="preview-note">
-            Local preview account. It is kept on this computer only until the store's test WordPress is
-            connected; orders are placed only at the WooCommerce checkout.
-          </p>
-        )}
         {section === "dashboard" && <Dashboard user={user} orders={orders} />}
         {section === "orders" && <Orders orders={orders} />}
         {section === "downloads" && <Downloads orders={orders} />}

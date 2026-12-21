@@ -1,36 +1,42 @@
 /*
  * The storefront catalogue store.
  *
- * Components import `products`, `bestsellers`, `findProduct`, ... from here, as
- * they did when this file held hand-typed data. The values are now the live
- * WooCommerce catalogue (mapped on the server by src/lib/wp/catalog.js) and
- * are installed once with setCatalog() before the app renders. ES module live
- * bindings make the new values visible to every importer.
- *
- * Until setCatalog() runs (or when CATALOG_SOURCE=design), the original design
- * data in ./local-catalog.js is used unchanged.
+ * Components import `products`, `bestsellers`, `findProduct`, ... from here.
+ * The values are the live WooCommerce catalogue (mapped on the server by
+ * src/lib/wp/catalog.js), installed once with setCatalog() before the app
+ * renders; ES module live bindings make them visible to every importer.
+ * Until then — and whenever the store is not connected — every list is empty:
+ * there is no local or design product data.
  */
 
-import * as design from "./local-catalog";
 import { registerCompounds, certificates, setCoaLibrary } from "./certificates";
 import { BESTSELLER_SLUGS, HERO_SLUGS, KIT_SLUGS } from "./merchandising";
+import { PRESENTATION } from "./presentation";
 import { setShippingRule } from "./rewards";
 import { setReviewSummary } from "./reviews";
 
-export { money, price, moreProducts, COA_LIBRARY } from "./local-catalog";
+export { money, price, COA_LIBRARY } from "./presentation";
 
-// LOCAL BUSINESS RULE (fixture): member discount used by the browser-only cart.
-// In the WooCommerce-backed cart, WooCommerce Memberships applies the real
-// discount and its totals are shown instead.
-export const MEMBER_DISCOUNT = design.MEMBER_DISCOUNT;
+export let products = [];
+export let bestsellers = [];
+export let newArrivals = [];
+export let kitProducts = [];
+export let heroProducts = [];
+export let memberships = [];
+export let catalogMeta = { source: "none", fetchedAt: null, stale: false };
+// False until a live catalogue is installed: the app then shows "Store not connected".
+export let storeConnected = false;
+// Whether the checkout handoff can open WooCommerce's checkout from here
+// (false against the live store until go-live: it needs a WordPress setting).
+export let checkoutAvailable = false;
 
-export let products = design.products;
-export let bestsellers = design.bestsellers;
-export let newArrivals = design.newArrivals;
-export let kitProducts = design.kitProducts;
-export let heroProducts = design.heroProducts;
-export let memberships = design.memberships;
-export let catalogMeta = { source: "design", fetchedAt: null, stale: false };
+// Offer figures shown in banners and headings, worked out from WooCommerce's own
+// regular and sale prices (never typed in): the highest sale percentage among
+// the 10-vial kits, and across the whole catalogue.
+const salePercent = (v) => (v?.was > v?.price ? Math.floor((1 - v.price / v.was) * 100) : 0);
+const bestSale = (list) => Math.max(0, ...list.flatMap((p) => (p.sizes || []).map(salePercent)));
+export let kitSaving = 0;
+export let saleUpTo = 0;
 
 let legacy = {};
 let installed = null;
@@ -49,22 +55,32 @@ export function setCatalog(catalog) {
   setReviewSummary(catalog.reviews);
 
   const all = catalog.products;
-  const designMembers = new Map(design.memberships.map((m) => [catalog.legacy?.[m.id] || m.id, m]));
+  storeConnected = true;
+  checkoutAvailable = catalog.checkout === true;
+  // The design's membership card art (presentation only); name, term and price are WooCommerce's.
+  const cards = new Map(
+    PRESENTATION.filter((entry) => entry.card).map((entry) => [catalog.legacy?.[entry.id] || entry.id, entry.card]),
+  );
 
   memberships = all
     .filter((p) => p.category === "membership")
     .map((p) => {
-      const card = designMembers.get(p.id);
-      // The design's membership card art and term label; price stays WooCommerce's.
-      return card
-        ? { ...p, image: card.image, sizes: p.sizes.map((s, i) => ({ ...s, size: card.sizes[i]?.size || s.size, image: card.image })) }
-        : p;
+      const card = cards.get(p.id);
+      return card ? { ...p, image: card, sizes: p.sizes.map((s) => ({ ...s, image: card })) } : p;
     });
   products = all.filter((p) => p.category !== "membership");
-  bestsellers = pick(products, BESTSELLER_SLUGS);
+  // WooCommerce's best sellers (by total sales) when the live read included them;
+  // otherwise the merchandising list.
+  const popular = (catalog.popular || [])
+    .map((wcId) => products.find((p) => p.wcId === wcId))
+    .filter((p) => p && p.sizes?.length)
+    .slice(0, BESTSELLER_SLUGS.length);
+  bestsellers = popular.length >= 4 ? popular : pick(products, BESTSELLER_SLUGS);
   heroProducts = pick(products, HERO_SLUGS).map(withDesignVial);
   kitProducts = pick(products, KIT_SLUGS);
   newArrivals = products.filter((p) => p.wcCategories?.includes("new-arrivals"));
+  kitSaving = bestSale(products.filter((p) => p.category === "kits"));
+  saleUpTo = bestSale(products);
   legacy = catalog.legacy || {};
   catalogMeta = catalog.meta || catalogMeta;
 
@@ -82,6 +98,15 @@ export function setCatalog(catalog) {
 function withDesignVial(product) {
   return product.vial ? product : { ...product, vial: product.image };
 }
+
+/** The WooCommerce 10-vial kit of the same compound (matched by SKU code), or null. */
+export const kitFor = (product) =>
+  !product?.compound || product.category === "kits"
+    ? null
+    : products.find((p) => p.category === "kits" && p.compound === product.compound) || null;
+
+/** WooCommerce sale percentage of a product's first size (0 when not on sale). */
+export const kitOff = (kit) => salePercent(kit?.sizes?.[0]);
 
 /** Any item that can sit in the cart. Accepts WooCommerce slugs and old design ids. */
 export const findProduct = (id) => {

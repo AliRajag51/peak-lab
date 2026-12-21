@@ -12,7 +12,7 @@ const TIERS = [
     name: "3-Month",
     title: "3-Month Membership",
     card: "silver",
-    price: "$149",
+    price: "—",
     note: "Cancel anytime.",
     perks: [
       "The lowest prices on peptides",
@@ -28,7 +28,7 @@ const TIERS = [
     name: "Yearly",
     title: "Yearly Membership",
     card: "blue",
-    price: "$490",
+    price: "—",
     period: "/year",
     note: "Cancel anytime.",
     perks: [
@@ -45,17 +45,18 @@ const TIERS = [
     name: "Lifetime",
     title: "Lifetime Membership",
     card: "onyx",
-    price: "Let's talk",
+    price: "—",
     note: "One membership, for good.",
     perks: ["Same as Yearly Membership", "Price-matching any online price"],
     cta: { label: "Contact us", href: CONTACT_URL, style: "btn-line-light" },
+    product: "lifetime-membership",
   },
 ];
 
-// The plan's price as WooCommerce sells it; the design value only if the
-// membership product is missing from the catalogue.
+// The plan's price as WooCommerce sells it ("—" if the product is missing).
+const amountOf = (tier) => (tier.product ? findProduct(tier.product)?.sizes?.[0]?.price ?? null : null);
 function priceOf(tier) {
-  const amount = tier.product ? findProduct(tier.product)?.sizes?.[0]?.price : null;
+  const amount = amountOf(tier);
   return amount != null ? money(amount).replace(/\.00$/, "") : tier.price;
 }
 
@@ -93,8 +94,11 @@ export default function Membership({ page = false }) {
   const { add } = useSite();
   const Heading = page ? "h1" : "h2";
   const [order, setOrder] = useState(250);
+  // A what-if calculator on the advertised 20% member saving; the plan price is
+  // WooCommerce's. The real saving is applied by WooCommerce Memberships.
+  const plan = amountOf(TIERS[0]);
   const savings = order * 0.2;
-  const payback = Math.ceil(149 / savings);
+  const payback = plan ? Math.ceil(plan / savings) : null;
   const yearly = savings * 12;
 
   return (
@@ -122,21 +126,6 @@ export default function Membership({ page = false }) {
             Get access to the lowest prices on all peptides.
           </p>
 
-          {/* Member price example */}
-          <div className="mt-7 inline-flex flex-col items-center gap-3 rounded-[22px] border border-white/12 bg-white/[0.05] px-5 py-4 sm:flex-row sm:gap-5 sm:rounded-full sm:py-3 sm:pl-6 sm:pr-3">
-            <span className="text-[14px] font-semibold text-white/80">
-              BPC-157, TB-500 20mg Blend
-            </span>
-            <span className="flex items-center gap-3">
-              <span className="rounded-full bg-blue px-3.5 py-1.5 text-[14px] font-bold text-white tnum">
-                $57.60 <span className="font-semibold text-white/80">member</span>
-              </span>
-              <span className="text-[13px] text-white/45">vs.</span>
-              <span className="text-[14px] font-semibold text-white/55 line-through decoration-white/40 tnum">
-                $200 industry
-              </span>
-            </span>
-          </div>
         </header>
 
         {/* Tiers */}
@@ -252,7 +241,7 @@ export default function Membership({ page = false }) {
               { label: "Per year", value: money(yearly), sub: "at 1 order a month" },
               {
                 label: "3-Month pays off",
-                value: payback,
+                value: payback ?? "—",
                 sub: payback === 1 ? "order" : "orders",
               },
             ].map((stat) => (
@@ -273,7 +262,7 @@ export default function Membership({ page = false }) {
           </div>
         </div>
         <p className="mt-4 text-center text-[12px] text-white/40">
-          Based on 20% member savings against a $149 3-Month membership.
+          Based on 20% member savings{plan ? ` against a ${money(plan).replace(/\.00$/, "")} 3-Month membership` : ""}.
           Yearly figure assumes one order a month.
         </p>
       </div>

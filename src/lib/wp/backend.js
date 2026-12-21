@@ -1,17 +1,34 @@
 import "server-only";
-import { isProductionUrl } from "./production-guard";
+import { isProductionUrl, liveSessionsAllowed } from "./production-guard";
 
 /*
- * Is a WooCommerce backend available for session work (cart, account,
- * checkout handoff)? In this phase only an isolated test WordPress qualifies:
- * WOOCOMMERCE_URL must be set, must not be the live site, and NVM_BRIDGE_KEY
- * must be present. Otherwise the storefront stays on local fixtures and the
- * checkout handoff explains that checkout is unavailable locally.
+ * Is the WooCommerce backend connected for session work (cart, account)?
+ * WOOCOMMERCE_URL and NVM_BRIDGE_KEY must be set; for the live store the owner
+ * switch ALLOW_LIVE_SESSIONS=on must be set as well (production-guard.js).
+ * Without a connection the storefront shows "Store not connected": there is
+ * no local stand-in.
  */
 export function sessionBackend() {
   const url = (process.env.WOOCOMMERCE_URL || "").replace(/\/$/, "");
-  if (!url) return { ok: false, reason: "not_configured" };
-  if (isProductionUrl(url)) return { ok: false, reason: "production_read_only" };
-  if (!process.env.NVM_BRIDGE_KEY) return { ok: false, reason: "not_configured" };
-  return { ok: true, url };
+  if (!url || !process.env.NVM_BRIDGE_KEY) return { ok: false, reason: "not_configured" };
+  if (isProductionUrl(url) && !liveSessionsAllowed()) return { ok: false, reason: "live_sessions_off" };
+  return { ok: true, url, production: isProductionUrl(url) };
+}
+
+/** Where public catalogue data is read from (the same store). Null when not configured. */
+export function storeUrl() {
+  const url = (process.env.WOOCOMMERCE_URL || "").replace(/\/$/, "");
+  return url || null;
+}
+
+/*
+ * The checkout handoff (NVM /handoff-code) only accepts a storefront WordPress
+ * knows about: NVM's Frontend URL setting, or NVM_BRIDGE_DEV_ORIGINS in
+ * wp-config for localhost. Neither is changed in this phase, so against the
+ * live store checkout opens at go-live. A non-production WordPress that has
+ * been configured for it may use the handoff.
+ */
+export function checkoutHandoffAvailable() {
+  const backend = sessionBackend();
+  return backend.ok && !backend.production;
 }

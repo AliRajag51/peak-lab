@@ -1,4 +1,6 @@
 import React from "react";
+import { money } from "../data/products";
+import { FREE_SHIPPING } from "../data/rewards";
 
 /* Closing call to action, after Live Pure USA's: a soft ice-blue band with two
    tilted vials at its corners, one centred line with an animated underlined
@@ -44,7 +46,7 @@ export default function FinalCta() {
           </a>
 
           <p className="mt-5 text-[13.5px] text-ink/60">
-            Free shipping on orders $200+ ·{" "}
+            Free shipping on orders {money(FREE_SHIPPING).replace(/\.00$/, "")}+ ·{" "}
             <a
               href="/membership"
               className="font-semibold text-blue-deep underline underline-offset-4 hover:text-ink"

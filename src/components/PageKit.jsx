@@ -142,9 +142,7 @@ export function PreviewForm({ button, children, className = "", kind = null }) {
           )}
           {done?.sent && (
             <p className="preview-note mt-4">
-              {done.local
-                ? "Local preview: your message was checked but not emailed (it is printed in the dev-server log)."
-                : "Thank you. Your message was sent and we'll reply within one business day."}
+              Thank you. Your message was sent and we'll reply within one business day.
             </p>
           )}
           {done && "error" in done && (

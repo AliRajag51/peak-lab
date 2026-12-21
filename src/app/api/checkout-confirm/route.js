@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { bridgeApi } from "@/lib/wp/store-api";
-import { sessionBackend } from "@/lib/wp/backend";
+import { checkoutHandoffAvailable } from "@/lib/wp/backend";
 import {
   CHECKOUT_STATE_COOKIE,
   clearedCheckoutStateCookie,
@@ -38,8 +38,7 @@ export async function GET(request) {
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   const requestUrl = new URL(request.url);
-  const backend = sessionBackend();
-  if (!backend.ok) return refused(requestUrl.origin, "unavailable");
+  if (!checkoutHandoffAvailable()) return refused(requestUrl.origin, "unavailable");
 
   const intent = requestUrl.searchParams.get("intent");
   const jar = await cookies();

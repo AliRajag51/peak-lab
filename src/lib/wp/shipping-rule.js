@@ -1,4 +1,5 @@
 import "server-only";
+import { storeUrl } from "./backend";
 import { publicJson } from "./store-api";
 
 /*
@@ -7,7 +8,7 @@ import { publicJson } from "./store-api";
  * → { enabled, min_amount, currency }. WordPress caches it itself (5 min
  * transient, cleared on any zone edit). Voltera's /api/shipping-rule pattern.
  *
- * Read only with CATALOG_SOURCE=live, at most once an hour (success or not),
+ * Read only when the store is connected, at most once an hour (success or not),
  * 15 s timeout. Until a read succeeds the design's threshold stays (R5).
  */
 
@@ -26,7 +27,7 @@ export function normaliseShippingRule(data) {
 }
 
 export async function getShippingRule() {
-  if (String(process.env.CATALOG_SOURCE || "").toLowerCase() !== "live") return null;
+  if (!storeUrl()) return null;
   const now = Date.now();
   if (memo && now - memo.at < HOUR) return memo.value;
   if (now - attemptedAt < HOUR) return memo?.value || null;

@@ -48,7 +48,6 @@ export const EMPTY_CART = Object.freeze({
   coupons: [],
   needsShipping: true,
   currency: "USD",
-  preview: false,
 });
 
 export function normalizeCart(cart) {
@@ -113,7 +112,5 @@ export function normalizeCart(cart) {
     })),
     needsShipping: cart.needs_shipping !== false,
     currency: totals.currency_code || "USD",
-    // Answered by the local emulator, not WooCommerce.
-    preview: cart.extensions?.["peak-local"]?.preview === true,
   };
 }

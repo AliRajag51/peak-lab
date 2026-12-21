@@ -1,10 +1,12 @@
 import { getStorefrontCatalog } from "@/lib/wp/catalog";
+import { checkoutHandoffAvailable } from "@/lib/wp/backend";
 import { metadataFor, structuredDataFor } from "@/lib/seo";
 import Storefront from "../Storefront";
 
 /*
  * Every path renders the approved Peak Lab UI (client-side, with its own
- * router), fed the WooCommerce catalogue loaded here on the server. The server
+ * router), fed the live WooCommerce catalogue loaded here on the server. With
+ * no connected store there is no catalogue and the page says so. The server
  * HTML also carries each page's own title, description, canonical URL and, on
  * product pages, Product JSON-LD (src/lib/seo.js), so search engines and link
  * previews get real page data without changing the UI.
@@ -20,7 +22,9 @@ const asJsonLd = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 
 export default async function CatchAll({ params }) {
   const { slug } = await params;
-  const catalog = await getStorefrontCatalog();
+  const live = await getStorefrontCatalog();
+  // Null when the store is not connected: the storefront then shows only a notice.
+  const catalog = live ? { ...live, checkout: checkoutHandoffAvailable() } : null;
   const structured = structuredDataFor(slug, catalog);
   return (
     <>

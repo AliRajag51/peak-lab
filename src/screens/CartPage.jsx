@@ -4,7 +4,7 @@ import { useSite } from "../SiteContext";
 import { money } from "../data/products";
 import useCartLines from "../useCartLines";
 import OrderSummary from "../components/OrderSummary";
-import { Stepper } from "../components/ProductBits";
+import { CheckoutButton, Stepper } from "../components/ProductBits";
 
 export function EmptyCart() {
   return (
@@ -93,14 +93,14 @@ export default function CartPage() {
               <img src={gift.image} alt="" className="size-24 shrink-0 rounded-2xl bg-soft object-cover sm:size-28" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug sm:text-lg">{gift.name}</p>
-                <p className="mt-0.5 text-[13.5px] text-muted">{gift.size} · added free on orders over $450</p>
+                <p className="mt-0.5 text-[13.5px] text-muted">{gift.size} · added free</p>
               </div>
               <p className="tnum font-bold text-blue-deep sm:text-lg">Free</p>
             </li>
           )}
         </ul>
         <OrderSummary lines={lines} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved}>
-          <a href="/checkout" className="btn btn-ink mt-5 min-h-[48px] w-full">Checkout</a>
+          <CheckoutButton className="btn btn-ink mt-5 min-h-[48px] w-full" />
           <a href="/shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
         </OrderSummary>
       </div>

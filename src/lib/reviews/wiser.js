@@ -1,11 +1,12 @@
 import "server-only";
+import { storeUrl } from "../wp/backend";
 import { parseWiserSummary } from "./parse-wiser";
 
 /*
  * Store rating and review count from WiserReview, the service the live site's
  * review badge uses. Read from WiserReview's own CDN (not from WordPress), at
  * most every 6 hours, 10 s timeout; on any failure the design's figures stay.
- * Only with CATALOG_SOURCE=live, like the other live reads.
+ * Only when the store is connected (WOOCOMMERCE_URL).
  */
 
 const EMBED_ID = (process.env.WISERREVIEW_EMBED_ID || "69fcd3bc21d4edbcc3977ff1").replace(/[^a-f0-9]/gi, "");
@@ -16,7 +17,7 @@ let memo = null; // { at, value }
 let attemptedAt = 0;
 
 export async function getReviewSummary() {
-  if (String(process.env.CATALOG_SOURCE || "").toLowerCase() !== "live" || !EMBED_ID) return null;
+  if (!storeUrl() || !EMBED_ID) return null;
   const now = Date.now();
   if (memo && now - memo.at < TTL) return memo.value;
   if (now - attemptedAt < 30 * 60_000) return memo?.value || null;

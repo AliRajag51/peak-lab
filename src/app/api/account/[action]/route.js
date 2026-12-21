@@ -50,6 +50,8 @@ const MESSAGES = {
   nvm_bad_password: "That password is not correct.",
   nvm_update_failed: "That change could not be saved.",
   nvm_not_found: "That order could not be found.",
+  store_not_connected: "Store not connected. Accounts are unavailable right now.",
+  production_read_only: "This isn't available on the storefront yet.",
 };
 
 function json(body, status = 200) {
@@ -275,10 +277,7 @@ export async function POST(request, { params }) {
     }
     return json({
       ok: true,
-      message:
-        commerceMode() === "local"
-          ? "Local preview: no email is sent. If that address has a local test account, the reset link is printed in the dev-server log."
-          : "If that address has an account, a reset link is on its way.",
+      message: "If that address has an account, a reset link is on its way.",
     });
   }
 

@@ -1,34 +1,36 @@
 import "server-only";
 import { sessionBackend } from "./backend";
 import { storeApi, bridgeApi, bridgeReadApi } from "./store-api";
-import { localStoreApi } from "../local/store-emulator";
-import { localBridgeApi } from "../local/bridge-emulator";
 
 /*
- * Where cart and account calls go.
- *
- *   woocommerce  An isolated test WordPress is configured (sessionBackend()):
- *                the real Store API and NVM Headless Core, through the
- *                production guard like every other call.
- *   local        Otherwise: the local emulators in src/lib/local, which answer
- *                in the same shapes. The live site is never used for carts or
- *                accounts in this phase (owner directive, CLAUDE.md §6.0).
+ * Cart and account calls go to WooCommerce (Store API) and NVM Headless Core,
+ * through the production guard, exactly as in Voltera. There is no local
+ * stand-in: when the store is not connected (sessionBackend()), every call
+ * fails with `store_not_connected` and the UI says so.
  */
 
 export function commerceMode() {
-  return sessionBackend().ok ? "woocommerce" : "local";
+  return sessionBackend().ok ? "woocommerce" : "offline";
 }
 
-export function cartApi(path, options) {
-  return commerceMode() === "woocommerce" ? storeApi(path, options) : localStoreApi(path, options);
+function notConnected() {
+  const error = new Error("The store is not connected.");
+  error.status = 503;
+  error.code = "store_not_connected";
+  return error;
 }
 
-export function accountApi(path, body = {}, options = {}) {
-  return commerceMode() === "woocommerce"
-    ? bridgeApi(path, body, undefined, options)
-    : localBridgeApi(path, body);
+export async function cartApi(path, options) {
+  if (!sessionBackend().ok) throw notConnected();
+  return storeApi(path, options);
 }
 
-export function accountReadApi(path, body = {}) {
-  return commerceMode() === "woocommerce" ? bridgeReadApi(path, body) : localBridgeApi(path, body);
+export async function accountApi(path, body = {}, options = {}) {
+  if (!sessionBackend().ok) throw notConnected();
+  return bridgeApi(path, body, undefined, options);
+}
+
+export async function accountReadApi(path, body = {}) {
+  if (!sessionBackend().ok) throw notConnected();
+  return bridgeReadApi(path, body);
 }

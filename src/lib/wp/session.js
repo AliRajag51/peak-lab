@@ -2,8 +2,6 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { accountReadApi } from "./commerce";
-import { sessionBackend } from "./backend";
-import { localSecret } from "../local/db";
 
 /*
  * Cart and customer session cookies, as on the Nextgen storefront.
@@ -45,8 +43,8 @@ const nameCookieOptions = { ...authCookieOptions, httpOnly: false };
 const cleared = (options) => ({ ...options, maxAge: 0 });
 
 function digest(purpose, value) {
-  // The bridge key signs real sessions; the local emulator has its own secret.
-  const secret = process.env.NVM_BRIDGE_KEY || (sessionBackend().ok ? null : localSecret());
+  // The bridge key signs the cart-owner binding (Voltera pattern).
+  const secret = process.env.NVM_BRIDGE_KEY || null;
   if (!secret) throw new Error("Cart signing key is unavailable.");
   return createHmac("sha256", secret)
     .update(`${purpose}\0${value}`)

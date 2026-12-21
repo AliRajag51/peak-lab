@@ -1,7 +1,7 @@
 import React from "react";
 import { BadgeCheck, Minus, Plus, Tag } from "lucide-react";
-import { money } from "../data/products";
-import { TIERS, lineTotal, savePercent, tierFor } from "../data/pricing";
+import { money, checkoutAvailable } from "../data/products";
+import { TIERS, VOLUME_TIERS, lineTotal, savePercent, tierFor } from "../data/pricing";
 
 export function SaleBadge({ variant, className = "" }) {
   const percent = savePercent(variant);
@@ -74,6 +74,7 @@ export function Stepper({ label, quantity, onChange }) {
 
 // The 1 / 3 / 5 / 10+ vial choice.
 export function VolumePicker({ product, variant, quantity, onChange }) {
+  if (!VOLUME_TIERS) return null;
   const active = tierFor(quantity).min;
   return (
     <div className="tiers" role="group" aria-label="Quantity pricing">
@@ -95,5 +96,25 @@ export function VolumePicker({ product, variant, quantity, onChange }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/*
+ * The cart's checkout button. Checkout is WooCommerce's own page, reached
+ * through the NVM handoff; against the live store that needs a WordPress
+ * setting changed only at go-live, so until then the button says so.
+ */
+export function CheckoutButton({ className }) {
+  if (checkoutAvailable) {
+    return (
+      <a href="/checkout" className={className}>
+        Checkout
+      </a>
+    );
+  }
+  return (
+    <button type="button" className={className} disabled aria-disabled="true" title="Checkout opens on WooCommerce at go-live">
+      Checkout opens at go-live
+    </button>
   );
 }

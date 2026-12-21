@@ -16,16 +16,17 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import useDispatchClock from "../useDispatchClock";
+import { sampleCertificate } from "../data/certificates";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Same sample batch the COA verification section uses.
+// Same real published batch the COA verification section uses (live COA library).
 const SAMPLE_LOT = {
-  lot: "BC-202607-001",
-  compound: "BPC-157",
-  lab: "Bioviridian",
-  method: "HPLC + MS",
-  purity: "99.7%",
+  get lot() { return sampleCertificate()?.batch || ""; },
+  get compound() { return sampleCertificate()?.name || ""; },
+  get lab() { return sampleCertificate()?.lab || ""; },
+  get method() { return sampleCertificate()?.method || ""; },
+  get purity() { return sampleCertificate()?.purity || ""; },
 };
 
 function StepTag({ label, icon: Icon, dark = false }) {

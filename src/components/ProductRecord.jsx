@@ -9,7 +9,6 @@ const CATEGORY = {
   sprays: "Research atomizers",
   supplies: "Supplies",
 };
-const LAB = "Bioviridian";
 const same = (a = "", b = "") => a.toLowerCase().replace(/\s+/g, "") === b.toLowerCase().replace(/\s+/g, "");
 
 function Rows({ items }) {
@@ -101,8 +100,8 @@ function ProductInfo({ product }) {
 // Each certificate's results as label / value rows.
 const resultRows = (record) =>
   [
-    ["Identity", record.identity || record.method, record.name, "Confirmed", true],
-    ["Purity", "HPLC", record.purity, "Reported"],
+    ["Identity", record.identity || record.method, record.method ? record.name : "", "Confirmed", true],
+    ["Purity", record.method, record.purity, "Reported"],
     ["Net content", record.tested && `Labeled ${record.tested}`, record.content, "Reported"],
     ["Molecular weight", "", record.weight, "Reported"],
   ].filter(([, , value]) => value);
@@ -173,7 +172,7 @@ function ProductCertificates({ product, records, size }) {
           <div className="pcert-lab">
             <ShieldCheck size={24} aria-hidden="true" />
             <div>
-              <strong>{LAB}</strong>
+              <strong>{current.lab || "Laboratory"}</strong>
               <span>Certificate of Analysis</span>
             </div>
           </div>
@@ -204,14 +203,16 @@ function ProductCertificates({ product, records, size }) {
               <em data-pass={pass || undefined}>{status}</em>
             </div>
           ))}
-          <div className="pcert-result">
-            <span>
-              Lab verification
-              <small>{LAB}</small>
-            </span>
-            <strong>{current.code}</strong>
-            <em>On file</em>
-          </div>
+          {current.code && (
+            <div className="pcert-result">
+              <span>
+                Lab verification
+                {current.lab && <small>{current.lab}</small>}
+              </span>
+              <strong>{current.code}</strong>
+              <em>On file</em>
+            </div>
+          )}
           <p>See the original certificate for assay methods, specifications, and reporting limits.</p>
         </section>
       </div>
@@ -246,7 +247,7 @@ function ProductCertificates({ product, records, size }) {
                     <dd>{value}</dd>
                   </div>
                 ))}
-                <div><dt>Laboratory</dt><dd>{LAB}</dd></div>
+                {record.lab && <div><dt>Laboratory</dt><dd>{record.lab}</dd></div>}
               </dl>
               <button
                 type="button"

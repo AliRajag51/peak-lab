@@ -147,3 +147,16 @@ Cart, account, sign-in, orders, contact and checkout handoff go to `WOOCOMMERCE_
 development is the isolated test WordPress (`npm run wp:test`). Switching them to production is a
 go-live decision that needs the owner's explicit authorisation, and for checkout from a non-production
 origin a wp-config change (`NVM_BRIDGE_DEV_ORIGINS`) that will not be made.
+
+## R12. Go-live items that need a WordPress setting (owner decision 2026-12-21 — not changed)
+
+The storefront is connected to the live store for catalogue, COAs, accounts and cart. These need a
+WordPress-side change and are therefore **off** until go-live:
+
+| Item | Needs on WordPress | Effect until then |
+|---|---|---|
+| Checkout handoff (`/checkout` → NVM `/handoff-code`) | NVM Headless Core → Frontend URL = the storefront address (or `NVM_BRIDGE_DEV_ORIGINS` in wp-config for localhost — never on production) | Button reads "Checkout opens at go-live"; guard refuses `handoff-code`, `confirm-handoff`, `redeem-code` |
+| Return-from-WordPress sign-in (`/api/auth/begin|callback`) | Same Frontend URL setting (NVM `redeem-auth`) | Off; storefront sign-in works directly |
+| Contact / wholesale forms (NVM `/contact`) | Not on the owner's live-route list (would email support@) | Form shows an error; allow by adding `contact` to `LIVE_BRIDGE_ROUTES` when approved |
+| Rewards balance in the account | A read route (R2) | Not shown; earned/redeemed at WooCommerce checkout as today |
+| Catalogue change notices | `NVM_REVALIDATE_SECRET` in wp-config (R9) | Catalogue refreshes hourly instead |

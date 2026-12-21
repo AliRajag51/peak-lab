@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Copy, Check, Zap } from "lucide-react";
 
 import { PROMO, rememberCopied } from "../data/promos";
+import { saleUpTo } from "../data/products";
 
 const CODE = PROMO.code;
 
@@ -59,11 +60,15 @@ function SaleText() {
     <span className="sale-text">
       <span className="sale-tag">
         <Zap size={13} strokeWidth={2.6} fill="currentColor" aria-hidden="true" />
-        Cyber Monday
+        {PROMO.tag}
       </span>
       <span>
-        Up to <strong>30% off</strong> sitewide, plus an extra{" "}
-        <strong>$53.78 off</strong> orders $180+
+        {saleUpTo > 0 && (
+          <>
+            Up to <strong>{saleUpTo}% off</strong> sitewide, plus{" "}
+          </>
+        )}
+        <strong>{PROMO.offer}</strong>
       </span>
     </span>
   );
@@ -71,7 +76,7 @@ function SaleText() {
 
 export default function Announcement() {
   return (
-    <aside aria-label="Cyber Monday sale" className="sale-bar ann">
+    <aside aria-label={PROMO.tag} className="sale-bar ann">
       {/* Tablet and desktop: everything on one centred line */}
       <div className="wrap hidden h-full items-center justify-center gap-4 md:flex lg:gap-5">
         <SaleText />
@@ -84,15 +89,17 @@ export default function Announcement() {
         <p className="sale-mobile-line">
           <span className="sale-tag">
             <Zap size={11} strokeWidth={2.6} fill="currentColor" aria-hidden="true" />
-            Cyber Monday
+            {PROMO.tag}
           </span>
-          <span>
-            Up to <strong>30% off</strong> sitewide
-          </span>
+          {saleUpTo > 0 && (
+            <span>
+              Up to <strong>{saleUpTo}% off</strong> sitewide
+            </span>
+          )}
         </p>
         <p className="sale-mobile-line">
           <span>
-            + extra <strong>$53.78 off</strong> orders $180+
+            + <strong>{PROMO.offer}</strong>
           </span>
           <CodeButton compact />
         </p>

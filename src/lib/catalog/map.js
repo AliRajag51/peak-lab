@@ -5,8 +5,8 @@
  * WooCommerce is the single source of truth for names, slugs, descriptions,
  * categories, sizes/variations, SKUs, prices, sale prices, stock and images.
  * Nothing here invents a number: a value WooCommerce does not hold stays empty.
- * Local design data (src/data/local-catalog.js) contributes presentation only:
- * transparent vial cut-outs, kit renders and class labels.
+ * Local design data (src/data/presentation.js) contributes presentation only:
+ * transparent vial cut-outs, kit renders, class/form/storage labels.
  */
 
 import { decodeText, plainText, sizeLabel, amountOf, toMajor } from "./text.js";
@@ -136,8 +136,12 @@ function stockOf(entity) {
 }
 
 function mapSizes(product, variations, category, local) {
-  const localSize = (label) =>
-    local?.sizes?.find((s) => sizeLabel(s.size).replace(/\s/g, "") === label.replace(/\s/g, ""));
+  // Kit render for a WooCommerce size label, where the design has one.
+  const kitFor = (label) => {
+    const key = label.replace(/\s/g, "");
+    const hit = Object.entries(local?.kits || {}).find(([size]) => sizeLabel(size).replace(/\s/g, "") === key);
+    return hit ? hit[1] : null;
+  };
 
   if (product.type === "variable" && variations.length) {
     return variations
@@ -148,7 +152,7 @@ function mapSizes(product, variations, category, local) {
           ...priceOf(variation.prices),
           image: imageOf(variation.images) || imageOf(product.images),
           imageLarge: largeImageOf(variation.images) || largeImageOf(product.images),
-          kit: localSize(label)?.kit || null,
+          kit: kitFor(label),
           variationId: variation.id,
           sku: variation.sku || "",
           ...stockOf(variation),
@@ -158,19 +162,15 @@ function mapSizes(product, variations, category, local) {
   }
 
   const fallback = { sprays: "Atomizer", kits: "Kit", membership: "Membership" }[category] || "Each";
-  // A single design size (e.g. Semax "5 mg") names a strength WordPress keeps
-  // only in prose; cases are cases whatever their name says they hold.
-  const designSize = local?.sizes?.length === 1 ? sizeLabel(local.sizes[0].size) : null;
-  const label = /storage case/i.test(product.name)
-    ? "Case"
-    : sizeFromName(product.name) || designSize || fallback;
+  // Cases are cases whatever their name says they hold.
+  const label = /storage case/i.test(product.name) ? "Case" : sizeFromName(product.name) || fallback;
   return [
     {
       size: label,
       ...priceOf(product.prices),
       image: imageOf(product.images),
       imageLarge: largeImageOf(product.images),
-      kit: localSize(label)?.kit || null,
+      kit: kitFor(label),
       variationId: null,
       sku: product.sku || "",
       ...stockOf(product),
@@ -213,7 +213,6 @@ export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certifi
     const description =
       summary(plainText(product.short_description)) ||
       summary(details) ||
-      local?.description ||
       null;
     const liquid = LIQUID.test(product.name);
     const name = decodeText(product.name);
@@ -246,6 +245,7 @@ export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certifi
       compound,
       purity: certificate?.purity || null,
       batch: certificate?.batch || null,
+      lab: certificate?.lab || null,
       coa: certificate?.url || COA_LIBRARY,
       url: `/product/${product.slug}`,
       permalink: product.permalink || null,

@@ -6,21 +6,31 @@ import { assertAllowed } from "./production-guard";
  * src/lib/wp/store-api.js (same endpoints and rules) plus the production guard.
  *
  *  - storeApi   WooCommerce Store API (/wp-json/wc/store/v1). A Cart-Token
- *               identifies the cart. Against production only anonymous
- *               product GETs are permitted.
+ *               identifies the cart. Cart routes reach production only with
+ *               ALLOW_LIVE_SESSIONS=on (production-guard.js).
  *  - bridgeApi  NVM Headless Core 2.3.13 (/wp-json/nvm/v1). POST, server to
- *               server, X-NVM-Bridge-Key. Never against production in this
- *               phase (refused by the guard).
+ *               server, X-NVM-Bridge-Key. Against production only the account
+ *               routes the guard lists, and only with ALLOW_LIVE_SESSIONS=on.
  *
  * Nothing here reaches the browser: the backend URL, keys and cart token stay
  * on the server.
  */
 
-export const WP_URL = (process.env.WOOCOMMERCE_URL || "https://peaklabpeptides.com").replace(/\/$/, "");
-// Where public catalogue data (products, COA page) is read from: the live
-// store, the single source of truth. Cart, account and checkout use WP_URL,
-// which during development is an isolated test WordPress.
-export const CATALOG_URL = (process.env.CATALOG_URL || "https://peaklabpeptides.com").replace(/\/$/, "");
+// The WooCommerce store (the live https://peaklabpeptides.com). No default:
+// without WOOCOMMERCE_URL the storefront shows "Store not connected".
+export const WP_URL = (process.env.WOOCOMMERCE_URL || "").replace(/\/$/, "");
+// Public catalogue data (products, COA page, pages) comes from the same store.
+export const CATALOG_URL = WP_URL;
+
+function base() {
+  if (!WP_URL) {
+    const error = new Error("WOOCOMMERCE_URL is not set.");
+    error.status = 503;
+    error.code = "store_not_connected";
+    throw error;
+  }
+  return WP_URL;
+}
 
 const configuredTimeout = Number(process.env.WOOCOMMERCE_REQUEST_TIMEOUT_MS);
 const READ_TIMEOUT_MS = Number.isFinite(configuredTimeout)
@@ -65,7 +75,7 @@ async function readErrorDetail(res) {
  * never replayed. Only token-less product reads may be cached.
  */
 export async function storeApi(path, { method = "GET", body, token, revalidate, tags, retry = true } = {}) {
-  const url = `${WP_URL}/wp-json/wc/store/v1${path}`;
+  const url = `${base()}/wp-json/wc/store/v1${path}`;
   assertAllowed(url, { kind: "store", method, token });
 
   const headers = { Accept: "application/json" };
@@ -141,7 +151,7 @@ export async function storeApi(path, { method = "GET", body, token, revalidate, 
  * `form: true` posts as a form, for /register whose hooks read $_POST.
  */
 export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS, { form = false } = {}) {
-  const url = `${WP_URL}/wp-json/nvm/v1${path}`;
+  const url = `${base()}/wp-json/nvm/v1${path}`;
   assertAllowed(url, { kind: "bridge", method: "POST", credentials: true });
 
   const key = process.env.NVM_BRIDGE_KEY;
@@ -181,40 +191,6 @@ export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS, { 
   return data;
 }
 
-/**
- * The prepared Peak Lab Headless Companion (integrations/wordpress/…), which
- * reuses the bridge key. It exists only on an isolated test WordPress in this
- * phase; the guard refuses it against production.
- */
-export async function companionApi(path, body = {}) {
-  const url = `${WP_URL}/wp-json/peaklab/v1${path}`;
-  assertAllowed(url, { kind: "bridge", method: "POST", credentials: true });
-  const key = process.env.NVM_BRIDGE_KEY;
-  if (!key) {
-    const error = new Error("NVM_BRIDGE_KEY is not set.");
-    error.status = 503;
-    error.code = "not_configured";
-    throw error;
-  }
-  const res = await send(
-    url,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-NVM-Bridge-Key": key },
-      body: JSON.stringify(body),
-      cache: "no-store",
-    },
-    READ_TIMEOUT_MS,
-  );
-  const data = await res.json().catch(() => null);
-  if (!res.ok || data === null) {
-    const error = new Error(data?.message || `Companion error ${res.status}`);
-    error.status = res.status || 502;
-    if (typeof data?.code === "string") error.code = data.code;
-    throw error;
-  }
-  return data;
-}
 
 /** Bridge calls that only read (me, orders, addresses) may retry once. */
 export async function bridgeReadApi(path, body = {}) {
@@ -234,7 +210,7 @@ export async function bridgeReadApi(path, body = {}) {
  * only the pages it lists (the published COA library). Returns the HTML.
  */
 export async function publicPage(path, { revalidate, tags } = {}) {
-  const url = `${CATALOG_URL}${path}`;
+  const url = `${base()}${path}`;
   assertAllowed(url, { kind: "page", method: "GET" });
   const res = await send(
     url,
@@ -258,7 +234,7 @@ export async function publicPage(path, { revalidate, tags } = {}) {
  */
 export async function catalogRead(path, { revalidate, tags, timeoutMs = 45_000 } = {}) {
   if (!/^\/products(?:[/?]|$)/.test(path)) throw new Error("catalogRead only reads /products");
-  const url = `${CATALOG_URL}/wp-json/wc/store/v1${path}`;
+  const url = `${base()}/wp-json/wc/store/v1${path}`;
   assertAllowed(url, { kind: "store", method: "GET" });
   const started = Date.now();
   const res = await send(
@@ -278,7 +254,7 @@ export async function catalogRead(path, { revalidate, tags, timeoutMs = 45_000 }
 
 /** A public JSON endpoint on CATALOG_URL (guard: listed public paths only), cached by Next. */
 export async function publicJson(path, { revalidate, tags, timeoutMs = 15_000 } = {}) {
-  const url = `${CATALOG_URL}${path}`;
+  const url = `${base()}${path}`;
   assertAllowed(url, { kind: "page", method: "GET" });
   const res = await send(
     url,

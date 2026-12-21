@@ -1,6 +1,6 @@
 import React from "react";
 import { Star } from "lucide-react";
-import { products, money } from "../data/products";
+import { products, money, findProduct } from "../data/products";
 import { COUNT, QUOTES, RATING } from "../components/ReviewBadge";
 import Membership from "../components/Membership";
 import { EMAIL, Input, PageHead, PreviewForm, Questions } from "../components/PageKit";
@@ -406,7 +406,11 @@ const MEMBER_FAQS = [
 ];
 
 export function MembershipPage() {
-  const examples = ["bpc", "glp", "wolverine"].map((id) => products.find((item) => item.id === id));
+  // Plan prices as WooCommerce sells them.
+  const planPrice = (id) => {
+    const amount = findProduct(id)?.sizes?.[0]?.price;
+    return amount != null ? money(amount).replace(/\.00$/, "") : "—";
+  };
   return (
     <>
       <Membership page />
@@ -415,45 +419,13 @@ export function MembershipPage() {
         <div className="mt-6">
           <Facts
             items={[
-              ["1. Choose Your Term", "3-Month ($149/3 months), Yearly ($490/yr — save 18%), Lifetime ($1,999 one-time)"],
+              ["1. Choose Your Term", `3-Month (${planPrice("membership-3-month")}/3 months), Yearly (${planPrice("membership-yearly")}/yr), Lifetime (${planPrice("lifetime-membership")} one-time)`],
               ["2. Add to Cart", "Purchase research membership alongside your peptides today"],
               ["3. Save 20% Immediately", "Discount applies to this order and every future order"],
             ]}
           />
         </div>
       </Split>
-      <section className="bg-ground" aria-labelledby="member-prices">
-        <div className="wrap py-12 md:py-16">
-          <h2 id="member-prices" className="h-section">See Your Savings</h2>
-          <div className="mt-7 overflow-x-auto">
-            {/* Worked out from the store's current prices, so it never goes stale. */}
-            <table className="price-table">
-              <thead>
-                <tr>
-                  <th scope="col">Product</th>
-                  <th scope="col">Regular Price</th>
-                  <th scope="col">Member Price</th>
-                  <th scope="col">You Save</th>
-                </tr>
-              </thead>
-              <tbody>
-                {examples.map(({ id, name, sizes: [first] }) => {
-                  const member = Math.round(first.price * 80) / 100;
-                  return (
-                    <tr key={id}>
-                      <th scope="row">{name} {first.size}</th>
-                      <td>{money(first.price)}</td>
-                      <td className="font-bold text-ink">{money(member)}</td>
-                      <td>{money(first.price - member)} (20%)</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-5 font-semibold">On a $500 order, members save $100</p>
-        </div>
-      </section>
       <Split title="How to Use Your Membership">
         <p>Getting your PeakLab Peptides membership benefits takes just a few steps.</p>
         <div className="mt-6">
@@ -489,9 +461,9 @@ export function MembershipPage() {
                 </tr>
               </thead>
               <tbody>
-                <tr><th scope="row">3-Month</th><td>$149/3 months</td><td>Break even in 1 order</td></tr>
-                <tr><th scope="row">Yearly (Best Value)</th><td>$490/yr</td><td>Save 18% vs 3-Month</td></tr>
-                <tr><th scope="row">Lifetime (Premium)</th><td>$1,999 one-time</td><td>20% off for life</td></tr>
+                <tr><th scope="row">3-Month</th><td>{planPrice("membership-3-month")}/3 months</td><td>Break even in 1 order</td></tr>
+                <tr><th scope="row">Yearly (Best Value)</th><td>{planPrice("membership-yearly")}/yr</td><td>Best value</td></tr>
+                <tr><th scope="row">Lifetime (Premium)</th><td>{planPrice("lifetime-membership")} one-time</td><td>20% off for life</td></tr>
               </tbody>
             </table>
           </div>

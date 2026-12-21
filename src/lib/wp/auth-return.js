@@ -41,7 +41,8 @@ export function matchingAuthState(incoming, held) {
 /* The WordPress URL that issues the code, or null when no test WordPress is configured. */
 export function authReturnTarget(intent, state, frontend) {
   const backend = sessionBackend();
-  if (!backend.ok) return null;
+  // Same WordPress setting as the checkout handoff: waits for go-live on the live store.
+  if (!backend.ok || backend.production) return null;
   const target = new URL(`${backend.url}/`);
   if (
     target.username ||

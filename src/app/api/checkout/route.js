@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { bridgeApi } from "@/lib/wp/store-api";
-import { sessionBackend } from "@/lib/wp/backend";
+import { sessionBackend, checkoutHandoffAvailable } from "@/lib/wp/backend";
 import {
   AUTH_COOKIE,
   TOKEN_COOKIE,
@@ -38,9 +38,11 @@ import { safePath } from "@/lib/wp/safe-path";
  * order, WooCommerce shows its own thank-you page; the cart comes back through
  * /api/cart/adopt.
  *
- * In this phase it works only against an isolated test WordPress. Without one
- * (or if WOOCOMMERCE_URL points at the live site) the shopper is returned to
- * the cart with an explanation; nothing is sent to production.
+ * Against the live store it waits for go-live: NVM only accepts a handoff from
+ * the storefront address set in WordPress (Frontend URL, or
+ * NVM_BRIDGE_DEV_ORIGINS for localhost), which is not changed in this phase.
+ * Until then the shopper is returned to the cart (checkout_at_go_live) and the
+ * guard refuses /handoff-code against production.
  */
 
 const DEAD_CART_CREDENTIAL = new Set(["nvm_invalid_token", "nvm_expired_token"]);
@@ -66,7 +68,9 @@ export async function GET(request) {
 
   const requestUrl = new URL(request.url);
   const backend = sessionBackend();
-  if (!backend.ok) return backToCart(requestUrl.origin, "checkout_unavailable_locally");
+  // Against the live store the handoff needs a WordPress setting that is not
+  // changed in this phase (NVM Frontend URL / NVM_BRIDGE_DEV_ORIGINS).
+  if (!checkoutHandoffAvailable()) return backToCart(requestUrl.origin, "checkout_at_go_live");
 
   const checkoutPath = requestUrl.pathname === "/checkout" ? "/checkout" : "/api/checkout";
   const returnTo = safePath(requestUrl.searchParams.get("from"), "/cart");

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { sampleCertificate, issuedOn } from "../data/certificates";
 import {
   ScanLine,
   ShieldCheck,
@@ -10,7 +11,6 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
-const DEMO_LOT = "BC-202607-001";
 const COA_URL = "/coa";
 
 const steps = [
@@ -19,14 +19,21 @@ const steps = [
   { icon: ShieldCheck, label: "Verify result" },
 ];
 
-const details = [
-  ["Compound", "BPC-157"],
-  ["Laboratory", "Bioviridian"],
-  ["Method", "HPLC + MS"],
-  ["Tested", "Jul 23, 2026"],
-];
 
 export default function Verification() {
+  // A real published certificate (the current BPC-157 batch from the live COA
+  // library); the section is hidden when none is available.
+  const sample = sampleCertificate();
+  const DEMO_LOT = sample?.batch || "";
+  const samplePurity = parseFloat(sample?.purity) || 0;
+  const details = sample
+    ? [
+        ["Compound", sample.name],
+        ["Laboratory", sample.lab],
+        ["Method", sample.method],
+        ["Tested", issuedOn(sample)],
+      ].filter(([, value]) => value)
+    : [];
   const [step, setStep] = useState(0);
   const [purity, setPurity] = useState(0);
   const [started, setStarted] = useState(false);
@@ -86,7 +93,7 @@ export default function Verification() {
     if (!verified) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPurity(99.7);
+      setPurity(samplePurity);
       return;
     }
 
@@ -98,7 +105,7 @@ export default function Verification() {
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
 
-      setPurity(99.7 * eased);
+      setPurity(samplePurity * eased);
 
       if (progress < 1) {
         frame = requestAnimationFrame(animate);
@@ -137,6 +144,8 @@ export default function Verification() {
       });
     }, 700);
   };
+
+  if (!sample) return null;
 
   return (
     <section
@@ -317,8 +326,8 @@ export default function Verification() {
                 {/* Record Details */}
                 <dl className="min-w-0 flex-1 divide-y divide-white/10 text-[11px] sm:text-xs">
                   {[
-                    ["Compound", "BPC-157"],
-                    ["Method", "HPLC + MS"],
+                    ["Compound", sample.name],
+                    ["Method", sample.method],
                     ["Minimum spec", "99.00%"],
                   ].map(([label, value], index) => (
                     <div
@@ -410,7 +419,7 @@ export default function Verification() {
                     </p>
 
                     <p className="mt-1 text-muted">
-                      BPC-157 · 99.7% purity · Bioviridian
+                      {[sample.name, `${sample.purity} purity`, sample.lab].filter(Boolean).join(" · ")}
                     </p>
 
                     <a
@@ -494,7 +503,7 @@ export default function Verification() {
                 </p>
 
                 <h3 className="font-display mt-1 text-xl font-bold text-ink sm:text-2xl">
-                  BPC-157
+                  {sample.name}
                 </h3>
 
                 <p className="mt-1 text-[11px] text-muted">Batch {DEMO_LOT}</p>
@@ -523,7 +532,7 @@ export default function Verification() {
                     </span>
 
                     <strong className="font-display text-xl text-blue-deep">
-                      99.7%
+                      {sample.purity}
                     </strong>
                   </div>
 
@@ -531,7 +540,7 @@ export default function Verification() {
                     <div
                       className="h-full rounded-full bg-blue transition-[width] duration-[1500ms] ease-out"
                       style={{
-                        width: verified ? "99.7%" : "0%",
+                        width: verified ? `${Math.min(100, samplePurity)}%` : "0%",
                       }}
                     />
                   </div>

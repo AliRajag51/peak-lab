@@ -1,11 +1,12 @@
 import "server-only";
 import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { catalogRead } from "./store-api";
+import { storeUrl } from "./backend";
 import { parseQuietHours, refreshDue } from "../catalog/refresh-policy";
 import { mapCatalog } from "../catalog/map";
-import * as design from "../../data/local-catalog";
-import { atomizerRows, caseRows } from "../../data/catalog";
+import { PRESENTATION } from "../../data/presentation";
 import { certificates, setCoaLibrary } from "../../data/certificates";
 import { getCoaLibrary } from "../coa/library";
 import { getShippingRule } from "./shipping-rule";
@@ -13,33 +14,25 @@ import { getReviewSummary } from "../reviews/wiser";
 import { LOCAL_ALIASES } from "../../data/merchandising";
 
 /*
- * The catalogue, read from WooCommerce's public Store API and shaped for the
- * Peak Lab UI (Voltera's src/lib/wp/catalog.js pattern).
+ * The catalogue, read from the live WooCommerce Store API (WOOCOMMERCE_URL)
+ * and shaped for the Peak Lab UI (Voltera's src/lib/wp/catalog.js pattern).
+ * There is no snapshot or design fallback: without a successful live read the
+ * storefront shows "Store not connected" and no products or prices.
  *
- * CATALOG_SOURCE
- *   snapshot (default) — fixtures/store-api/catalog-snapshot.json, a one-time
- *                        read of the public Store API. Zero production traffic
- *                        during development.
- *   live               — anonymous GET /wc/store/v1/products (+ variations) on
- *                        CATALOG_URL (the live store), paged 100 at a time with
- *                        trimmed _fields, one request at a time. At most one
- *                        refresh per CATALOG_REVALIDATE seconds (default 3600),
- *                        run in the background (pages never wait for
- *                        WordPress). Every good read is saved to
- *                        .local/catalog-live.json and served until the next
- *                        one. A read slower than CATALOG_SLOW_MS (default 10 s)
- *                        or failing stops at once, keeps the last good copy and
- *                        waits for the store's quiet hours (CATALOG_QUIET_HOURS,
- *                        default 1-6, America/New_York) before trying again.
- *   design             — the original hand-typed design data, no WooCommerce.
- *
- * Only public catalogue reads happen here; the production guard refuses
- * anything else.
+ *  - Anonymous GET /wc/store/v1/products (+ variations), 100 a page with
+ *    trimmed _fields, one request at a time, cached by Next for
+ *    CATALOG_REVALIDATE seconds (default 3600).
+ *  - At most one refresh per CATALOG_REVALIDATE, in the background; pages are
+ *    served from the last good live read meanwhile (kept in memory and in a
+ *    state file, .local/ locally, the temp folder on Vercel).
+ *  - A read slower than CATALOG_SLOW_MS (default 20 s) or failing stops at
+ *    once. With a good copy in hand the next try waits for the store's quiet
+ *    hours (CATALOG_QUIET_HOURS, default 1-6 America/New_York); with none, it
+ *    is retried at most once a minute.
  */
 
 export const CATALOG_TAG = "catalog";
 const REVALIDATE = Math.max(300, Number(process.env.CATALOG_REVALIDATE) || 3600);
-const SNAPSHOT = path.join(process.cwd(), "fixtures", "store-api", "catalog-snapshot.json");
 
 const PRODUCT_FIELDS = [
   "id", "name", "slug", "parent", "type", "permalink", "sku", "short_description", "description",
@@ -51,17 +44,11 @@ const VARIATION_FIELDS = [
   "is_on_backorder", "low_stock_remaining", "stock_availability", "attributes",
 ].join(",");
 
-export function catalogSource() {
-  const value = String(process.env.CATALOG_SOURCE || "snapshot").toLowerCase();
-  return ["snapshot", "live", "design"].includes(value) ? value : "snapshot";
-}
-
-async function readSnapshot() {
-  return JSON.parse(await readFile(SNAPSHOT, "utf8"));
-}
-
-const SAVED = path.join(process.cwd(), ".local", "catalog-live.json");
-const SLOW_MS = Math.max(3000, Number(process.env.CATALOG_SLOW_MS) || 10_000);
+const SAVED = process.env.VERCEL
+  ? path.join(os.tmpdir(), "peak-lab-catalog-live.json")
+  : path.join(process.cwd(), ".local", "catalog-live.json");
+const SLOW_MS = Math.max(5000, Number(process.env.CATALOG_SLOW_MS) || 20_000);
+const COLD_RETRY_MS = 60_000;
 const POLICY = {
   revalidateMs: REVALIDATE * 1000,
   quiet: parseQuietHours(process.env.CATALOG_QUIET_HOURS || "1-6"),
@@ -87,23 +74,42 @@ async function allPages(query) {
   return rows;
 }
 
+// Best-selling product ids, WooCommerce's own order (total sales): one small GET.
+// A slow answer stops the refresh like any other read; any other failure only
+// leaves the bestsellers on the merchandising list.
+async function readPopular() {
+  const path = "/products?orderby=popularity&order=desc&per_page=12&_fields=id";
+  try {
+    const { data, ms } = await catalogRead(path, { revalidate: REVALIDATE, tags: [CATALOG_TAG] });
+    if (ms > SLOW_MS) throw slowError(path, ms);
+    return Array.isArray(data) ? data.map((row) => row.id).filter(Number.isInteger) : null;
+  } catch (error) {
+    if (error.code === "catalog_slow") throw error;
+    console.warn(`[catalog] bestseller order not read (${error.message}); keeping the merchandising list`);
+    return null;
+  }
+}
+
 async function readLive() {
   const products = await allPages(`_fields=${PRODUCT_FIELDS}`);
   const variations = await allPages(`type=variation&_fields=${VARIATION_FIELDS}`);
-  return { products, variations, fetchedAt: new Date().toISOString() };
+  const popular = await readPopular();
+  return { products, variations, popular, fetchedAt: new Date().toISOString() };
 }
 
 // --- saved state: last good live read + refresh bookkeeping ------------------
 
-let live = null; // { raw, fetchedAt, lastAttempt, slow, lastError }
+let live = null; // { raw, fetchedAt, lastAttempt, slow, lastError, source }
 let refreshing = null;
 
 async function loadState() {
   if (live) return live;
   try {
     live = JSON.parse(await readFile(SAVED, "utf8"));
+    // A copy read from another store (e.g. an old test site) is not this store's data.
+    if (live.source !== storeUrl()) throw new Error("other store");
   } catch {
-    live = { raw: null, fetchedAt: null, lastAttempt: null, slow: false, lastError: null };
+    live = { raw: null, fetchedAt: null, lastAttempt: null, slow: false, lastError: null, source: storeUrl() };
   }
   return live;
 }
@@ -117,29 +123,34 @@ async function saveState() {
 
 async function refresh() {
   live.lastAttempt = Date.now();
-  await saveState().catch(() => {});
   try {
     const raw = await readLive();
     if (!raw.products.length) throw Object.assign(new Error("empty catalogue"), { code: "catalog_empty" });
-    live = { raw, fetchedAt: Date.now(), lastAttempt: live.lastAttempt, slow: false, lastError: null };
-    console.info(`[catalog] live catalogue refreshed: ${raw.products.length} products, ${raw.variations.length} variations`);
+    live = { raw, fetchedAt: Date.now(), lastAttempt: live.lastAttempt, slow: false, lastError: null, source: storeUrl() };
+    console.info(`[catalog] live catalogue read: ${raw.products.length} products, ${raw.variations.length} variations`);
   } catch (error) {
     live.slow = true;
     live.lastError = `${new Date().toISOString()} ${error.code || error.status || "error"}: ${error.message}`.slice(0, 300);
-    console.warn(`[catalog] live read stopped (${live.lastError}); keeping the last good copy until quiet hours`);
+    console.warn(`[catalog] live read stopped (${live.lastError})`);
   }
   await saveState().catch((error) => console.warn(`[catalog] could not save ${SAVED}: ${error.message}`));
 }
 
-/** Last good live copy (or null), starting a background refresh when one is due. */
+function due(state, now) {
+  // Nothing to show yet: try again, but at most once a minute.
+  if (!state.raw) return !state.lastAttempt || now - state.lastAttempt > COLD_RETRY_MS;
+  return refreshDue(state, now, POLICY).due;
+}
+
+/** Last good live copy (or null), starting a refresh when one is due. */
 async function liveCatalogue() {
   const state = await loadState();
-  if (!refreshing && refreshDue(state, Date.now(), POLICY).due) {
+  if (!refreshing && due(state, Date.now())) {
     refreshing = refresh().finally(() => {
       refreshing = null;
     });
   }
-  // Nothing saved yet: wait for this first read (it may fall back to the snapshot).
+  // Nothing saved yet: wait for this read.
   if (!state.raw && refreshing) await refreshing;
   return live.raw ? live : null;
 }
@@ -156,66 +167,54 @@ export async function forgetLiveCatalog() {
 export async function liveCatalogStatus() {
   const state = await loadState();
   return {
-    source: catalogSource(),
+    connected: Boolean(storeUrl()),
     fetchedAt: state.fetchedAt ? new Date(state.fetchedAt).toISOString() : null,
     lastAttempt: state.lastAttempt ? new Date(state.lastAttempt).toISOString() : null,
     slow: Boolean(state.slow),
     lastError: state.lastError || null,
-    next: refreshDue(state, Date.now(), POLICY).reason,
+    next: state.raw ? refreshDue(state, Date.now(), POLICY).reason : "first_read",
   };
 }
 
-// Design products that never reach the shop list but still enrich live ones.
-function designProducts() {
-  const atomizers = atomizerRows.map(([id, name]) => ({ id, name }));
-  const cases = caseRows.map(([id, name, fits]) => ({ id, name, className: fits }));
-  return [...design.products, ...design.memberships, ...atomizers, ...cases];
-}
-
 // Mapped catalogue per (raw read, COA library) pair.
-let shaped = null; // { raw, coa, meta, value }
+let shaped = null; // { raw, coa, value }
 
-function shape(raw, meta, coa) {
-  if (shaped && shaped.raw === raw && shaped.coa === coa && shaped.meta.source === meta.source) return shaped.value;
+function shape(raw, coa) {
+  if (shaped && shaped.raw === raw && shaped.coa === coa) return shaped.value;
   const { products, legacy } = mapCatalog(raw, {
-    localProducts: designProducts(),
+    localProducts: PRESENTATION,
     aliases: LOCAL_ALIASES,
     certificates,
   });
   // The COA library travels with the catalogue so the browser shows the same batches.
-  const value = { products, legacy, meta, coa: coa || null };
-  shaped = { raw, coa, meta, value };
+  const value = { products, legacy, coa: coa || null, ...(raw.popular?.length ? { popular: raw.popular } : {}) };
+  shaped = { raw, coa, value };
   return value;
 }
 
-let snapshotMemo = null;
-
-/** The mapped catalogue, or null in design mode (the client keeps design data). */
+/**
+ * The mapped live catalogue, or null when the store is not connected (no
+ * WOOCOMMERCE_URL, or no live read has succeeded yet). Null means the
+ * storefront shows "Store not connected".
+ */
 export async function getStorefrontCatalog() {
-  const source = catalogSource();
-  if (source === "design") return null;
+  if (!storeUrl()) return null;
 
   // Live COA library first: product pages link to its current batches.
   const coa = await getCoaLibrary();
   if (coa) setCoaLibrary(coa);
 
-  if (source === "live") {
-    const shipping = await getShippingRule();
-    const reviews = await getReviewSummary();
-    const extra = { ...(shipping ? { shipping } : {}), ...(reviews ? { reviews } : {}) };
-    const state = await liveCatalogue();
-    if (state) {
-      const stale = Date.now() - state.fetchedAt > REVALIDATE * 1000;
-      const value = shape(state.raw, { source: "live", fetchedAt: new Date(state.fetchedAt).toISOString(), stale }, coa);
-      return { ...value, ...extra };
-    }
-    const raw = snapshotMemo || (snapshotMemo = await readSnapshot());
-    const value = shape(raw, { source: "snapshot", fetchedAt: raw.fetchedAt, stale: true }, coa);
-    return { ...value, ...extra };
-  }
+  const state = await liveCatalogue();
+  if (!state) return null;
 
-  const raw = snapshotMemo || (snapshotMemo = await readSnapshot());
-  return shape(raw, { source: "snapshot", fetchedAt: raw.fetchedAt, stale: false }, coa);
+  const [shipping, reviews] = [await getShippingRule(), await getReviewSummary()];
+  const stale = Date.now() - state.fetchedAt > REVALIDATE * 1000;
+  return {
+    ...shape(state.raw, coa),
+    meta: { source: "live", fetchedAt: new Date(state.fetchedAt).toISOString(), stale },
+    ...(shipping ? { shipping } : {}),
+    ...(reviews ? { reviews } : {}),
+  };
 }
 
 export async function getCatalogProduct(slug) {

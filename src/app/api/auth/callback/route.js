@@ -46,7 +46,7 @@ export async function GET(request) {
   const jar = await cookies();
 
   if (
-    !sessionBackend().ok ||
+    !sessionBackend().ok || sessionBackend().production ||
     !validAuthCode(code) ||
     !matchingAuthState(state, jar.get(AUTH_STATE_COOKIE)?.value)
   ) {

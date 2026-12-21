@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Check, ArrowRight } from "lucide-react";
 import { useSite } from "../SiteContext";
-import { kitProducts, money } from "../data/products";
+import { kitProducts, kitSaving, money } from "../data/products";
 
 // One real WooCommerce 10-vial kit product: name, size, price, regular price,
 // stock and image all come from WooCommerce; nothing is computed here except
@@ -71,7 +71,14 @@ export default function BulkSavings() {
         <div className="reveal mb-7 grid items-end gap-6 md:mb-9 lg:grid-cols-2 lg:gap-12">
           <div>
             <h2 id="bulk-heading" className="h-section">
-              Buy 10 vials, <span className="grad-text">save 40%.</span>
+              Buy 10 vials
+              {kitSaving > 0 ? (
+                <>
+                  , <span className="grad-text">save up to {kitSaving}%.</span>
+                </>
+              ) : (
+                "."
+              )}
             </h2>
             <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-muted sm:text-[17px]">
               Ten vials of the same compound in one kit, priced below buying

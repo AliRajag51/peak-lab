@@ -15,8 +15,9 @@ import {
 } from "lucide-react";
 import { EMAIL, PageHead } from "../components/PageKit";
 
-// Policy text lives in src/data/policies and loads only when its page opens.
-// It is the client's own wording: this file decides how it looks, never what it says.
+// Policy text comes from the WordPress pages (/api/pages, src/lib/wp/pages.js) and
+// loads only when its page opens; src/data/policies is the fallback copy.
+// This file decides how it looks, never what it says.
 // (Was Vite's import.meta.glob; spelled out for Next.js, still one lazy chunk per policy.)
 const files = {
   "../data/policies/affiliate-terms.json": () => import("../data/policies/affiliate-terms.json").then((m) => m.default),
@@ -214,9 +215,14 @@ export default function PolicyPage({ name }) {
 
   useEffect(() => {
     let live = true;
-    files[`../data/policies/${name}.json`]().then((blocks) => {
-      if (live) setDoc(outline(blocks));
-    });
+    // The page's text as published on WordPress (/api/pages); the saved copy if that fails.
+    fetch(`/api/pages/${name}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((page) => page.blocks)
+      .catch(() => files[`../data/policies/${name}.json`]())
+      .then((blocks) => {
+        if (live) setDoc(outline(blocks));
+      });
     return () => {
       live = false;
     };
