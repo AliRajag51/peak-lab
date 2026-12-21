@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FileCheck, ShieldCheck, Truck } from "lucide-react";
 import { useSite } from "../SiteContext";
-import { products, bestsellers, money } from "../data/products";
+import { products, bestsellers, money, memberPrice } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
 import { FREE_SHIPPING } from "../data/rewards";
 import useDispatchClock from "../useDispatchClock";
@@ -70,6 +70,16 @@ function Product({ product }) {
               <WasPrice variant={variant} className="text-lg" />
               {volume && <span className="text-[14px] text-muted">per vial</span>}
             </p>
+            {variant.price > 0 && (
+              <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[14.5px] text-muted">
+                <span>
+                  Member Price: <strong className="tnum text-blue-deep">{money(memberPrice(variant.price))}</strong>
+                </span>
+                <a href="/membership" className="text-[13px] font-semibold text-blue-deep underline underline-offset-4">
+                  Become a member →
+                </a>
+              </p>
+            )}
 
             {product.sizes.length > 1 && (
               <fieldset className="mt-6">

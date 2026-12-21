@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
 import { useSite } from "../SiteContext";
-import { products, money } from "../data/products";
+import { products, money, memberPrice } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal } from "../data/pricing";
 import { CoaLink, SaleBadge, VolumePicker, WasPrice } from "./ProductBits";
 
@@ -38,7 +38,7 @@ export default function QuickView() {
     ...(product.batch ? [["Batch", product.batch]] : []),
     ...(product.batch && product.lab ? [["Lab", product.lab]] : []),
     ["Form", product.form],
-    ...(product.member ? [["Member price", product.member]] : []),
+    ...(variant?.price > 0 ? [["Member price", money(memberPrice(variant.price))]] : []),
   ];
 
   return (

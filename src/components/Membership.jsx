@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Check, ArrowUpRight, Sparkles, ShoppingBag } from "lucide-react";
-import { money, findProduct } from "../data/products";
+import { money, findProduct, memberPrice } from "../data/products";
 import { useSite } from "../SiteContext";
 
 const MEMBERS_URL = "/membership";
@@ -58,6 +58,26 @@ const amountOf = (tier) => (tier.product ? findProduct(tier.product)?.sizes?.[0]
 function priceOf(tier) {
   const amount = amountOf(tier);
   return amount != null ? money(amount).replace(/\.00$/, "") : tier.price;
+}
+
+/* A real product at its store price and at the member price. */
+function PriceExample() {
+  const size = findProduct("wolverine-stack-bpc-157-tb-500")?.sizes?.find((s) => /^20\s*mg$/i.test(s.size));
+  if (!size?.price) return null;
+  return (
+    <div className="mt-7 inline-flex flex-col items-center gap-3 rounded-[22px] border border-white/12 bg-white/[0.05] px-5 py-4 sm:flex-row sm:gap-5 sm:rounded-full sm:py-3 sm:pl-6 sm:pr-3">
+      <span className="text-[14px] font-semibold text-white/80">BPC-157, TB-500 20mg Blend</span>
+      <span className="flex items-center gap-3 sm:pr-2">
+        <span className="rounded-full bg-blue px-3.5 py-1.5 text-[14px] font-bold text-white tnum">
+          {money(memberPrice(size.price))} <span className="font-semibold text-white/80">member</span>
+        </span>
+        <span className="text-[13px] text-white/45">vs.</span>
+        <span className="text-[14px] font-semibold text-white/55 tnum">
+          <s className="decoration-white/40">{money(size.price)}</s> regular
+        </span>
+      </span>
+    </div>
+  );
 }
 
 /* The physical-looking membership card at the top of each tier. */
@@ -125,7 +145,7 @@ export default function Membership({ page = false }) {
           <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-white/65 sm:text-[18px]">
             Get access to the lowest prices on all peptides.
           </p>
-
+          <PriceExample />
         </header>
 
         {/* Tiers */}

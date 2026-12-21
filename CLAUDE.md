@@ -51,6 +51,18 @@ The live store and its uninterrupted WooCommerce order flow always come before d
 > - Design-only numbers removed: volume tiers, $450/$800 rewards, same-order member discount, member price
 >   table/example, sample affiliate dashboard (affiliate links go to AffiliatePress pages on WordPress),
 >   rewards sample balance. Order summary shows WooCommerce's items, coupons, fees (Route) and total.
+> - **2026-12-21, later — owner decision: the client's offers are back on the storefront** (this overrides
+>   "design-only numbers removed" above for these items; do not remove them again without asking): volume
+>   tiers 3 = 15%, 5 = 1 free, 10+ = 40% (`src/data/pricing.js`), rewards $200 / $450 BAC / $800 next-day
+>   (`src/data/rewards.js`) and 20% off the order a membership is bought in (`src/useCartLines.js`).
+>   The volume tiers and rewards are display-only: WooCommerce has none of them, so **set them up in WooCommerce (needs approval)
+>   before the checkout button is opened**, or customers will be charged more than the cart shows.
+> - **2026-12-22 — the 20% member discount is NOT display-only: WordPress already charges it** (Woodmart
+>   `functions.php`, `plp_*` functions: active members on every order, and any cart holding a membership; stacks
+>   on sale prices and coupons). `/api/cart` lines arrive with it taken off, so `src/data/member.js` works
+>   back to the list price and shows it on its own row; never take 20% off again. Member price line on
+>   product pages, savings table and price example are back (`tests/member.test.mjs`). Open: R13 in
+>   `docs/production-requirements.md` (a signed-in member's cart shows full prices until checkout).
 > - Vercel: `vercel.json` pins `framework: nextjs` (the project was detected as Vite from `main`). Env vars
 >   to set there: `WOOCOMMERCE_URL`, `NVM_BRIDGE_KEY`, `ALLOW_LIVE_SESSIONS=on` (+ optional `SITE_URL`).
 

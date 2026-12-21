@@ -1,24 +1,34 @@
 import { useSite } from "./SiteContext";
 import { findProduct } from "./data/products";
-import { nextTier, tierFor, hasVolume } from "./data/pricing";
+import { lineTotal, nextTier, tierFor, hasVolume } from "./data/pricing";
+import { beforeMemberDiscount } from "./data/member";
+import { FREE_GIFT } from "./data/rewards";
 
 /*
  * The cart as priced lines, in the shape the approved drawer, cart page and
- * order summary have always used. The lines and every amount now come from
- * WooCommerce (via /api/cart and src/lib/wp/cart.js normalizeCart): the
- * storefront no longer prices anything itself.
+ * order summary have always used. Lines, quantities and unit prices come from
+ * WooCommerce (via /api/cart and src/lib/wp/cart.js normalizeCart). Volume
+ * pricing and the free BAC water are then shown on top, on the storefront only:
+ * WooCommerce does not have them yet (see src/data/pricing.js). The member
+ * discount is WooCommerce's own (see src/data/member.js).
  *
- *   total   WooCommerce's line total
- *   full    WooCommerce's unit price × quantity, so `full - total` is only a
- *           reduction WooCommerce itself applied to the line
- *   gift    a $0 line WooCommerce added (none unless a store rule adds one)
- *   memberSaved  always 0 here: a member price is already in WooCommerce's line
+ *   total   the lower of WooCommerce's line total and the volume price, so a
+ *           discount WooCommerce already applied is never stacked
+ *   full    WooCommerce's unit price × quantity
+ *   gift    a $0 line WooCommerce added, or the free BAC water from $450
+ *   memberSaved  the 20% WooCommerce takes off for members (membership in the
+ *           cart, or an active member), shown as its own row. Line prices are
+ *           shown before it.
  */
 export default function useCartLines() {
   const { cart } = useSite();
 
   const lines = [];
   let gift = null;
+  let memberTotal = 0;
+  const withMembership = cart.items.some(
+    (item) => item.slug && findProduct(item.slug)?.category === "membership"
+  );
 
   for (const item of cart.items) {
     const product = (item.slug && findProduct(item.slug)) || {
@@ -31,10 +41,21 @@ export default function useCartLines() {
     const size =
       product.sizes.find((s) => s.variationId === item.id) ||
       (product.sizes.length === 1 ? product.sizes[0] : null);
+    // Before coupons: the order summary lists those on their own rows.
+    const charged = { unit: item.unitPrice ?? size?.price ?? 0, subtotal: item.lineSubtotal ?? item.lineTotal, rate: 0 };
+    const list = item.free || product.category === "membership"
+      ? charged
+      : beforeMemberDiscount({
+          unitPrice: charged.unit,
+          subtotal: charged.subtotal,
+          quantity: item.quantity,
+          listPrice: size?.price ?? null,
+          withMembership,
+        });
     const variant = {
       ...size,
       size: item.variantLabel || size?.size || "",
-      price: item.unitPrice ?? size?.price ?? 0,
+      price: list.unit,
       image: item.image || size?.image || product.image,
     };
 
@@ -52,16 +73,22 @@ export default function useCartLines() {
     }
 
     const full = Math.round(variant.price * item.quantity * 100) / 100;
+    const volume = product.sizes.length > 0 && hasVolume(product);
+    const store = list.subtotal;
+    const total = volume
+      ? Math.min(store, lineTotal(product, variant.price, item.quantity))
+      : store;
+    // Exactly what WooCommerce took off; 20% of the volume price where that is lower.
+    if (list.rate) memberTotal += total === store ? store - charged.subtotal : total * list.rate;
     lines.push({
       key: item.key,
       product,
       variant,
       quantity: item.quantity,
-      total: item.lineTotal,
+      total,
       full,
-      // "15% off applied" only when WooCommerce really charged the line less.
-      tier: product.sizes.length && hasVolume(product) && full - item.lineTotal > 0.004 ? tierFor(item.quantity) : null,
-      next: product.sizes.length ? nextTier(product, item.quantity) : null,
+      tier: volume ? tierFor(item.quantity) : null,
+      next: volume ? nextTier(product, item.quantity) : null,
       // Used by the order summary's item list.
       name: product.name,
       size: variant.size,
@@ -73,9 +100,24 @@ export default function useCartLines() {
   const goods = lines
     .filter((line) => line !== membership)
     .reduce((sum, line) => sum + line.total, 0);
-  const memberSaved = 0;
-  const subtotal = Math.round(lines.reduce((sum, line) => sum + line.total, 0) * 100) / 100;
+  const memberSaved = Math.round(memberTotal * 100) / 100;
+  const subtotal =
+    Math.round((lines.reduce((sum, line) => sum + line.total, 0) - memberSaved) * 100) / 100;
   const saved = lines.reduce((sum, line) => sum + Math.max(0, line.full - line.total), 0);
+
+  // The free BAC water that comes with larger orders, as a $0 line.
+  const bac = !gift && goods >= FREE_GIFT.at ? findProduct(FREE_GIFT.product) : null;
+  if (bac) {
+    gift = {
+      key: "gift",
+      name: `${bac.name}, free gift`,
+      size: FREE_GIFT.size.replace("ml", "mL"),
+      image: (bac.sizes.find((s) => s.size === FREE_GIFT.size) || bac.sizes[0])?.image || bac.image,
+      quantity: 1,
+      total: 0,
+      gift: true,
+    };
+  }
 
   return { lines, goods, membership, memberSaved, subtotal, saved, gift };
 }

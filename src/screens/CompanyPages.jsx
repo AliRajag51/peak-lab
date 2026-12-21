@@ -1,6 +1,6 @@
 import React from "react";
 import { Star } from "lucide-react";
-import { products, money, findProduct } from "../data/products";
+import { products, money, findProduct, memberPrice } from "../data/products";
 import { COUNT, QUOTES, RATING } from "../components/ReviewBadge";
 import Membership from "../components/Membership";
 import { EMAIL, Input, PageHead, PreviewForm, Questions } from "../components/PageKit";
@@ -405,7 +405,15 @@ const MEMBER_FAQS = [
   ["When does the lifetime discount apply?", "Immediately—your discount applies to your current cart and all future orders."],
 ];
 
+// The products and sizes WordPress lists under "See Your Savings", at today's prices.
+const SAVINGS = [["bpc-157", "5 mg"], ["glp-3", "10 mg"], ["wolverine-stack-bpc-157-tb-500", "10 mg"]];
+
 export function MembershipPage() {
+  const examples = SAVINGS.map(([id, size]) => {
+    const product = findProduct(id);
+    const variant = product?.sizes?.find((item) => item.size === size) || product?.sizes?.[0];
+    return variant?.price ? { id, name: product.name, size: variant.size, price: variant.price } : null;
+  }).filter(Boolean);
   // Plan prices as WooCommerce sells them.
   const planPrice = (id) => {
     const amount = findProduct(id)?.sizes?.[0]?.price;
@@ -426,6 +434,36 @@ export function MembershipPage() {
           />
         </div>
       </Split>
+      {examples.length > 0 && (
+        <section className="bg-ground" aria-labelledby="member-prices">
+          <div className="wrap py-12 md:py-16">
+            <h2 id="member-prices" className="h-section">See Your Savings</h2>
+            <div className="mt-7 overflow-x-auto">
+              <table className="price-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Regular Price</th>
+                    <th scope="col">Member Price</th>
+                    <th scope="col">You Save</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {examples.map(({ id, name, size, price }) => (
+                    <tr key={id}>
+                      <th scope="row">{name} {size}</th>
+                      <td>{money(price)}</td>
+                      <td className="font-bold text-ink">{money(memberPrice(price))}</td>
+                      <td>{money(price - memberPrice(price))} (20%)</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-5 font-semibold">On a $500 order, members save $100</p>
+          </div>
+        </section>
+      )}
       <Split title="How to Use Your Membership">
         <p>Getting your PeakLab Peptides membership benefits takes just a few steps.</p>
         <div className="mt-6">

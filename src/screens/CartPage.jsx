@@ -93,7 +93,7 @@ export default function CartPage() {
               <img src={gift.image} alt="" className="size-24 shrink-0 rounded-2xl bg-soft object-cover sm:size-28" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug sm:text-lg">{gift.name}</p>
-                <p className="mt-0.5 text-[13.5px] text-muted">{gift.size} · added free</p>
+                <p className="mt-0.5 text-[13.5px] text-muted">{gift.size} · added free on orders over $450</p>
               </div>
               <p className="tnum font-bold text-blue-deep sm:text-lg">Free</p>
             </li>

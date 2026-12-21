@@ -73,7 +73,7 @@ must match what WooCommerce actually charges:
 | Volume tiers: 3 = 15% off, 5 = 1 free, 10+ = 40% off | `src/data/pricing.js` | No quantity-discount plugin listed. 10-vial kits are **separate products**, e.g. GLP-3 5 mg kit **$560** (= $56/vial) vs UI "10+ vials 40% off, $37.63 each". | Owner to confirm the real rule; likely show kit products instead of computed tiers. |
 | Promo `CYBER5378`, $53.78 off over $180 | `src/data/promos.js` | Unknown (coupons not readable without admin). | Use WooCommerce coupon validation via Store API in the real cart. |
 | Free shipping ≥ $200, free 30 ml BAC ≥ $450, next-day ≥ $800 | `src/data/rewards.js` | Unknown (shipping zones not read). | Confirm; display WooCommerce's shipping rates. |
-| Member discount 20% | `src/data/products.js` | WooCommerce Memberships active; discount rules not read. | Confirm; WooCommerce applies it. |
+| Member discount 20% | `src/data/member.js` | Read 2026-12-22: Woodmart `functions.php` (`plp_*`) charges it for active members and carts holding a membership. | Done; see R13 for signed-in members. |
 | Order rewards copy vs Peak Lab Rewards points | `src/data/rewards.js` | Points: 100 = $1, min 1,000, 90-day expiry, 5% Zelle / 2% other. | Align copy with the real points programme. |
 
 ## R6. SEO cutover (later phase)
@@ -160,3 +160,14 @@ WordPress-side change and are therefore **off** until go-live:
 | Contact / wholesale forms (NVM `/contact`) | Not on the owner's live-route list (would email support@) | Form shows an error; allow by adding `contact` to `LIVE_BRIDGE_ROUTES` when approved |
 | Rewards balance in the account | A read route (R2) | Not shown; earned/redeemed at WooCommerce checkout as today |
 | Catalogue change notices | `NVM_REVALIDATE_SECRET` in wp-config (R9) | Catalogue refreshes hourly instead |
+
+## R13. Signed-in members' prices in the storefront cart (not changed, needs approval)
+
+WordPress gives an active member 20% off through `plp_is_active_member()`, which reads the logged-in user.
+The storefront's cart calls carry a Cart-Token but no logged-in user, so WooCommerce prices that cart as a
+guest: a member sees full prices until the WordPress checkout, where they are signed in and the 20% applies.
+A cart that holds a membership is not affected (the 20% applies at once).
+
+Needed on WordPress: let the token's own customer count as the member for Store API cart requests (for
+example in `plp_is_active_member()`, after the bridge has verified the token), tested on a copy first.
+The storefront needs no change: `src/data/member.js` already recognises the discounted lines.

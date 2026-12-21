@@ -5,16 +5,16 @@ import { useSite } from "../SiteContext";
 import { products, bestsellers, money, memberships } from "../data/products";
 import useCartLines from "../useCartLines";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
+import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
 
-/* Offers the 3-Month Membership. The member saving itself is WooCommerce
-   Memberships' to apply (at WooCommerce's checkout), so no amount is worked
-   out here. */
-function MemberUpsell({ onAdd }) {
-  const plan = memberships[0];
+/* Offers the 3-Month Membership with what it would save on this cart. */
+function MemberUpsell({ goods, onAdd }) {
+  const plan = memberships.find((item) => item.id === "monthly-membership") || memberships[0];
   if (!plan) return null;
   const cost = plan.sizes[0].price;
+  const saving = Math.round(goods * MEMBER_DISCOUNT * 100) / 100;
   return (
     <aside className="member-upsell" aria-label="Peak Lab Membership">
       <img src={plan.image} alt="" className="member-upsell-card" />
@@ -23,9 +23,13 @@ function MemberUpsell({ onAdd }) {
           <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
           Members save 20%
         </p>
-        <p className="member-upsell-title">Become a member</p>
+        <p className="member-upsell-title">
+          Save <span className="tnum">{money(saving)}</span> more on this order
+        </p>
         <p className="member-upsell-note">
-          {`Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
+          {saving >= cost
+            ? "The membership pays for itself today."
+            : `Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <button type="button" className="member-upsell-add" onClick={() => onAdd(plan)}>
@@ -167,7 +171,7 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        {/* Order rewards: free standard shipping, free 2-Day Air (WordPress Shipping Policy) */}
+        {/* Order rewards: free shipping, free BAC water, next-day shipping */}
         <div className="shrink-0 px-4 pt-4 sm:px-5">
           <RewardsMeter goods={goods} />
         </div>
@@ -369,14 +373,14 @@ export default function CartDrawer() {
 
             <p className="mt-1 text-xs text-muted">
               {saved > 0.004 && (
-                <strong className="text-blue-deep">Savings {money(saved)}. </strong>
+                <strong className="text-blue-deep">Volume savings {money(saved)}. </strong>
               )}
               {memberSaved > 0 && (
                 <strong className="text-blue-deep">Member discount {money(memberSaved)}. </strong>
               )}
               {unlocked ? (
                 <strong className="text-blue-deep">
-                  {shippingFor(goods) === "Free 2-Day Air" ? "Free 2-Day Air qualified." : "Free shipping qualified."}
+                  {shippingFor(goods) === "Free next business day" ? "Free next business day shipping qualified." : "Free shipping qualified."}
                 </strong>
               ) : (
                 "Shipping not included."

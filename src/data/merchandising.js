@@ -22,13 +22,8 @@ export const BESTSELLER_SLUGS = [
 // Hero lineup: GLP-3 opens in front.
 export const HERO_SLUGS = ["glp-3", "bpc-157", "ghk-cu", "mots-c-10mg"];
 
-// The real WooCommerce 10-vial kit products shown on the home page (BulkSavings).
-export const KIT_SLUGS = [
-  "glp-3-10-vial-kit",
-  "glp-1-t-10-vial-kit",
-  "klow-blend-80mg-ghk-cu-tb-500-bpc-157-kpv-10-vial-kit",
-  "tesamorelin-10-vial-kit",
-];
+// Vials pushed as 3, 5 and 10-vial deals on the home page (BulkSavings).
+export const KIT_SLUGS = ["glp-3", "glp-1-t", "klow-80mg", "tesamorelin"];
 
 /*
  * Local design ids (src/data/local-catalog.js) -> WooCommerce slugs, where the

@@ -1,11 +1,19 @@
-// Quantity pricing. Peak Lab's WooCommerce store has no quantity tiers (checked on
-// the live product page, 2026-12-20): every vial costs its WooCommerce price, and
-// bulk buyers get the separate 10-vial kit products instead. One tier is kept so
-// the helpers below still work; the 1/3/5/10 picker hides itself.
+// Volume pricing the client asked for: a tier holds from its `min` until the next
+// one begins, and a free vial is spread across the line.
+//
+// STOREFRONT ONLY (owner decision, 2026-12-21). WooCommerce does not have these
+// tiers yet, so its checkout would charge more than the cart shows. Set the same
+// rules up in WooCommerce before the checkout button is opened.
 export const TIERS = [
   { min: 1, percent: 0, free: 0, label: "1 vial", saving: "", flag: "" },
+  { min: 3, percent: 15, free: 0, label: "3 vials", saving: "15% off", flag: "Most popular" },
+  { min: 5, percent: 0, free: 1, label: "5 vials", saving: "1 free", flag: "Best value" },
+  { min: 10, percent: 40, free: 0, label: "10+ vials", saving: "40% off", flag: "Volume pricing" },
 ];
 export const VOLUME_TIERS = TIERS.length > 1;
+
+// Members pay this much less. WooCommerce already takes it off (see member.js).
+export const MEMBER_DISCOUNT = 0.2;
 
 export const tierFor = (quantity) =>
   TIERS.findLast((tier) => quantity >= tier.min) || TIERS[0];

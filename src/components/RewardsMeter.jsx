@@ -1,11 +1,11 @@
 import React from "react";
-import { Check, Truck, Zap } from "lucide-react";
+import { Check, Droplet, Truck, Zap } from "lucide-react";
 import { money } from "../data/products";
 import { REWARDS, meterProgress, nextReward } from "../data/rewards";
 
-const ICONS = { shipping: Truck, "two-day": Zap };
+const ICONS = { shipping: Truck, bac: Droplet, "next-day": Zap };
 
-// Free standard shipping at $200, free 2-Day Air at $300 (WordPress Shipping Policy).
+// Free shipping at $200, free BAC water at $450, next-day shipping at $800.
 export default function RewardsMeter({ goods }) {
   const next = nextReward(goods);
   const progress = meterProgress(goods);

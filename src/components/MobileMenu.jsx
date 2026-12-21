@@ -12,7 +12,6 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useSite } from '../SiteContext';
-import { kitSaving } from '../data/products';
 
 // The main pages get big rows; the help and account pages sit in a compact grid.
 const MAIN = [
@@ -54,8 +53,8 @@ export default function MobileMenu() {
 
       <nav className="mmenu-body wrap" aria-label="Mobile" onClick={closeOnLink}>
         <a href="/#bulk" className="mmenu-deal">
-          <span className="mmenu-deal-tag">{kitSaving > 0 ? `Bulk - up to ${kitSaving}% off` : 'Bulk kits'}</span>
-          <strong>{kitSaving > 0 ? `Buy 10 vials, save up to ${kitSaving}%` : 'Buy 10 vials in one kit'}</strong>
+          <span className="mmenu-deal-tag">Bulk - 40% off</span>
+          <strong>Buy 10 vials, save 40%</strong>
           <span className="mmenu-deal-cta">
             Shop kits <ArrowRight size={15} aria-hidden="true" />
           </span>

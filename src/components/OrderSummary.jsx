@@ -15,17 +15,18 @@ export default function OrderSummary({
   showItems = false,
   children,
 }) {
-  // Every figure below is WooCommerce's (Store API cart totals): items before
-  // coupons, each coupon, each fee (e.g. Route shipping protection), shipping
-  // and the order total. Nothing is added up here.
+  // Coupons, fees (e.g. Route shipping protection), shipping and the base total
+  // are WooCommerce's. The client's storefront-only offers (volume pricing and
+  // the member discount, see useCartLines) are then taken off that total.
   const { cart } = useSite();
   const shippingRule = shippingFor(goods);
   const wcShipping = cart.needsShipping && cart.shipping > 0 ? money(cart.shipping) : null;
   const shipping = wcShipping || shippingRule;
-  const items = cart.subtotal;
+  const items = subtotal + saved + memberSaved;
   const coupons = cart.coupons || [];
   const fees = cart.fees || [];
-  const total = cart.total;
+  const offers = cart.items.reduce((sum, item) => sum + (item.lineSubtotal ?? item.lineTotal), 0) - subtotal;
+  const total = Math.max(0, Math.round((cart.total - offers) * 100) / 100);
   return (
     <section aria-labelledby="summary-heading" className="page-card lg:sticky lg:top-24">
       <h2 id="summary-heading" className="font-display text-xl font-bold tracking-[-0.03em]">
@@ -50,10 +51,22 @@ export default function OrderSummary({
         </ul>
       )}
       <dl className="mt-5 space-y-2.5 border-t border-ink/10 pt-4 text-[14.5px]">
-        {(coupons.length > 0 || fees.length > 0) && (
+        {(saved > 0.004 || memberSaved > 0 || coupons.length > 0 || fees.length > 0) && (
           <div className="flex justify-between gap-4 text-muted">
             <dt>Items</dt>
             <dd className="tnum">{money(items)}</dd>
+          </div>
+        )}
+        {saved > 0.004 && (
+          <div className="flex justify-between gap-4 font-semibold text-blue-deep">
+            <dt>Volume savings</dt>
+            <dd className="tnum">−{money(saved)}</dd>
+          </div>
+        )}
+        {memberSaved > 0 && (
+          <div className="flex justify-between gap-4 font-semibold text-blue-deep">
+            <dt>Member discount (20%)</dt>
+            <dd className="tnum">−{money(memberSaved)}</dd>
           </div>
         )}
         {coupons.map((coupon) => (

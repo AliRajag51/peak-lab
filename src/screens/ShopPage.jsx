@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
-import { products, newArrivals, kitSaving } from "../data/products";
+import { products, newArrivals } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import { PageHead } from "../components/PageKit";
 import { searchProducts } from "../data/search";
@@ -50,8 +50,8 @@ export default function ShopPage() {
   return (
     <>
       <PageHead title="Shop research peptides">
-        Third-party tested vials, blends and atomizers.
-        {kitSaving > 0 && ` Buy a 10-vial kit and save up to ${kitSaving}%.`}
+        Third-party tested vials, blends and atomizers. Buy 10 or more of any vial
+        and save 40%.
       </PageHead>
       <section className="wrap py-8 md:py-10" aria-label="Products">
         <div className="flex flex-wrap items-center justify-between gap-4">

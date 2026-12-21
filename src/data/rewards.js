@@ -1,14 +1,16 @@
-// Order rewards, by product total, as Peak Lab's WordPress Shipping Policy page
-// states them (/shipping-delivery-policy/): free standard shipping from $200 and
-// free 2-Day Air from $300. The $200 step is replaced by WooCommerce's own
-// free-shipping rule when the server can read it. WooCommerce still prices the
-// shipping in the cart and at checkout; these steps only drive the meter.
+// Order rewards, by the product total after volume pricing. The client's round-2
+// notes add the $450 and $800 steps to the $200 free shipping. The $200 step is
+// replaced by WooCommerce's own free-shipping rule when the server can read it.
+// The $450 and $800 steps are STOREFRONT ONLY: WooCommerce does not have them yet
+// (see pricing.js).
 export let REWARDS = [
-  { at: 200, key: "shipping", title: "free standard shipping", label: "Free shipping" },
-  { at: 300, key: "two-day", title: "free 2-Day Air", label: "Free 2-Day Air" },
+  { at: 200, key: "shipping", title: "free 2-Day shipping", label: "Free shipping" },
+  { at: 450, key: "bac", title: "a free 30 mL BAC water", label: "Free 30 mL BAC" },
+  { at: 800, key: "next-day", title: "free next business day shipping", label: "Free next-day" },
 ];
 
 export let FREE_SHIPPING = REWARDS[0].at;
+export const FREE_GIFT = { product: "bac-water", size: "30 ml", at: 450 };
 
 /**
  * WooCommerce's free-shipping threshold (NVM /shipping-rule, read on the
@@ -25,10 +27,10 @@ export const earned = (goods) => REWARDS.filter((reward) => goods >= reward.at);
 export const nextReward = (goods) => REWARDS.find((reward) => goods < reward.at) || null;
 
 export const shippingFor = (goods) =>
-  goods >= (REWARDS.find((reward) => reward.key === "two-day")?.at ?? Infinity)
-    ? "Free 2-Day Air"
+  goods >= (REWARDS.find((reward) => reward.key === "next-day")?.at ?? Infinity)
+    ? "Free next business day"
     : goods >= FREE_SHIPPING
-      ? "Free standard"
+      ? "Free 2-Day"
       : null;
 
 // How far along the meter is. Each step takes an equal share of the track,

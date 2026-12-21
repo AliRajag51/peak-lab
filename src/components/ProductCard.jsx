@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Eye, Check } from "lucide-react";
 import { useSite } from "../SiteContext";
-import { money, kitFor, kitOff } from "../data/products";
+import { money } from "../data/products";
+import { hasVolume } from "../data/pricing";
 import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
 
 // Products with many sizes show the first few; the product page has them all.
@@ -13,7 +14,6 @@ export default function ProductCard({ product, index = 0, still = false }) {
   const [added, setAdded] = useState(false);
 
   const variant = product.sizes[sizeIndex];
-  const kit = kitFor(product);
   const more = product.sizes.length - SHOWN;
 
   const addToCart = () => {
@@ -120,9 +120,9 @@ export default function ProductCard({ product, index = 0, still = false }) {
                 </span>
               </span>
               <WasPrice variant={variant} className="text-[13px]" />
-              {kit && (
-                <a href={kit.url} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
-                  {kitOff(kit) > 0 ? `10-vial kit, ${kitOff(kit)}% off` : "10-vial kit available"}
+              {hasVolume(product) && (
+                <a href={`${product.url}?qty=10`} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
+                  Buy 10+, save 40%
                 </a>
               )}
             </div>

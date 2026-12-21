@@ -11,11 +11,13 @@
 
 import { registerCompounds, certificates, setCoaLibrary } from "./certificates";
 import { BESTSELLER_SLUGS, HERO_SLUGS, KIT_SLUGS } from "./merchandising";
-import { PRESENTATION } from "./presentation";
+import { PRESENTATION, money } from "./presentation";
 import { setShippingRule } from "./rewards";
 import { setReviewSummary } from "./reviews";
+import { memberPrices } from "./member";
 
 export { money, price, COA_LIBRARY } from "./presentation";
+export { memberPrice } from "./member";
 
 export let products = [];
 export let bestsellers = [];
@@ -68,7 +70,7 @@ export function setCatalog(catalog) {
       const card = cards.get(p.id);
       return card ? { ...p, image: card, sizes: p.sizes.map((s) => ({ ...s, image: card })) } : p;
     });
-  products = all.filter((p) => p.category !== "membership");
+  products = all.filter((p) => p.category !== "membership").map((p) => ({ ...p, member: memberLabel(p) }));
   // WooCommerce's best sellers (by total sales) when the live read included them;
   // otherwise the merchandising list.
   const popular = (catalog.popular || [])
@@ -92,6 +94,13 @@ export function setCatalog(catalog) {
       products.find((p) => p.compound === certificate.compound);
     if (main) certificate.product = main.id;
   }
+}
+
+// "Member price" as WordPress shows it: 20% off, or the range across the sizes.
+function memberLabel(product) {
+  const range = memberPrices(product.sizes);
+  if (!range) return null;
+  return range[0] === range[1] ? money(range[0]) : `${money(range[0])}–${money(range[1])}`;
 }
 
 // The hero stage needs a transparent cut-out; fall back to the product photo.

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useSite } from "../SiteContext";
-import { products, money, price } from "../data/products";
+import { products, money, price, memberPrice } from "../data/products";
 
 export default function Explorer() {
   const { add } = useSite();
@@ -19,7 +19,7 @@ export default function Explorer() {
     ["Laboratory", product.lab],
     ["Form", product.form],
     ["Storage", product.storage],
-    ...(product.member ? [["Member price", product.member]] : []),
+    ["Member price", variant?.price > 0 && money(memberPrice(variant.price))],
   ].filter(([, value]) => value);
   return (
     <section
