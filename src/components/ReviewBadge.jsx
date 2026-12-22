@@ -35,6 +35,9 @@ function Stars({ size = 15 }) {
   );
 }
 
+// The store's own page on WiserReview, where the home page badge goes (Jesse, 23 Dec 2026).
+const REVIEWS_URL = "https://rating.wiserreview.com/store/peaklabpeptides-com";
+
 export default function ReviewBadge() {
   const [index, setIndex] = useState(0);
 
@@ -52,9 +55,11 @@ export default function ReviewBadge() {
 
   return (
     <a
-      href="/reviews"
+      href={REVIEWS_URL}
+      target="_blank"
+      rel="noopener noreferrer"
       className="review-badge"
-      aria-label={`Rated ${RATING} out of 5 from ${COUNT} verified reviews. Read the reviews.`}
+      aria-label={`Rated ${RATING} out of 5 from ${COUNT} verified reviews. Read the reviews on WiserReview (opens in a new tab).`}
     >
       <span className="review-score">
         <span className="font-display text-[30px] font-bold leading-none tracking-[-0.04em] text-ink">

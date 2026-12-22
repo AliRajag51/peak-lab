@@ -92,7 +92,7 @@ export function VolumePicker({ product, variant, quantity, onChange }) {
           <strong>{tier.label}</strong>
           <span className="tier-saving">{tier.saving || "Sale price"}</span>
           <span className="tier-each tnum">
-            {money(lineTotal(product, variant.price, tier.min) / tier.min)} each
+            <b>{money(lineTotal(product, variant.price, tier.min) / tier.min)}</b> each
           </span>
         </button>
       ))}
