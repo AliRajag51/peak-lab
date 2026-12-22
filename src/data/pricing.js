@@ -1,9 +1,9 @@
 // Volume pricing the client asked for: a tier holds from its `min` until the next
 // one begins, and a free vial is spread across the line.
 //
-// STOREFRONT ONLY (owner decision, 2026-12-21). WooCommerce does not have these
-// tiers yet, so its checkout would charge more than the cart shows. Set the same
-// rules up in WooCommerce before the checkout button is opened.
+// WooCommerce charges the same tiers (Peak Lab Deals). These are for product pages
+// and cards, before anything is in the cart; the cart shows WooCommerce's own
+// amounts (see line-price.js).
 export const TIERS = [
   { min: 1, percent: 0, free: 0, label: "1 vial", saving: "", flag: "" },
   { min: 3, percent: 15, free: 0, label: "3 vials", saving: "15% off", flag: "Most popular" },
