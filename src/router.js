@@ -20,6 +20,25 @@ export function navigate(to) {
   window.dispatchEvent(new Event(CHANGE));
 }
 
+// A click shows at once (the pressed link, a closing panel, the loading bar), and
+// the new page is built in the next frame: building it takes long enough on a
+// slower computer that the click felt dead.
+let leaving = 0;
+export function follow(to) {
+  const turn = ++leaving;
+  document.documentElement.classList.add("is-leaving");
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      if (turn !== leaving) return; // another link was pressed meanwhile
+      try {
+        navigate(to);
+      } finally {
+        requestAnimationFrame(() => document.documentElement.classList.remove("is-leaving"));
+      }
+    }),
+  );
+}
+
 // Current path. Also turns clicks on ordinary <a href="/..."> links into
 // in-app navigation, so components can keep using plain anchors.
 export function usePath() {
@@ -45,7 +64,7 @@ export function usePath() {
       // native WooCommerce checkout, /api/* are server routes.
       if (SERVER_PATHS.test(link.getAttribute("href"))) return;
       event.preventDefault();
-      navigate(link.getAttribute("href"));
+      follow(link.getAttribute("href"));
     };
     window.addEventListener("popstate", update);
     window.addEventListener(CHANGE, moved);

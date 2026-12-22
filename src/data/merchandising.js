@@ -19,6 +19,15 @@ export const BESTSELLER_SLUGS = [
   "nad-peptide",
 ];
 
+// Devin, 22 Dec 2026: not shown among the home page's bestsellers (still in the shop and search).
+export const HOME_HIDDEN_SLUGS = ["hgh-191aa"];
+
+// Devin, 22 Dec 2026: one BAC water. The separate 30 mL product is left out of the
+// storefront; its address and carts that hold it lead to the 3 / 10 / 30 mL product.
+export const REPLACED_SLUGS = {
+  "bacteriostatic-water-with-9-benzyl-alcohol-30ml": "bacteriostatic-water",
+};
+
 // Hero lineup: GLP-3 opens in front.
 export const HERO_SLUGS = ["glp-3", "bpc-157", "ghk-cu", "mots-c-10mg"];
 

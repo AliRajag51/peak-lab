@@ -1,5 +1,6 @@
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 import { nvmPathAliases, oldLinkRedirects } from "./src/old-links.js";
+import { REPLACED_SLUGS } from "./src/data/merchandising.js";
 
 /** @type {import("next").NextConfig} */
 // Owner, 22 Dec 2026: the Vercel address (peak-lab-six.vercel.app) opens the same page on www, and the
@@ -7,7 +8,11 @@ import { nvmPathAliases, oldLinkRedirects } from "./src/old-links.js";
 function siteRedirects() {
   const site = (process.env.SITE_URL || "").replace(/\/$/, "");
   const wordpress = (process.env.WOOCOMMERCE_URL || "").replace(/\/$/, "");
-  const list = [];
+  const list = Object.entries(REPLACED_SLUGS).map(([slug, by]) => ({
+    source: `/product/${slug}`,
+    destination: `/product/${by}`,
+    permanent: false,
+  }));
   if (wordpress) {
     for (const source of ["/wp-admin", "/wp-admin/:rest*", "/wp-login.php"]) {
       list.push({ source, destination: `${wordpress}${source}`, permanent: false });

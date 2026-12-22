@@ -10,7 +10,7 @@
  */
 
 import { registerCompounds, certificates, setCoaLibrary } from "./certificates";
-import { BESTSELLER_SLUGS, HERO_SLUGS, KIT_SLUGS } from "./merchandising";
+import { BESTSELLER_SLUGS, HERO_SLUGS, HOME_HIDDEN_SLUGS, KIT_SLUGS } from "./merchandising";
 import { PRESENTATION, money } from "./presentation";
 import { setShippingRule } from "./rewards";
 import { setReviewSummary } from "./reviews";
@@ -21,6 +21,7 @@ export { memberPrice } from "./member";
 
 export let products = [];
 export let bestsellers = [];
+export let homeBestsellers = [];
 export let newArrivals = [];
 export let kitProducts = [];
 export let heroProducts = [];
@@ -75,9 +76,10 @@ export function setCatalog(catalog) {
   // otherwise the merchandising list.
   const popular = (catalog.popular || [])
     .map((wcId) => products.find((p) => p.wcId === wcId))
-    .filter((p) => p && p.sizes?.length)
-    .slice(0, BESTSELLER_SLUGS.length);
-  bestsellers = popular.length >= 4 ? popular : pick(products, BESTSELLER_SLUGS);
+    .filter((p) => p && p.sizes?.length);
+  const ranked = popular.length >= 4 ? popular : pick(products, BESTSELLER_SLUGS);
+  bestsellers = ranked.slice(0, BESTSELLER_SLUGS.length);
+  homeBestsellers = ranked.filter((p) => !HOME_HIDDEN_SLUGS.includes(p.id)).slice(0, BESTSELLER_SLUGS.length);
   heroProducts = pick(products, HERO_SLUGS).map(withDesignVial);
   kitProducts = pick(products, KIT_SLUGS);
   newArrivals = products.filter((p) => p.wcCategories?.includes("new-arrivals"));

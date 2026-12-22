@@ -215,7 +215,7 @@ export default function Explorer() {
                   </div>
                   <button
                     type="button"
-                    className="btn btn-white !h-12 magnetic"
+                    className="btn btn-white !h-12"
                     id="xAdd"
                     onClick={() => add(product.id, variant.size, quantity)}
                     disabled={adding.includes(product.id)}

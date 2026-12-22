@@ -12,7 +12,7 @@ import { certificates, setCoaLibrary } from "../../data/certificates";
 import { getCoaLibrary } from "../coa/library";
 import { getShippingRule } from "./shipping-rule";
 import { getReviewSummary } from "../reviews/wiser";
-import { LOCAL_ALIASES } from "../../data/merchandising";
+import { LOCAL_ALIASES, REPLACED_SLUGS } from "../../data/merchandising";
 
 /*
  * The catalogue, read from the live WooCommerce Store API (WOOCOMMERCE_URL)
@@ -202,6 +202,7 @@ function shape(raw, coa) {
   const { products, legacy } = mapCatalog(raw, {
     localProducts: PRESENTATION,
     aliases: LOCAL_ALIASES,
+    replaced: REPLACED_SLUGS,
     certificates,
   });
   // The COA library travels with the catalogue so the browser shows the same batches.

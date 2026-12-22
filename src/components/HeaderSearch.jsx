@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
-import { navigate } from "../router";
+import { follow } from "../router";
 import { money, price } from "../data/products";
 import { searchProducts } from "../data/search";
 
@@ -17,7 +17,7 @@ export default function HeaderSearch() {
   const input = useRef(null);
   const panel = useRef(null);
 
-  const results = query.trim() ? searchProducts(query) : [];
+  const results = useMemo(() => (query.trim() ? searchProducts(query) : []), [query]);
   const shown = results.slice(0, SHOWN);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function HeaderSearch() {
   const go = (to) => {
     setOpen(false);
     setQuery("");
-    navigate(to);
+    follow(to);
   };
 
   const submit = (event) => {

@@ -190,8 +190,12 @@ function certificateFor(compound, active) {
  * snapshot: { products, variations }   (raw Store API objects)
  * options:  { localProducts, aliases, certificates }
  */
-export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certificates = [] } = {}) {
-  const wcProducts = (snapshot.products || []).filter((p) => ["simple", "variable"].includes(p.type));
+export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certificates = [], replaced = {} } = {}) {
+  const sold = (snapshot.products || []).filter((p) => ["simple", "variable"].includes(p.type));
+  // A product another one stands in for is left out, but only while that other one is there.
+  const live = new Set(sold.map((p) => p.slug));
+  const gone = Object.entries(replaced).filter(([slug, by]) => live.has(slug) && live.has(by));
+  const wcProducts = sold.filter((p) => !gone.some(([slug]) => slug === p.slug));
   const byParent = new Map();
   for (const variation of snapshot.variations || []) {
     const list = byParent.get(variation.parent) || [];
@@ -260,5 +264,6 @@ export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certifi
     };
   });
 
+  for (const [slug, by] of Object.entries(replaced)) if (live.has(by)) legacy[slug] = by;
   return { products: all, legacy };
 }

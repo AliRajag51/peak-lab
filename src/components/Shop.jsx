@@ -1,6 +1,6 @@
 import React from "react";
 import ProductCard from "./ProductCard";
-import { bestsellers } from "../data/products";
+import { homeBestsellers } from "../data/products";
 
 export default function Shop(props) {
   return (
@@ -17,7 +17,7 @@ export default function Shop(props) {
           className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-[15px]"
           id="grid"
         >
-          {bestsellers.map((product, index) => (
+          {homeBestsellers.map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </ul>

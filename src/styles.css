@@ -96,6 +96,24 @@ body {
 }
 
 /* Buttons */
+/* Tailwind 4 leaves the arrow on buttons; every control that can be pressed shows the hand. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+/* A link was pressed: the bar at the top runs until the page is there (src/router.js). */
+.is-leaving,
+.is-leaving * {
+  cursor: progress;
+}
+.is-leaving .progress {
+  transform: scaleX(0.7) !important;
+}
+
 .btn {
   position: relative;
   isolation: isolate;
@@ -110,12 +128,12 @@ body {
   font-size: 14px;
   white-space: nowrap;
   transition:
-    transform 300ms var(--ease),
-    background-color 300ms,
-    color 300ms,
-    box-shadow 300ms,
-    border-color 300ms,
-    opacity 300ms;
+    transform 140ms var(--ease),
+    background-color 140ms,
+    color 140ms,
+    box-shadow 140ms,
+    border-color 140ms,
+    opacity 140ms;
 }
 
 .btn:active:not(:disabled) {
@@ -136,7 +154,7 @@ body {
   z-index: -1;
   background: #008fc5;
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity 140ms ease;
 }
 
 .btn-ink:hover::before {
@@ -163,7 +181,7 @@ body {
   background: linear-gradient(135deg, #00b5ed, #0095ce);
   transform: scaleY(0);
   transform-origin: bottom;
-  transition: transform 300ms ease-out;
+  transition: transform 140ms ease-out;
 }
 
 .btn-line:hover {
