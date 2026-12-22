@@ -22,13 +22,11 @@ export function storeUrl() {
 }
 
 /*
- * The checkout handoff (NVM /handoff-code) only accepts a storefront WordPress
- * knows about: NVM's Frontend URL setting, or NVM_BRIDGE_DEV_ORIGINS in
- * wp-config for localhost. Neither is changed in this phase, so against the
- * live store checkout opens at go-live. A non-production WordPress that has
- * been configured for it may use the handoff.
+ * The checkout handoff (NVM /handoff-code). Against the live store it opens
+ * with the go-live switch LIVE_CHECKOUT=on (production-guard.js). NVM must also
+ * know this storefront's address (its Frontend URL setting on WordPress).
  */
 export function checkoutHandoffAvailable() {
   const backend = sessionBackend();
-  return backend.ok && !backend.production;
+  return backend.ok && (!backend.production || liveCheckoutAllowed());
 }
