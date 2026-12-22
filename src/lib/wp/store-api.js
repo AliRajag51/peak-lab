@@ -258,7 +258,12 @@ export async function catalogRead(path, { revalidate, tags, timeoutMs = 45_000 }
     error.code = "catalog_http_error";
     throw error;
   }
-  return { data: await res.json(), totalPages: Number(res.headers.get("x-wp-totalpages")) || 1, ms };
+  return {
+    data: await res.json(),
+    totalPages: Number(res.headers.get("x-wp-totalpages")) || 1,
+    total: Number.parseInt(res.headers.get("x-wp-total"), 10),
+    ms,
+  };
 }
 
 /** A public JSON endpoint on CATALOG_URL (guard: listed public paths only), cached by Next. */

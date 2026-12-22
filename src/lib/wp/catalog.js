@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { catalogRead } from "./store-api";
+import { readAllPages } from "../catalog/pages";
 import { storeUrl } from "./backend";
 import { parseQuietHours, refreshDue } from "../catalog/refresh-policy";
 import { mapCatalog } from "../catalog/map";
@@ -76,19 +77,19 @@ function slowError(path, ms) {
   return Object.assign(new Error(`Store API took ${ms} ms for ${path.split("?")[0]}`), { code: "catalog_slow" });
 }
 
-async function allPages(query) {
-  const rows = [];
-  // Sequential on purpose: one request at a time keeps load on WordPress low.
-  for (let page = 1; page <= 10; page += 1) {
-    const path = `/products?${query}&per_page=100&page=${page}`;
-    const { data, totalPages, ms } = await catalogRead(path, { revalidate: REVALIDATE, tags: [CATALOG_TAG] });
-    // A slow answer means a busy store: stop here, do not ask for the next page.
-    if (ms > SLOW_MS) throw slowError(path, ms);
-    if (!Array.isArray(data)) break;
-    rows.push(...data);
-    if (page >= totalPages || data.length < 100) break;
-  }
-  return rows;
+// One request at a time on purpose (low load on WordPress). Every product is accounted for: see pages.js.
+function allPages(query) {
+  const stamp = Date.now();
+  return readAllPages(
+    async (page, again) => {
+      const path = `/products?${query}&per_page=100&page=${page}${again ? `&again=${stamp}` : ""}`;
+      const answer = await catalogRead(path, { revalidate: REVALIDATE, tags: [CATALOG_TAG] });
+      // A slow answer means a busy store: stop here, do not ask for the next page.
+      if (answer.ms > SLOW_MS) throw slowError(path, answer.ms);
+      return answer;
+    },
+    (count) => console.warn(`[catalog] the pages did not add up (${count} different rows): reading them again`),
+  );
 }
 
 // Best-selling product ids, WooCommerce's own order (total sales): one small GET.
