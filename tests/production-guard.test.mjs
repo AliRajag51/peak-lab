@@ -56,6 +56,10 @@ test("with ALLOW_LIVE_SESSIONS=on: Store API cart routes are allowed, checkout a
     blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/checkout`, { kind: "store", method: "POST", token: "t" }));
     blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/batch`, { kind: "store", method: "POST", token: "t" }));
     blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart`, { kind: "store", method: "DELETE", token: "t" }));
+    // Emptying the cart is the one delete allowed.
+    assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart/items`, { kind: "store", method: "DELETE", token: "t" });
+    blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart/items/abc`, { kind: "store", method: "DELETE", token: "t" }));
+    blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart/coupons`, { kind: "store", method: "DELETE", token: "t" }));
     blocked(() => assertAllowed(`${LIVE}/wp-json/wc/v3/orders`, { kind: "store" }));
   });
 });

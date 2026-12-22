@@ -15,13 +15,15 @@
  *
  *  Only with ALLOW_LIVE_SESSIONS=on (owner accepts real customer accounts and
  *  normal WooCommerce cart sessions, exactly like the WordPress site itself):
- *    - Store API cart routes (GET/POST /wp-json/wc/store/v1/cart…), never
+ *    - Store API cart routes (GET/POST /wp-json/wc/store/v1/cart…, and DELETE
+ *      /cart/items to empty the cart), never
  *      /checkout: orders are placed only on WooCommerce's own checkout page.
  *    - NVM Headless Core account routes listed in LIVE_BRIDGE_ROUTES.
  *
  *  Never allowed against production, whatever the switch says:
  *    - Store API /checkout (would place orders), batch and anything else.
- *    - NVM handoff-code / confirm-handoff / redeem-code / redeem-auth: these
+ *    - Without LIVE_CHECKOUT=on (go-live switch): NVM handoff-code / confirm-handoff /
+ *      redeem-code / redeem-auth and the contact relay. With it they are allowed. Before that: these
  *      need a WordPress setting (Frontend URL or NVM_BRIDGE_DEV_ORIGINS) that
  *      is not changed in this phase. Checkout opens at go-live.
  *    - Any other NVM route (contact relay, downloads, payment methods, …).
@@ -45,6 +47,13 @@ export function isProductionUrl(url) {
     return true;
   }
 }
+
+/** Go-live switch (owner, 22 Dec 2026): checkout hand-off to WooCommerce and the contact relay on the live store. */
+export function liveCheckoutAllowed() {
+  return String(process.env.LIVE_CHECKOUT || "").trim().toLowerCase() === "on";
+}
+// The NVM routes the hand-off and the contact form use; allowed on production only with LIVE_CHECKOUT=on.
+export const LIVE_CHECKOUT_ROUTES = new Set(["handoff-code", "confirm-handoff", "redeem-code", "redeem-auth", "contact"]);
 
 /** Owner switch: real carts and customer accounts on the live store. */
 export function liveSessionsAllowed() {
@@ -132,8 +141,11 @@ export function assertAllowed(url, { kind, method = "GET", token = null, credent
   }
 
   if (kind === "store" && ["GET", "POST"].includes(method) && STORE_CART.test(pathname)) return;
+  // Emptying the cart is DELETE /cart/items (the Store API's own route); nothing else may be deleted.
+  if (kind === "store" && method === "DELETE" && /^\/wp-json\/wc\/store\/v1\/cart\/items\/?$/.test(pathname)) return;
   if (kind === "store" && method === "GET" && PUBLIC_CATALOGUE.test(pathname + search)) return;
   if (kind === "bridge" && method === "POST" && LIVE_BRIDGE_ROUTES.has(bridgeRoute(pathname))) return;
+  if (kind === "bridge" && method === "POST" && liveCheckoutAllowed() && LIVE_CHECKOUT_ROUTES.has(bridgeRoute(pathname))) return;
   if (
     kind === "companion" && method === "POST" && process.env.COMPANION_INSTALLED === "on" &&
     LIVE_COMPANION_ROUTES.has(companionRoute(pathname))

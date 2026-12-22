@@ -1,5 +1,5 @@
 import "server-only";
-import { isProductionUrl, liveSessionsAllowed } from "./production-guard";
+import { isProductionUrl, liveCheckoutAllowed, liveSessionsAllowed } from "./production-guard";
 
 /*
  * Is the WooCommerce backend connected for session work (cart, account)?
