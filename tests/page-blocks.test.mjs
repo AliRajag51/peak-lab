@@ -21,7 +21,7 @@ test("entities are decoded", () => {
 
 test("every saved WordPress policy page converts to non-empty blocks", () => {
   const saved = JSON.parse(readFileSync(new URL("../fixtures/wp-pages/policies.json", import.meta.url), "utf8"));
-  assert.equal(saved.pages.length, 8);
+  assert.equal(saved.pages.length, 9); // the eight policies and Peptide Purity Testing (quality)
   for (const page of saved.pages) {
     const blocks = pageBlocks(page.content);
     assert.ok(blocks.length > 3, page.slug);

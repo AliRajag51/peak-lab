@@ -1,0 +1,47 @@
+[
+ {
+  "h2": "How We Test Every Batch"
+ },
+ {
+  "p": "At Peak Lab Peptides, every research peptide is independently verified for purity and identity before it ships. Our peptide purity testing process uses two complementary analytical methods: High-Performance Liquid Chromatography (HPLC) and mass spectrometry (MS)."
+ },
+ {
+  "h2": "HPLC Purity Verification"
+ },
+ {
+  "p": "HPLC is the established standard for peptide purity verification in research settings (see methodology). A sample from each batch is injected into an HPLC system, separated by its chemical components, and measured against total peak area. The result is a purity percentage. All Peak Lab batches must meet a minimum threshold of 99%+ purity. Most batches exceed 99.5%."
+ },
+ {
+  "h2": "Mass Spectrometry Identity Confirmation"
+ },
+ {
+  "p": "Mass spectrometry confirms the molecular weight and fragmentation pattern of each peptide, verifying that the correct amino acid sequence was synthesized. HPLC tells us how pure a batch is. Mass spectrometry tells us what it is."
+ },
+ {
+  "h2": "Third-Party Independent Testing"
+ },
+ {
+  "p": "All testing is conducted by independent USA-based laboratories — not in-house. This ensures objectivity and gives researchers confidence that results are not self-reported."
+ },
+ {
+  "h2": "Certificate of Analysis"
+ },
+ {
+  "p": "Every order includes a batch-specific Certificate of Analysis (COA) documenting HPLC purity percentage, mass spectrometry identity confirmation, lot number, and testing date. COAs can also be viewed on our [Certificate of Analysis page](/certificate-of-analysis/)."
+ },
+ {
+  "h2": "Our Purity Guarantee"
+ },
+ {
+  "p": "If independent third-party testing at a licensed facility shows results below labeled purity, we refund the product cost and reasonable testing fees. No questions asked."
+ },
+ {
+  "h2": "Storage and Handling Standards"
+ },
+ {
+  "p": "All lyophilized peptides are stored at -20°C prior to shipping. Cold-chain handling protocols are followed to preserve stability during transit."
+ },
+ {
+  "p": "All products are supplied for in vitro laboratory research use only. Not for human or veterinary use."
+ }
+]

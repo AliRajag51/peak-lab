@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   CalendarDays,
   Crown,
+  FlaskConical,
   FileText,
   Handshake,
   LockKeyhole,
@@ -25,6 +26,7 @@ const files = {
   "../data/policies/guarantee.json": () => import("../data/policies/guarantee.json").then((m) => m.default),
   "../data/policies/lifetime-membership.json": () => import("../data/policies/lifetime-membership.json").then((m) => m.default),
   "../data/policies/privacy.json": () => import("../data/policies/privacy.json").then((m) => m.default),
+  "../data/policies/quality.json": () => import("../data/policies/quality.json").then((m) => m.default),
   "../data/policies/refunds.json": () => import("../data/policies/refunds.json").then((m) => m.default),
   "../data/policies/shipping.json": () => import("../data/policies/shipping.json").then((m) => m.default),
   "../data/policies/terms.json": () => import("../data/policies/terms.json").then((m) => m.default),
@@ -40,6 +42,7 @@ const PAGES = {
   guarantee: ["Purity Guarantee", "Guarantee", BadgeCheck],
   "affiliate-terms": ["Affiliate Terms and Conditions", "Affiliates", Handshake],
   "lifetime-membership": ["Peak Lab Peptides Lifetime Membership", null, Crown],
+  quality: ["Peptide Purity Testing", null, FlaskConical],
 };
 
 export const POLICIES = Object.fromEntries(
@@ -48,12 +51,19 @@ export const POLICIES = Object.fromEntries(
 
 const anchor = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// WordPress addresses inside the text, as this site's pages.
+const SITE_PATHS = {
+  "/certificate-of-analysis/": "/coa", "/contact-us/": "/contact", "/my-account/": "/account", "/terms-of-use/": "/terms",
+  "/privacy-policy-2/": "/privacy", "/refund_returns/": "/refunds", "/shipping-delivery-policy/": "/shipping", "/members/": "/membership",
+};
+const sitePath = (path) => SITE_PATHS[path.endsWith("/") ? path : `${path}/`] || path;
+
 // Turns the support address and [text](/path) into links.
 const linked = (text) =>
   text.split(/(support@peaklabpeptides\.com|\[[^\]]+\]\(\/[^)]*\))/).map((part, index) => {
     if (part === EMAIL) return <a key={index} href={`mailto:${EMAIL}`}>{EMAIL}</a>;
     const link = part.match(/^\[([^\]]+)\]\((.*)\)$/);
-    return link ? <a key={index} href={link[2]}>{link[1]}</a> : part;
+    return link ? <a key={index} href={sitePath(link[2])}>{link[1]}</a> : part;
   });
 
 // "Contact Information: name, email" reads better with its label picked out.

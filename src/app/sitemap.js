@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/seo";
 const PAGES = [
   "", "shop", "coa", "verify", "about", "peak-lab-standard", "contact", "wholesale", "affiliates",
   "membership", "rewards", "reviews", "faq", "track-order", "terms", "privacy", "disclaimer", "refunds",
-  "shipping", "guarantee",
+  "shipping", "guarantee", "quality",
 ];
 
 export default async function sitemap() {

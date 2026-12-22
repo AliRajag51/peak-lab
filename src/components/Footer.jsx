@@ -28,6 +28,7 @@ const footerLinks = [
     links: [
       ["About us", "/about"],
       ["Peak Lab Standard", "/peak-lab-standard"],
+      ["Quality & testing", "/quality"],
       ["Purity guarantee", "/guarantee"],
       ["Affiliates", "/affiliates"],
       ["Contact us", "/contact"],

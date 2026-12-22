@@ -21,6 +21,7 @@ export const POLICY_SLUGS = {
   refunds: "refund_returns",
   shipping: "shipping-delivery-policy",
   guarantee: "guarantee",
+  quality: "quality",
   "affiliate-terms": "affiliate-terms-and-conditions",
   "lifetime-membership": "lifetime-membership",
 };
