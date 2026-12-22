@@ -63,8 +63,20 @@ export const NVM_PATH_ALIASES = [
   ["/shipping-returns-policy", "/shipping"],
 ];
 
+// Sign-in addresses WordPress sends people to; here they are all under /account. Always on.
+const SIGN_IN_ALIASES = [
+  { source: "/login", destination: "/account" },
+  { source: "/register", destination: "/account" },
+  // A password-reset link from a WordPress email carries its key.
+  { source: "/lost-password", has: [{ type: "query", key: "key" }], destination: "/account/reset-password" },
+  { source: "/lost-password", destination: "/account/lost-password" },
+];
+
 export function nvmPathAliases() {
-  return NVM_PATH_ALIASES.map(([source, destination]) => ({ source, destination, permanent: false }));
+  return [
+    ...NVM_PATH_ALIASES.map(([source, destination]) => ({ source, destination, permanent: false })),
+    ...SIGN_IN_ALIASES.map((alias) => ({ ...alias, permanent: false })),
+  ];
 }
 
 export function oldLinkRedirects() {

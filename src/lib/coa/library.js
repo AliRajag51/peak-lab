@@ -1,13 +1,14 @@
 import "server-only";
-import { publicPage } from "../wp/store-api";
+import { publicJson } from "../wp/store-api";
 import { parseCoaLibrary } from "./parse-library";
 
 import { storeUrl } from "../wp/backend";
 
 /*
- * The COA library as Peak Lab publishes it: GET /certificate-of-analysis/ on
- * WordPress, anonymously, exactly what a visitor loads (each card's
- * data-report). Cached by Next for COA_REVALIDATE seconds (default 1 h, min
+ * The COA library as Peak Lab publishes it: the content of WordPress's
+ * certificate-of-analysis page (each card's data-report), read anonymously
+ * through the public pages API. The page's own address cannot be used: since
+ * go-live WordPress sends it to this site's /coa. Cached by Next for COA_REVALIDATE seconds (default 1 h, min
  * 1 h) and held in memory for the same time. There is no saved copy: on a
  * failure the last good read in memory is kept, and without one the COA
  * pages show no certificates.
@@ -17,7 +18,7 @@ import { storeUrl } from "../wp/backend";
  */
 
 export const COA_TAG = "coa-library";
-const PATH = "/certificate-of-analysis/";
+const PATH = "/wp-json/wp/v2/pages?slug=certificate-of-analysis&_fields=content";
 const REVALIDATE = Math.max(3600, Number(process.env.COA_REVALIDATE) || 3600);
 let memo = null; // { at, value }
 let failedAt = 0;
@@ -36,8 +37,9 @@ export async function getCoaLibrary() {
   if (now - failedAt < 30 * 60_000) return memo?.value || null;
 
   try {
-    const html = await publicPage(PATH, { revalidate: REVALIDATE, tags: [COA_TAG] });
-    const reports = parseCoaLibrary(html);
+    // WordPress can take 10 to 20 seconds to build this page.
+    const rows = await publicJson(PATH, { revalidate: REVALIDATE, tags: [COA_TAG], timeoutMs: 45_000 });
+    const reports = parseCoaLibrary(rows?.[0]?.content?.rendered || "");
     if (!reports.length) throw Object.assign(new Error("no COA cards on the page"), { code: "coa_page_empty" });
     const value = { source: "live", fetchedAt: new Date().toISOString(), reports };
     memo = { at: now, value };

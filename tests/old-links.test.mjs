@@ -26,3 +26,12 @@ test("every redirect points inside this site", () => {
     assert.match(destination, /^\/[^/]/, destination);
   }
 });
+
+test("sign-in addresses open the account page; a reset link keeps its own page", () => {
+  const all = nvmPathAliases();
+  assert.equal(all.find((r) => r.source === "/login").destination, "/account");
+  assert.equal(all.find((r) => r.source === "/register").destination, "/account");
+  const lost = all.filter((r) => r.source === "/lost-password");
+  assert.deepEqual(lost.map((r) => r.destination), ["/account/reset-password", "/account/lost-password"]);
+  assert.equal(lost[0].has[0].key, "key", "the link with a key is matched first");
+});
