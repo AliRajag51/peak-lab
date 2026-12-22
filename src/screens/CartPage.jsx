@@ -4,6 +4,7 @@ import { useSite } from "../SiteContext";
 import { money } from "../data/products";
 import useCartLines from "../useCartLines";
 import OrderSummary from "../components/OrderSummary";
+import PromoCode from "../components/PromoCode";
 import { trackViewCart } from "../lib/tracking";
 import { CheckoutButton, Stepper } from "../components/ProductBits";
 
@@ -120,7 +121,8 @@ export default function CartPage() {
           )}
         </ul>
         <OrderSummary lines={lines} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved} codes={codes}>
-          <CheckoutButton className="btn btn-ink mt-5 min-h-[48px] w-full" />
+          <PromoCode className="mt-5" />
+          <CheckoutButton className="btn btn-ink mt-4 min-h-[48px] w-full" />
           <a href="/shop" className="btn btn-line mt-2 w-full">Keep shopping</a>
         </OrderSummary>
       </div>

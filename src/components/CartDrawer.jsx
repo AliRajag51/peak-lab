@@ -4,6 +4,7 @@ import { ShoppingBag, X, Minus, Plus, Trash2, Gift, Sparkles, ArrowRight } from 
 import { useSite } from "../SiteContext";
 import { products, bestsellers, money, memberships } from "../data/products";
 import useCartLines from "../useCartLines";
+import PromoCode from "./PromoCode";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
@@ -90,7 +91,6 @@ export default function CartDrawer() {
   const { cart, count, add, change, remove, drawerOpen, setDrawerOpen, pending } = useSite();
   // A friend's $25 (src/lib/referral.js), which WooCommerce takes off once the cart reaches $125.
   const friend = cart.friend;
-  const friendOff = cart.coupons.find((coupon) => coupon.friend)?.discount || 0;
 
   const closeRef = useRef(null);
 
@@ -408,12 +408,6 @@ export default function CartDrawer() {
               )}
             </p>
 
-            {friendOff > 0 && (
-              <p className="mt-2 flex justify-between gap-3 text-sm font-semibold text-blue-deep">
-                <span>Your friend's $25 off</span>
-                <span className="tnum">−{money(friendOff)}</span>
-              </p>
-            )}
             {friend && !friend.applied && !friend.off && !cart.coupons.length && cart.subtotal < friend.minimum && (
               <p className="mt-2 text-xs font-semibold text-blue-deep">
                 Add {money(friend.minimum - cart.subtotal)} more and your friend's $25 comes off.
@@ -421,7 +415,9 @@ export default function CartDrawer() {
             )}
             {friend?.message && <p className="mt-2 text-xs text-muted">{friend.message}</p>}
 
-            <CheckoutButton className="btn btn-ink mt-4 w-full" />
+            <PromoCode className="mt-3" showDiscount />
+
+            <CheckoutButton className="btn btn-ink mt-3 w-full" />
 
             <a href="/cart" className="btn btn-line mt-2 w-full">
               View cart

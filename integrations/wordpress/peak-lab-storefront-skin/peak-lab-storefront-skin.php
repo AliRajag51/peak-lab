@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Storefront Skin
  * Description: WordPress's checkout, thank-you and affiliate pages in the new storefront's design (header, colours, forms). Only the look changes.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires Plugins: woocommerce
  *
  * Switch: option peak_lab_skin_mode = off (default, nothing changes) | preview (only browsers that opened a page with

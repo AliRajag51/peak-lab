@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Headless Companion
  * Description: Read-only REST routes the headless storefront needs for COA batches and Rewards balances.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Requires PHP: 8.0
  *
  * ---------------------------------------------------------------------------
@@ -38,10 +38,82 @@
  * 20% off through plp_is_active_member(), which reads the logged-in user. The
  * storefront's cart requests carry a signed Cart-Token instead, which names the
  * same customer, so for those requests the same 20% is applied here once.
+ *
+ * Order Origin (1.1.0): the one thing written, on a new order only, through
+ * WooCommerce's own order attribution. See plhc_order_origin().
  */
 
 if (!defined('ABSPATH')) {
     exit;
+}
+
+/*
+ * Order Origin. NVM Headless Core stops WooCommerce's own source script while the storefront owns the traffic, unless
+ * a consent cookie Peak Lab does not have is present, so every order came out as "Unknown". The storefront keeps the
+ * shopper's last outside source (src/lib/attribution.js) in the pl_attr cookie, shared across peaklabpeptides.com;
+ * a shopper without one came directly. It is handed to WooCommerce, which saves its usual fields.
+ * After NVM (5), before WooCommerce (10), which skips an order that already has a source. Never stops an order.
+ */
+add_action('woocommerce_checkout_order_created', 'plhc_order_origin', 6);
+
+function plhc_order_origin($order)
+{
+    try {
+        if (!$order instanceof WC_Order || !class_exists('NVM_Headless_Bridge') || !NVM_Headless_Bridge::nextjs_owns_traffic()) {
+            return;
+        }
+        if ('1' === (string) ($_SERVER['HTTP_SEC_GPC'] ?? '')) {
+            return; // Global Privacy Control: not recorded, as on the storefront.
+        }
+        $class = '\\Automattic\\WooCommerce\\Internal\\Orders\\OrderAttributionController';
+        if ('yes' !== get_option('woocommerce_feature_order_attribution_enabled', 'yes') || !class_exists($class)) {
+            return;
+        }
+        $controller = wc_get_container()->get($class);
+        if ($controller->has_attribution($order)) {
+            return;
+        }
+        $raw = $_COOKIE['pl_attr'] ?? '';
+        $fields = array_replace(
+            array_fill_keys($controller->get_field_names(), '(none)'),
+            plhc_origin_fields(is_string($raw) ? $raw : ''),
+            array('user_agent' => sanitize_text_field(wp_unslash((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))))
+        );
+        do_action('woocommerce_order_save_attribution_data', $order, $fields);
+    } catch (\Throwable $e) {
+        if (function_exists('wc_get_logger')) {
+            wc_get_logger()->warning('Order origin not recorded: ' . $e->getMessage(), array('source' => 'peak-lab-headless-companion'));
+        }
+    }
+}
+
+/** The pl_attr cookie as WooCommerce's fields; a missing or damaged one is a direct visit. */
+function plhc_origin_fields(string $raw): array
+{
+    $direct = array('source_type' => 'typein', 'utm_source' => '(direct)');
+    if ('' === $raw || strlen($raw) > 2400 || !preg_match('/\A[A-Za-z0-9_-]+\z/', $raw)) {
+        return $direct;
+    }
+    $json = base64_decode(strtr($raw, '-_', '+/') . str_repeat('=', (4 - strlen($raw) % 4) % 4), true);
+    $data = is_string($json) ? json_decode($json, true, 4) : null;
+    $last = is_array($data) && 1 === ($data['v'] ?? null) ? ($data['l'] ?? $data['f'] ?? null) : null;
+    if (!is_array($last) || !in_array($last['t'] ?? '', array('utm', 'organic', 'referral'), true) || !is_string($last['s'] ?? null) || '' === $last['s']) {
+        return $direct;
+    }
+    $fields = array('source_type' => $last['t']);
+    $names = array('s' => 'utm_source', 'm' => 'utm_medium', 'c' => 'utm_campaign', 'n' => 'utm_content', 'k' => 'utm_term', 'i' => 'utm_id');
+    foreach ($names as $key => $name) {
+        if (isset($last[$key]) && is_string($last[$key]) && '' !== $last[$key]) {
+            $fields[$name] = substr(sanitize_text_field($last[$key]), 0, 120);
+        }
+    }
+    if (is_string($last['r'] ?? null) && preg_match('/\A[a-z0-9.-]{3,120}\z/i', $last['r'])) {
+        $fields['referrer'] = 'https://' . $last['r'] . '/';
+    }
+    if (is_string($last['p'] ?? null) && str_starts_with($last['p'], '/')) {
+        $fields['session_entry'] = esc_url_raw('https://www.peaklabpeptides.com' . $last['p']);
+    }
+    return $fields;
 }
 
 add_action('rest_api_init', static function () {

@@ -498,7 +498,7 @@ body.nvm-skin{background:#fff!important;color:#0a1024;font-family:Inter,system-u
 
 /* ---- coupon ---- */
 .nvm-skin .woocommerce-form-coupon-toggle{margin:0 0 16px}
-.nvm-skin .woocommerce-form-coupon-toggle .woocommerce-info{display:block;margin:0;padding:12px 16px;border:0!important;border-radius:12px;background:#f5f7fb!important;box-shadow:none!important;font-size:14.5px;color:#545c72!important}
+.nvm-skin .woocommerce-form-coupon-toggle .woocommerce-info{display:block!important;margin:0;padding:12px 16px;border:0!important;border-radius:12px;background:#f5f7fb!important;box-shadow:none!important;font-size:14.5px;color:#545c72!important}
 .nvm-skin .woocommerce-form-coupon-toggle .woocommerce-info::before{display:none}
 .nvm-skin .woocommerce-form-coupon-toggle .woocommerce-info a{color:#005cc2!important;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .nvm-skin form.checkout_coupon{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px!important;padding:16px!important;border:1px solid rgba(10,16,36,.1)!important;border-radius:18px!important;background:#fff}
