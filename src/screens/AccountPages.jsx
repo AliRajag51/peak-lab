@@ -168,13 +168,16 @@ function Empty({ icon: Icon, title, text, href, action }) {
 
 /* ---- signed out ---- */
 
-// Social login stays, as the client asked. The headless front end only shows
-// the button; WordPress handles the Google sign-in once the store is live.
+// WordPress's own Google login, which signs this site in on the way back (api/auth/google).
 export function GoogleButton({ label = "Continue with Google" }) {
-  const [note, setNote] = useState(false);
+  const go = () => {
+    // Sent here to sign in for checkout: go on to it afterwards.
+    const checkout = new URLSearchParams(location.search).get("error") === "signin_to_checkout";
+    location.assign(`/api/auth/google?to=${encodeURIComponent(checkout ? "/checkout" : location.pathname)}`);
+  };
   return (
     <div>
-      <button type="button" className="google-btn" onClick={() => setNote(true)}>
+      <button type="button" className="google-btn" onClick={go}>
         <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -183,11 +186,6 @@ export function GoogleButton({ label = "Continue with Google" }) {
         </svg>
         {label}
       </button>
-      {note && (
-        <p role="status" className="mt-2 text-[13.5px] text-muted">
-          Google sign-in connects when the store goes live.
-        </p>
-      )}
     </div>
   );
 }
@@ -213,8 +211,15 @@ function SignIn({ onSignIn }) {
     }),
     onSignIn
   );
+  // Back from a Google sign-in that did not finish.
+  const googleFailed = /^(auth_return|google)/.test(new URLSearchParams(location.search).get("error") || "");
   return (
     <div className="grid gap-6 py-10 lg:grid-cols-2 lg:gap-8 lg:py-14">
+      {googleFailed && (
+        <p role="status" className="preview-note lg:col-span-2">
+          We couldn't sign you in with Google. Try again, or use your email.
+        </p>
+      )}
       <section className="account-card p-5 sm:p-9">
         <h2 className="account-title sm:!text-[32px]">Welcome back.</h2>
         <p className="mt-2 text-muted">Sign in with the email you order with.</p>

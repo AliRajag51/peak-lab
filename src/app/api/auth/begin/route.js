@@ -9,10 +9,10 @@ import {
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
 
 /*
- * A sign-in that happened on the WordPress side (e.g. at checkout) comes back
+ * A sign-in that happened on the WordPress side (Google, or at checkout) comes back
  * here first (ported from Voltera). This sets browser-bound state before
  * WordPress issues the auth code, so a transferred link cannot sign a
- * different browser in. Only an isolated test WordPress is ever used.
+ * different browser in.
  */
 
 const noStore = (res) => {
@@ -40,7 +40,7 @@ export function GET(request) {
   }
 
   if (!target) {
-    // No test WordPress here: nothing to return from. Back to the account page.
+    // Sign-in through WordPress is not open here. Back to the account page.
     const account = new URL("/account", url.origin);
     account.searchParams.set("error", "auth_return_unavailable_locally");
     return noStore(NextResponse.redirect(account, 302));

@@ -12,6 +12,7 @@
  *  - these stay on WordPress: checkout, order received and order pay (the router's rules), the affiliate sign-up,
  *    panel (login and dashboard) and terms, the Peak Lab Credit claim, the ebook, shipment tracking links, thank-you
  *    pages, previews, logins, admin and anything that is not a person opening a page
+ *  - the storefront's own server is let through: it builds its COA list from the certificate-of-analysis page
  *  - the address's own parameters come along (affiliate refs, Google Ads and Omnisend click ids, utm tags)
  *  - 302, not 301: switching the setting off brings visitors back at once
  */
@@ -43,10 +44,10 @@ function pl_redirect_pages() {
 		'members'                         => '/membership',
 		'subscription-plan'               => '/membership',
 		'member-area'                     => '/account',
-		'member-login'                    => '/login',
+		'member-login'                    => '/account',
 		'member-tos-page'                 => '/terms',
-		'lost-password'                   => '/lost-password',
-		'register'                        => '/register',
+		'lost-password'                   => '/account/lost-password',
+		'register'                        => '/account',
 		'order'                           => '/track-order',
 		'track-order'                     => '/track-order',
 		'peak-lab-rewards'                => '/rewards',
@@ -68,7 +69,7 @@ function pl_redirect_pages() {
 
 function pl_redirect_account() {
 	if ( is_wc_endpoint_url( 'lost-password' ) ) {
-		return '/lost-password';
+		return isset( $_GET['key'] ) ? '/account/reset-password' : '/account/lost-password'; // phpcs:ignore WordPress.Security.NonceVerification
 	}
 	foreach ( array( 'orders' => 'orders', 'view-order' => 'orders', 'edit-address' => 'addresses', 'edit-account' => 'details' ) as $endpoint => $screen ) {
 		if ( is_wc_endpoint_url( $endpoint ) ) {
@@ -163,6 +164,14 @@ add_action(
 		}
 		if ( class_exists( 'NVM_Storefront_Router' ) ) {
 			remove_action( 'template_redirect', array( 'NVM_Storefront_Router', 'route_customer_request' ), 4 );
+		}
+
+		// the storefront's server reading a public page (src/lib/wp/store-api.js USER_AGENT); never cached, so a
+		// visitor is not handed this copy instead of the redirect
+		if ( 0 === strpos( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 'PeakLabStorefront/' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
+			nocache_headers();
+			return;
 		}
 
 		// only a person opening a page: no form posts, previews, feeds, keyed server calls or gateway callbacks

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { sessionBackend } from "./backend";
+import { checkoutHandoffAvailable, sessionBackend } from "./backend";
 
 /*
  * Return-from-WordPress sign-in (ported from Voltera src/lib/wp/auth-return.js,
@@ -9,9 +9,9 @@ import { sessionBackend } from "./backend";
  * an intent; we bind a random state to this browser, WordPress issues a
  * single-use code, and /api/auth/callback redeems it via the bridge.
  *
- * Peak Lab difference: the WordPress address comes from sessionBackend(), which
- * only ever returns an isolated test WordPress, never peaklabpeptides.com
- * (CLAUDE.md §6.0). Without one, nothing is redirected anywhere.
+ * "Continue with Google" (/api/auth/google) uses the same return: WordPress's own
+ * Google login, then /api/auth/begin. Against the live store both open with the
+ * go-live switch LIVE_CHECKOUT=on, like the checkout handoff (backend.js).
  */
 
 export const AUTH_STATE_COOKIE = "nvm_auth_state";
@@ -38,12 +38,10 @@ export function matchingAuthState(incoming, held) {
   return timingSafeEqual(Buffer.from(incoming, "hex"), Buffer.from(held, "hex"));
 }
 
-/* The WordPress URL that issues the code, or null when no test WordPress is configured. */
-export function authReturnTarget(intent, state, frontend) {
-  const backend = sessionBackend();
-  // Same WordPress setting as the checkout handoff: waits for go-live on the live store.
-  if (!backend.ok || backend.production) return null;
-  const target = new URL(`${backend.url}/`);
+/* The WordPress home address, or null while sign-in through WordPress is not open. */
+function wordpress() {
+  if (!checkoutHandoffAvailable()) return null;
+  const target = new URL(`${sessionBackend().url}/`);
   if (
     target.username ||
     target.password ||
@@ -54,10 +52,34 @@ export function authReturnTarget(intent, state, frontend) {
   ) {
     throw new Error("WordPress URL is invalid");
   }
+  return target;
+}
+
+/* The WordPress URL that issues the code, or null when sign-in through WordPress is not open. */
+export function authReturnTarget(intent, state, frontend) {
+  const target = wordpress();
+  if (!target) return null;
   target.searchParams.set("nvm-auth-return", "1");
   target.searchParams.set("auth_version", "2");
   target.searchParams.set("intent", intent);
   target.searchParams.set("state", state);
   target.searchParams.set("frontend", frontend);
+  return target;
+}
+
+/*
+ * WordPress's own Google login (Nextend Social Login, the button WordPress shows),
+ * set to come back through the auth return to `to` on the storefront. Null when
+ * sign-in through WordPress is not open.
+ */
+export function googleLoginTarget(to) {
+  const back = wordpress();
+  if (!back) return null;
+  const target = new URL("wp-login.php", back);
+  back.searchParams.set("nvm-auth-return", "1");
+  back.searchParams.set("auth_version", "2");
+  back.searchParams.set("to", to);
+  target.searchParams.set("loginSocial", "google");
+  target.searchParams.set("redirect", back.href);
   return target;
 }

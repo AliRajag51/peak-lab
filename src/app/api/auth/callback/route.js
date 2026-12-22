@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { bridgeApi } from "@/lib/wp/store-api";
-import { sessionBackend } from "@/lib/wp/backend";
+import { checkoutHandoffAvailable } from "@/lib/wp/backend";
 import {
   AUTH_COOKIE,
   TOKEN_COOKIE,
@@ -23,8 +23,8 @@ import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
 
 /*
  * Redeem the single-use auth code WordPress issued after /api/auth/begin
- * (ported from Voltera; NVM /redeem-auth). Only against an isolated test
- * WordPress: bridgeApi also refuses peaklabpeptides.com (production guard).
+ * (ported from Voltera; NVM /redeem-auth). On the live store it opens with
+ * LIVE_CHECKOUT=on (production guard).
  */
 
 function failed(origin) {
@@ -46,7 +46,7 @@ export async function GET(request) {
   const jar = await cookies();
 
   if (
-    !sessionBackend().ok || sessionBackend().production ||
+    !checkoutHandoffAvailable() ||
     !validAuthCode(code) ||
     !matchingAuthState(state, jar.get(AUTH_STATE_COOKIE)?.value)
   ) {
