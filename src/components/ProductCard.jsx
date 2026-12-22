@@ -2,13 +2,14 @@ import React, { useState } from "react";
 import { Eye, Check } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
-import { hasVolume } from "../data/pricing";
+import { hasVolume, lineTotal } from "../data/pricing";
 import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
 
 // Products with many sizes show the first few; the product page has them all.
 const SHOWN = 4;
 
-export default function ProductCard({ product, index = 0, still = false }) {
+// pack: the home page volume deal (3, 5 or 10 picked there) adds that many and shows the price for them.
+export default function ProductCard({ product, index = 0, still = false, pack = 0 }) {
   const { add, setQuickView } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
   const [added, setAdded] = useState(false);
@@ -17,7 +18,7 @@ export default function ProductCard({ product, index = 0, still = false }) {
   const more = product.sizes.length - SHOWN;
 
   const addToCart = () => {
-    add(product.id, variant.size);
+    add(product.id, variant.size, pack > 1 ? pack : 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
@@ -111,19 +112,35 @@ export default function ProductCard({ product, index = 0, still = false }) {
           {/* Price & Add to Cart */}
           <div className="mt-auto pt-3">
             <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2 border-t border-ink/[0.07] pt-2.5">
-              <span
-                className="tnum text-[18px] font-bold tracking-tight text-ink sm:text-xl"
-                data-price
-              >
-                <span key={sizeIndex} className="price-swap">
-                  {money(variant.price)}
-                </span>
-              </span>
-              <WasPrice variant={variant} className="text-[13px]" />
-              {hasVolume(product) && (
-                <a href={`${product.url}?qty=10`} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
-                  Buy 10+, save 40%
-                </a>
+              {pack > 1 ? (
+                <>
+                  <span className="tnum text-[18px] font-bold tracking-tight text-ink sm:text-xl" data-price>
+                    <span key={`${sizeIndex}-${pack}`} className="price-swap">
+                      {money(lineTotal(product, variant.price, pack))}
+                    </span>
+                  </span>
+                  <s className="tnum text-[13px] text-muted">{money(variant.price * pack)}</s>
+                  <span className="mt-1 w-full text-[12px] font-semibold text-blue-deep">
+                    {pack} vials · {money(lineTotal(product, variant.price, pack) / pack)} a vial
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span
+                    className="tnum text-[18px] font-bold tracking-tight text-ink sm:text-xl"
+                    data-price
+                  >
+                    <span key={sizeIndex} className="price-swap">
+                      {money(variant.price)}
+                    </span>
+                  </span>
+                  <WasPrice variant={variant} className="text-[13px]" />
+                  {hasVolume(product) && (
+                    <a href={`${product.url}?qty=10`} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
+                      Buy 10+, save 40%
+                    </a>
+                  )}
+                </>
               )}
             </div>
 
@@ -132,13 +149,15 @@ export default function ProductCard({ product, index = 0, still = false }) {
                 type="button"
                 className={`btn w-full ${added ? "btn-line" : "btn-ink"}`}
                 onClick={addToCart}
-                aria-label={`Add ${product.name} to cart`}
+                aria-label={pack > 1 ? `Add ${pack} ${product.name} to cart` : `Add ${product.name} to cart`}
               >
                 {added ? (
                   <>
                     <Check size={14} strokeWidth={2.5} />
                     Added
                   </>
+                ) : pack > 1 ? (
+                  `Add ${pack} to Cart`
                 ) : (
                   "Add to Cart"
                 )}
