@@ -16,8 +16,11 @@ import { LOCAL_ALIASES } from "../../data/merchandising";
 /*
  * The catalogue, read from the live WooCommerce Store API (WOOCOMMERCE_URL)
  * and shaped for the Peak Lab UI (Voltera's src/lib/wp/catalog.js pattern).
- * There is no snapshot or design fallback: without a successful live read the
- * storefront shows "Store not connected" and no products or prices.
+ * When the live store cannot be read (no WOOCOMMERCE_URL, or no live read yet),
+ * the storefront shows the saved copy of the same public catalogue,
+ * fixtures/catalog/catalog.json (scripts/save-catalog-snapshot.mjs), marked
+ * stale, so visitors always see the shop. Orders still go through WooCommerce,
+ * which charges its own current prices; the cart says when it is not connected.
  *
  *  - Anonymous GET /wc/store/v1/products (+ variations), 100 a page with
  *    trimmed _fields, one request at a time, cached by Next for
@@ -43,6 +46,20 @@ const VARIATION_FIELDS = [
   "id", "parent", "sku", "variation", "prices", "images", "is_purchasable", "is_in_stock",
   "is_on_backorder", "low_stock_remaining", "stock_availability", "attributes",
 ].join(",");
+
+const SNAPSHOT = path.join(process.cwd(), "fixtures", "catalog", "catalog.json");
+let snapshot; // { source, fetchedAt, raw } or null
+
+async function loadSnapshot() {
+  if (snapshot !== undefined) return snapshot;
+  try {
+    const data = JSON.parse(await readFile(SNAPSHOT, "utf8"));
+    snapshot = data?.raw?.products?.length ? data : null;
+  } catch {
+    snapshot = null;
+  }
+  return snapshot;
+}
 
 const SAVED = process.env.VERCEL
   ? path.join(os.tmpdir(), "peak-lab-catalog-live.json")
@@ -192,20 +209,27 @@ function shape(raw, coa) {
   return value;
 }
 
+/* The saved public catalogue when the live store cannot be read; null only when there is no saved copy either. */
+async function snapshotCatalogue(coa) {
+  const saved = await loadSnapshot();
+  if (!saved) return null;
+  return { ...shape(saved.raw, coa), meta: { source: "snapshot", fetchedAt: saved.fetchedAt, stale: true } };
+}
+
 /**
- * The mapped live catalogue, or null when the store is not connected (no
- * WOOCOMMERCE_URL, or no live read has succeeded yet). Null means the
- * storefront shows "Store not connected".
+ * The mapped live catalogue; when the store cannot be read (no WOOCOMMERCE_URL,
+ * or no live read has succeeded yet), the saved copy. Null only when neither
+ * exists, and then the storefront shows "Store not connected".
  */
 export async function getStorefrontCatalog() {
-  if (!storeUrl()) return null;
+  if (!storeUrl()) return snapshotCatalogue(null);
 
   // Live COA library first: product pages link to its current batches.
   const coa = await getCoaLibrary();
   if (coa) setCoaLibrary(coa);
 
   const state = await liveCatalogue();
-  if (!state) return null;
+  if (!state) return snapshotCatalogue(coa);
 
   const [shipping, reviews] = [await getShippingRule(), await getReviewSummary()];
   const stale = Date.now() - state.fetchedAt > REVALIDATE * 1000;

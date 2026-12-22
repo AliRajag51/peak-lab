@@ -244,6 +244,10 @@ export async function POST(request) {
 
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (error) {
+    if (error.code === "store_not_connected") {
+      // A copy of the site without the store settings (WOOCOMMERCE_URL): it shows the shop, but cannot take orders.
+      return refusal("Ordering isn't connected on this version of the site yet.", 503, null, auth);
+    }
     if (error.code === "production_read_only") {
       return refusal("The cart is not connected in this environment.", 503, null, auth);
     }
