@@ -88,7 +88,8 @@ test("companion membership routes: only with ALLOW_LIVE_SESSIONS=on and COMPANIO
       call("me/membership/cancel");
       call("referral-visit"); // a friend's link (src/app/r/[code]/route.js)
       blocked(() => call("batches"));
-      blocked(() => call("me/rewards"));
+      call("me/rewards"); // Rewards balance in the account
+      call("me/referral"); // Refer & Earn in the account
       blocked(() => assertAllowed(url("me/membership"), { kind: "companion", method: "GET", credentials: true }));
     } finally {
       delete process.env.COMPANION_INSTALLED;
@@ -123,4 +124,12 @@ test("published pages may be read by slug only", () => {
   blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/pages?slug=x&context=edit`, { kind: "page" }));
   blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/users`, { kind: "page" }));
   blocked(() => assertAllowed(`${LIVE}/wp-json/wp/v2/pages?slug=x`, { kind: "page", method: "POST" }));
+});
+
+test("blog posts are a public read: the posts list query only, never a write", () => {
+  const url = (search) => `${LIVE}/wp-json/wp/v2/posts${search}`;
+  assertAllowed(url("?per_page=100&page=1&_embed=wp:featuredmedia,wp:term,author&_fields=slug,date,modified,link,title,excerpt,content,_links,_embedded"), { kind: "page", method: "GET" });
+  blocked(() => assertAllowed(url("?status=draft"), { kind: "page", method: "GET" }));
+  blocked(() => assertAllowed(url("?per_page=1"), { kind: "page", method: "POST" }));
+  blocked(() => assertAllowed(url("?per_page=1"), { kind: "page", method: "GET", credentials: true }));
 });

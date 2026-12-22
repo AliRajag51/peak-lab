@@ -12,7 +12,7 @@ import {
   rebindCartOwner,
   setSessionCookies,
 } from "@/lib/wp/session";
-import { getRewards } from "@/lib/rewards/source";
+import { getReferral, getRewards } from "@/lib/rewards/source";
 import { mediaUrl } from "@/lib/catalog/map";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
@@ -26,7 +26,8 @@ import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
  *
  *   GET  /api/account/me
  *   GET  /api/account/order?id=
- *   GET  /api/account/rewards
+ *   GET  /api/account/rewards         Peak Lab Rewards balance and history, through the companion plugin
+ *   GET  /api/account/referral        "Refer & Earn": code, share link, stats, recent referrals (companion)
  *   GET  /api/account/membership        WooCommerce Memberships, through the companion plugin
  *   POST /api/account/membership-cancel { id }
  *   POST /api/account/{login|register|logout|forgot|reset|password|details|address-save}
@@ -236,8 +237,16 @@ export async function GET(request, { params }) {
   if (action === "rewards") {
     try {
       return json({ rewards: await getRewards(auth) });
-    } catch {
-      return json({ rewards: null, unavailable: true }, 503);
+    } catch (error) {
+      return json({ rewards: null, unavailable: true }, error?.status === 401 ? 401 : 503);
+    }
+  }
+
+  if (action === "referral") {
+    try {
+      return json({ referral: await getReferral(auth, new URL(request.url).origin) });
+    } catch (error) {
+      return json({ referral: null, unavailable: true }, error?.status === 401 ? 401 : 503);
     }
   }
 

@@ -8,6 +8,8 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
+  Gift,
+  Coins,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
@@ -21,6 +23,7 @@ import { navigate } from "../router";
 import { useSite } from "../SiteContext";
 import NotFound from "./NotFound";
 import { trackRegister } from "../lib/tracking";
+import { ReferPanel, RewardsCard, RewardsPanel } from "./ReferRewards";
 
 /* Same screens and flow as the Voltera account area, in Peak Lab's look (the
    client-approved design). Every form goes through /api/account: NVM Headless
@@ -31,6 +34,9 @@ import { trackRegister } from "../lib/tracking";
 const NAV = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["orders", "Orders", Package],
+  // The Peak Lab Credit plugin's own tabs (src/screens/ReferRewards.jsx); "Refer & Earn" follows Orders, as on WordPress.
+  ["refer", "Refer & Earn", Gift],
+  ["rewards", "Rewards", Coins],
   ["membership", "Membership", BadgeCheck],
   ["downloads", "Downloads & COAs", Download],
   ["addresses", "Addresses", MapPin],
@@ -647,6 +653,7 @@ function Dashboard({ user, orders }) {
         </h2>
         <p className="mt-2 text-white/85">Your research account and documentation in one place.</p>
       </div>
+      <RewardsCard />
       <Orders orders={orders.slice(0, 3)} />
       <Panel title="Quick Access">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -696,6 +703,8 @@ function SignedIn({ user, account, section, onSave, onSignOut }) {
       <div className="min-w-0 space-y-5">
         {section === "dashboard" && <Dashboard user={user} orders={orders} />}
         {section === "orders" && <Orders orders={orders} />}
+        {section === "refer" && <ReferPanel />}
+        {section === "rewards" && <RewardsPanel />}
         {section === "membership" && <MembershipPanel />}
         {section === "downloads" && <Downloads orders={orders} />}
         {section === "addresses" && <Addresses addresses={account.addresses} user={user} reload={onSave} />}

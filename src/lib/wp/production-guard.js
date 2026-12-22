@@ -54,6 +54,8 @@ export function liveSessionsAllowed() {
 const PUBLIC_CATALOGUE = /^\/wp-json\/wc\/store\/v1\/products(?:[/?]|$)/;
 // Published WordPress pages by slug (public REST, read-only): ?slug=a,b&_fields=…&per_page=N only.
 const PAGES_QUERY = /^\?(?:(?:slug=[a-z0-9_,%-]+|_fields=[a-z_,.]+|per_page=\d{1,3})&?)+$/i;
+// Published posts for the blog (public REST, read-only): ?per_page=N&page=N&_embed=…&_fields=… only.
+const POSTS_QUERY = /^\?(?:(?:per_page=\d{1,3}|page=\d{1,2}|_embed=[a-z:,_]+|_fields=[a-z_,.]+)&?)+$/i;
 // Public pages read as an anonymous visitor would (exact paths, no query).
 const PUBLIC_PAGES = new Set([
   "/certificate-of-analysis/",
@@ -85,7 +87,7 @@ export const LIVE_BRIDGE_ROUTES = new Set([
 ]);
 
 // Peak Lab Headless Companion routes (R2, R13), allowed only with COMPANION_INSTALLED=on.
-export const LIVE_COMPANION_ROUTES = new Set(["me/membership", "me/membership/cancel", "referral-visit"]);
+export const LIVE_COMPANION_ROUTES = new Set(["me/membership", "me/membership/cancel", "me/rewards", "me/referral", "referral-visit"]);
 
 function companionRoute(pathname) {
   const match = pathname.match(/^\/wp-json\/peaklab\/v1\/([a-z/-]+?)\/?$/);
@@ -118,7 +120,9 @@ export function assertAllowed(url, { kind, method = "GET", token = null, credent
   if (kind === "store" && method === "GET" && anonymous && PUBLIC_CATALOGUE.test(pathname + search)) return;
   if (
     kind === "page" && method === "GET" && anonymous &&
-    ((!search && PUBLIC_PAGES.has(pathname)) || (pathname === "/wp-json/wp/v2/pages" && PAGES_QUERY.test(search)))
+    ((!search && PUBLIC_PAGES.has(pathname)) ||
+      (pathname === "/wp-json/wp/v2/pages" && PAGES_QUERY.test(search)) ||
+      (pathname === "/wp-json/wp/v2/posts" && POSTS_QUERY.test(search)))
   ) {
     return;
   }

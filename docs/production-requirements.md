@@ -272,3 +272,65 @@ itself), and the X plugin's checkout event (on WordPress).
   client's accounts.
 - Checked 22 Dec 2026 on the staging copy in dry mode: every event above with the right ids, values and cart state,
   each page counted once; every script address answers (Blotout's loader accepts www.peaklabpeptides.com).
+
+## R18. Blog from WordPress posts (storefront done; nothing to install)
+
+Live WordPress has 3 posts (TB-500, BPC-157, COA guide) at root addresses (`/what-is-tb-500/`), with no cover images
+and no blog link in the menu. The storefront now has a blog built from them:
+
+- **Automatic:** `src/lib/wp/posts.js` reads `wp/v2/posts` (public, anonymous; the production guard allows only that
+  list query). Anything published in WordPress > Posts appears within 10 minutes; edits too. Read in the background,
+  so visitors never wait on WordPress.
+- **Safe:** post HTML is never injected. `src/lib/rich-text.js` (ported from Elite Edge) keeps an allow-list of tags
+  and checked attributes; scripts, iframes, styles and event handlers are dropped. WordPress links become storefront
+  paths (products, COAs, other posts).
+- **Pages:** `/blog` (latest article featured, topic filter once there are several categories) and `/blog/<slug>`
+  (cover, pinned table of contents, the products the article is about, Verify-your-batch on COA articles, keep
+  reading). Without a WordPress cover image, a cover in the label's colours with the matching vial is drawn.
+- **Search engines:** title, description, canonical, Open Graph article data, BlogPosting + Breadcrumb JSON-LD, and
+  sitemap entries. Old post addresses (`/what-is-tb-500/`, `/research/what-is-bpc-157/`) answer with a permanent
+  redirect (308) to `/blog/<slug>`, new posts included.
+- Not linked from the header or footer, as on live WordPress (user, 22 Dec 2026): reached from Google, old post links and the articles themselves.
+
+## R19. Refer & Earn and Rewards in the account (storefront done; two companion routes to install)
+
+Read on live 22 Dec 2026 (read-only): the Peak Lab Credit plugin (3.9.1, the client's) adds a "Refer & Earn" tab after
+Orders and a Rewards card on the account dashboard. The storefront now shows the same, in its own design:
+
+- **Account > Refer & Earn** (`src/screens/ReferRewards.jsx`): "Give $25. Get $25.", the customer's own code (made on
+  first visit, as the plugin's tab does), share link on the storefront (`/r/<code>`), Copy link / Copy code / native
+  Share / text / email, the 3 steps and fine print word for word, stats only once a friend has clicked, the last 10
+  referrals with masked emails and "Rewarded / Pending".
+- **Account > Rewards**: balance, its dollar value, the plugin's line (Rewards expiring within 30 days, else how far
+  from the 1,000 minimum, else "Ready to use at checkout"), how to earn, and the history.
+- **Dashboard card**: balance, the referral offer with the code, "How it works" and "Your referrals", as WordPress.
+- **Data:** our companion plugin, `POST peaklab/v1/me/referral` (new) and `/me/rewards` (existing), which call the
+  Peak Lab Credit plugin's own functions. The client's plugin is not changed. Until the companion is installed on live,
+  both pages say the details will show here soon.
+
+**Tested 22 Dec 2026 on the staging copy** with Peak Lab Credit copied there unchanged (files read from live, written
+only to staging): the test member's code VISTA-5B4, 3,140 Rewards with 640 expiring, one rewarded friend; the friend
+link counts a click (3 to 4) and a made-up code goes to the shop. Test data removed afterwards.
+
+**Guest points after signing in on the storefront (added 22 Dec 2026).** A guest order's points are held 7 days under
+the billing email (Peak Lab Credit "pending credit") and move into an account at sign-up (`user_register`, which the
+storefront's sign-up fires) or at login (`wp_login`, which the storefront's sign-in through NVM does **not** fire). The
+companion now runs the plugin's own `plb_migrate_pending_credits()` when the customer's Rewards are read
+(`plhc_claim_guest_credit`), under a MySQL `GET_LOCK` per customer, and only when the database itself still lists the
+credit as pending. Tested on staging: 500 then 300 pending points moved once each (800, two entries), with two reads
+at the same moment. Without that database check the plugin's own step moved the same points again on every read on
+staging, because the object cache kept returning the old "pending" list. **For Devin/the client:** the same can
+happen on WordPress at each login if live has a persistent object cache; worth checking (their plugin, not changed).
+
+## R20. The shop always shows, even without the store settings (22 Dec 2026)
+
+`peak-lab-six.vercel.app` showed "Store not connected": that Vercel project has no `WOOCOMMERCE_URL` (its cart answers
+`connected: false`, its account `mode: offline`). It is not in the Vercel accounts this machine can see.
+
+- **Storefront:** when the live store cannot be read, the catalogue now comes from the saved copy of the same public
+  data, `fixtures/catalog/catalog.json` (129 products, 113 sizes; refresh with `node scripts/save-catalog-snapshot.mjs`
+  after a live read). The cart then says "Ordering isn't connected on this version of the site yet." "Store not
+  connected" shows only if there is no saved copy either.
+- **To connect that Vercel project** (owner's account): `WOOCOMMERCE_URL=https://peaklabpeptides.com` shows live
+  products and prices. Carts and accounts also need `NVM_BRIDGE_KEY` and `ALLOW_LIVE_SESSIONS=on`, which put real
+  carts on the live store; leave those off on a preview. `TRACKING=dry` on previews (R17).

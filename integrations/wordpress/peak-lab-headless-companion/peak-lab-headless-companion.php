@@ -76,12 +76,76 @@ add_action('rest_api_init', static function () {
         'permission_callback' => $permission,
     ));
 
+    register_rest_route('peaklab/v1', '/me/referral', array(
+        'methods'             => 'POST',
+        'callback'            => 'plhc_rest_my_referral',
+        'permission_callback' => $permission,
+    ));
+
     register_rest_route('peaklab/v1', '/referral-visit', array(
         'methods'             => 'POST',
         'callback'            => 'plhc_rest_referral_visit',
         'permission_callback' => $permission,
     ));
 });
+
+/**
+ * The signed-in customer's "Refer & Earn" tab, as the Peak Lab Credit plugin builds it
+ * (plb_referral_render_account_tab): their code (made on first visit, as the tab does), the offer's
+ * figures, their stats and their last 10 referrals with masked emails. Read through the plugin's own
+ * functions; the plugin itself is not changed.
+ */
+function plhc_rest_my_referral(WP_REST_Request $request)
+{
+    $user_id = NVM_Headless_Bridge::affiliate_user($request);
+    if (is_wp_error($user_id)) {
+        return $user_id;
+    }
+    if (!function_exists('plb_get_or_create_referral_code') || !function_exists('plb_referral_get_stats')) {
+        return new WP_Error('plhc_unavailable', 'Referrals are unavailable.', array('status' => 503));
+    }
+    if (function_exists('plb_referral_enabled') && !plb_referral_enabled()) {
+        return array('enabled' => false);
+    }
+    $row = plb_get_or_create_referral_code((int) $user_id);
+    if (!$row || empty($row->code_display)) {
+        return new WP_Error('plhc_referral_code', "Your referral code couldn't be loaded just now. Please refresh the page.", array('status' => 503));
+    }
+
+    $reward = defined('PLB_REFERRER_REWARD') ? (int) PLB_REFERRER_REWARD : 2500;
+    $rate   = defined('PLB_POINTS_RATE') ? (int) PLB_POINTS_RATE : 100;
+
+    $recent = array();
+    if (function_exists('plb_referrals_table')) {
+        global $wpdb;
+        $rows = $wpdb->get_results($wpdb->prepare(
+            'SELECT referee_email, status, created_at, converted_at FROM ' . plb_referrals_table() .
+            " WHERE referrer_user_id = %d AND status <> 'voided' ORDER BY id DESC LIMIT 10",
+            (int) $user_id
+        ));
+        foreach ((array) $rows as $r) {
+            $when = $r->converted_at ? $r->converted_at : $r->created_at;
+            $recent[] = array(
+                'friend' => function_exists('plb_referral_mask_email') ? plb_referral_mask_email($r->referee_email) : '•••',
+                'status' => function_exists('plb_referral_public_status_label') ? plb_referral_public_status_label($r->status) : 'Pending',
+                'date'   => $when ? gmdate('c', strtotime($when . ' UTC')) : null,
+            );
+        }
+    }
+
+    return array(
+        'enabled'     => true,
+        'code'        => (string) $row->code_display,
+        'discount'    => defined('PLB_REFEREE_DISCOUNT') ? (int) PLB_REFEREE_DISCOUNT : 25,
+        'minimum'     => defined('PLB_REFERRAL_MIN_SUBTOTAL') ? (int) PLB_REFERRAL_MIN_SUBTOTAL : 125,
+        'reward'      => $reward,
+        'worth'       => (int) round($reward / max(1, $rate)),
+        'expiry_days' => defined('PLB_EXPIRY_DAYS') ? (int) PLB_EXPIRY_DAYS : 90,
+        'terms_url'   => function_exists('plb_referral_terms_url') ? (string) plb_referral_terms_url() : '',
+        'stats'       => plb_referral_get_stats((int) $user_id),
+        'recent'      => $recent,
+    );
+}
 
 /**
  * A friend's link (/r/<code>) opened on the storefront: the same answer and the same counting as the Peak Lab
@@ -267,6 +331,52 @@ function plhc_rest_batches(WP_REST_Request $request)
  * The signed-in customer's Peak Lab Rewards balance. The customer comes from
  * the NVM session (`auth`), never from a caller-supplied user id.
  */
+/**
+ * Guest-order points (Peak Lab Credit's "pending credit", held 7 days under the billing email) move into the
+ * customer's account. On WordPress this happens at sign-up (user_register) and at login (wp_login); the storefront's
+ * sign-up fires user_register, but its sign-in (NVM, wp_authenticate) does not fire wp_login, so it is run here, with
+ * the plugin's own plb_migrate_pending_credits(), when the customer's Rewards are read. A per-customer lock keeps two
+ * requests at once from moving the same points twice (the plugin's step has no lock of its own).
+ */
+function plhc_claim_guest_credit($user_id)
+{
+    if (!function_exists('plb_migrate_pending_credits') || $user_id <= 0) {
+        return;
+    }
+    $user = get_userdata($user_id);
+    if (!$user || !$user->user_email) {
+        return;
+    }
+    // A MySQL named lock, held by this request's own database connection: a second request for the same
+    // customer waits (up to 10 s) and then finds the points already moved. (add_option is not atomic.)
+    global $wpdb;
+    $lock = 'plhc_claim_' . $user_id;
+    if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', $lock)) !== 1) {
+        return; // could not get the lock: leave the points pending for the next read
+    }
+    try {
+        // Straight from the database, not the object cache: a cached query can still list credits that were
+        // already moved, and the plugin's step would move them again (seen on staging, 22 Dec 2026).
+        $pending = defined('PLB_GUEST_CPT') ? $wpdb->get_col($wpdb->prepare(
+            "SELECT e.post_id FROM {$wpdb->postmeta} e
+             JOIN {$wpdb->postmeta} s ON s.post_id = e.post_id AND s.meta_key = '_plb_guest_status' AND s.meta_value = 'pending'
+             JOIN {$wpdb->posts} p ON p.ID = e.post_id AND p.post_type = %s AND p.post_status = 'publish'
+             WHERE e.meta_key = '_plb_guest_email' AND e.meta_value = %s",
+            PLB_GUEST_CPT,
+            $user->user_email
+        )) : array();
+        if (!$pending) {
+            return;
+        }
+        foreach ($pending as $post_id) {
+            clean_post_cache((int) $post_id); // the post and its meta, and the cached post queries
+        }
+        plb_migrate_pending_credits($user->user_email, $user_id);
+    } finally {
+        $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+    }
+}
+
 function plhc_rest_my_rewards(WP_REST_Request $request)
 {
     $user_id = NVM_Headless_Bridge::affiliate_user($request); // public wrapper of require_user()
@@ -277,6 +387,11 @@ function plhc_rest_my_rewards(WP_REST_Request $request)
     if (!function_exists('plb_get_available_balance') || !function_exists('plb_ledger_get_raw')) {
         return new WP_Error('plhc_unavailable', 'Rewards are unavailable.', array('status' => 503));
     }
+
+    // Points a guest order earned under this email move into the account first, as WordPress does at login.
+    plhc_claim_guest_credit((int) $user_id);
+    // the ledger as the database has it now, not an older cached copy
+    wp_cache_delete((int) $user_id, 'user_meta');
 
     $now     = current_time('timestamp');
     $points  = (int) plb_get_available_balance($user_id);
