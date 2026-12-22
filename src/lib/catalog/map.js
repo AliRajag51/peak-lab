@@ -41,7 +41,9 @@ const FORMS = {
   membership: "Membership",
 };
 
-const LIQUID = /\b(water|acid|carnitine|lipo-?c|b12)\b/i;
+const LIQUID = /\b(water|acid)\b/i;
+// B12, L-Carnitine and Lipo-C are not supplies (Jesse, 22 Dec 2026): they sit with Lipo-C w/ B12 under Blends.
+const NUTRIENT = /\b(carnitine|lipo-?c|b12)\b/i;
 
 function uiCategories(product) {
   const slugs = new Set((product.categories || []).map((c) => c.slug));
@@ -49,6 +51,7 @@ function uiCategories(product) {
   if (!mapped.length) {
     // Uncategorised on WordPress: infer the shelf from the name, never the price.
     if (/storage case/i.test(product.name)) mapped.push("supplies");
+    else if (NUTRIENT.test(product.name)) mapped.push("blends");
     else if (LIQUID.test(product.name)) mapped.push("supplies");
     else mapped.push("peptides");
   }
@@ -214,7 +217,7 @@ export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certifi
       summary(plainText(product.short_description)) ||
       summary(details) ||
       null;
-    const liquid = LIQUID.test(product.name);
+    const liquid = LIQUID.test(product.name) || NUTRIENT.test(product.name);
     const name = decodeText(product.name);
 
     return {

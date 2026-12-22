@@ -16,7 +16,7 @@ const FILTERS = [
   ["glps", "GLPs", inCategory("glps")],
   ["peptides", "Peptides", inCategory("peptides")],
   ["blends", "Blends", inCategory("blends")],
-  ["sprays", "Atomizers", inCategory("sprays")],
+  ["sprays", "Sprays", inCategory("sprays")],
   ["supplies", "Supplies", inCategory("supplies")],
   ["new", "New", (product) => isNew.has(product.id)],
 ];

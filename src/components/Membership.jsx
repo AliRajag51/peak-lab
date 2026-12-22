@@ -91,10 +91,6 @@ function MemberCard({ tier }) {
         <img src="/assets/logo.png" alt="" className="mcard-logo" />
         <span className="mcard-tag">Member</span>
       </div>
-      <svg className="mcard-chip" viewBox="0 0 40 30">
-        <rect x=".5" y=".5" width="39" height="29" rx="6" />
-        <path d="M0 10h13M0 20h13M27 10h13M27 20h13M13 0v30M27 0v30" />
-      </svg>
       <div className="mcard-foot mt-auto flex items-end justify-between">
         <div>
           <p className="mcard-label">Membership</p>

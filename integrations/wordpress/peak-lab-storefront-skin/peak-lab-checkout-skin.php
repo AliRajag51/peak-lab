@@ -307,7 +307,7 @@ add_filter(
 				'checkout_sub'     => '',
 				'receipt_eyebrow'  => 'Order confirmed',
 				'receipt_title'    => 'Thank you. Your order is in.',
-				'receipt_sub'      => 'A confirmation is on its way to your inbox. You can keep this page for your records.',
+				'receipt_sub'      => 'Look for an email and a text from us with a secure payment link to finalize your order. You can keep this page for your records.',
 				'footnote'         => 'Products intended for laboratory research use only.',
 			)
 		);
@@ -569,4 +569,70 @@ CSS;
 		wp_add_inline_style('nvm-checkout-skin', $css);
 	},
 	30
+);
+
+/*
+ * Secure Payment Link also takes Mastercard, Discover and ACH (Jesse, 22 Dec 2026). The store's own checkout snippet
+ * draws Visa and Amex next to the method (.pl-card-icons, redrawn on every checkout update); these three are added
+ * after it, each time. The snippet itself is not changed.
+ */
+add_action(
+	'wp_footer',
+	function () {
+		if (!function_exists('is_checkout') || !is_checkout() || is_order_received_page()) {
+			return;
+		}
+		?>
+		<style>.pl-card-icons .pl-ach{display:inline-grid;place-items:center;height:23px;padding:0 7px;border:1px solid rgba(10,16,36,.2);border-radius:4px;background:#fff;color:#0a1024;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}</style>
+		<script>
+		(function () {
+			var base = 'https://raw.githubusercontent.com/aaronfagan/svg-credit-card-payment-icons/main/flat/';
+			var more = function () {
+				document.querySelectorAll('label[for="payment_method_cheque"] .pl-card-icons').forEach(function (box) {
+					if (box.querySelector('.pl-more')) return;
+					var add = document.createElement('span');
+					add.className = 'pl-more';
+					add.style.cssText = 'display:inline-flex;align-items:center;gap:6px';
+					add.innerHTML = '<img src="' + base + 'mastercard.svg" alt="Mastercard" style="height:23px;width:auto">'
+						+ '<img src="' + base + 'discover.svg" alt="Discover" style="height:23px;width:auto">'
+						+ '<span class="pl-ach">ACH</span>';
+					box.appendChild(add);
+				});
+			};
+			var run = function () { setTimeout(more, 0); setTimeout(more, 400); };
+			if (window.jQuery) {
+				jQuery(function () { run(); jQuery(document.body).on('updated_checkout', run); });
+			} else {
+				document.addEventListener('DOMContentLoaded', run);
+			}
+		})();
+		</script>
+		<?php
+	},
+	99
+);
+
+/*
+ * Checkout hand-off log (22 Dec 2026): when NVM turns a hand-off away it adds ?nvm-handoff=<reason> to the address it
+ * sends the browser to. The last 50 of those are kept in the option pl_handoff_log (time, reason, page, items in the
+ * WordPress cart, browser), so a "checkout loops back to the cart" report can be traced. Nothing personal is stored.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if (empty($_GET['nvm-handoff'])) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$log   = get_option('pl_handoff_log', array());
+		$log   = is_array($log) ? $log : array();
+		$log[] = array(
+			'at'     => current_time('mysql'),
+			'reason' => sanitize_key(wp_unslash($_GET['nvm-handoff'])), // phpcs:ignore WordPress.Security.NonceVerification
+			'page'   => esc_url_raw(strtok((string) ($_SERVER['REQUEST_URI'] ?? ''), '?')),
+			'cart'   => function_exists('WC') && WC()->cart ? WC()->cart->get_cart_contents_count() : null,
+			'ua'     => substr(sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 160),
+		);
+		update_option('pl_handoff_log', array_slice($log, -50), false);
+	},
+	0
 );
