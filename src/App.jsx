@@ -19,6 +19,7 @@ import FaqPage from "./screens/FaqPage";
 import ClaimsPage from "./screens/ClaimsPage";
 import WelcomePage from "./screens/WelcomePage";
 import SiteScripts from "./components/SiteScripts";
+import { BlogIndex, BlogPost, PostOrNotFound } from "./screens/BlogPages";
 import {
   AboutPage,
   ContactPage,
@@ -138,11 +139,15 @@ function route(path) {
     return ["Affiliates", null];
   }
   if (page === "account") return ["My Account", <AccountPage section={id} />];
+  // The blog: WordPress posts (src/screens/BlogPages.jsx). The article sets its own title once loaded.
+  if (page === "blog") return id ? ["Blog", <BlogPost key={id} slug={id} />] : ["Blog", <BlogIndex />];
   if (Object.hasOwn(POLICIES, page)) return [POLICIES[page], <PolicyPage key={page} name={page} />];
   if (Object.hasOwn(PAGES, page)) {
     const [name, Page] = PAGES[page];
     return [name, <Page />];
   }
+  // A WordPress post's old address (/what-is-bpc-157): the blog article, else not found.
+  if (!id && /^[a-z0-9-]+$/.test(page)) return ["Page not found", <PostOrNotFound key={page} slug={page} />];
   return ["Page not found", <NotFound />];
 }
 

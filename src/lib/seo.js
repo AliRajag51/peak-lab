@@ -158,3 +158,73 @@ export function structuredDataFor(slug, catalog) {
     },
   ];
 }
+
+/* ---------- the blog (WordPress posts, src/lib/wp/posts.js) ---------- */
+
+const BLOG_DESCRIPTION =
+  "Clear, referenced overviews of research peptides, how every Peak Lab batch is tested, and how to read a certificate of analysis.";
+
+/** Metadata for /blog and /blog/<slug>. */
+export function blogMetadataFor(id, posts) {
+  if (!id) {
+    return {
+      title: `Blog | ${SITE_NAME}`,
+      description: BLOG_DESCRIPTION,
+      alternates: { canonical: "/blog" },
+      openGraph: { type: "website", siteName: SITE_NAME, title: `The Peak Lab Blog | ${SITE_NAME}`, description: BLOG_DESCRIPTION, url: "/blog" },
+    };
+  }
+  const post = (posts || []).find((p) => p.slug === id);
+  if (!post) return { title: `Article not found | ${SITE_NAME}`, robots: { index: false } };
+  const title = `${post.title} | ${SITE_NAME}`;
+  const description = clip(post.excerpt || post.title);
+  const image = post.cover?.original;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url: `/blog/${post.slug}`,
+      publishedTime: post.date,
+      modifiedTime: post.modified,
+      ...(image ? { images: [{ url: image, alt: post.cover.alt || post.title }] } : {}),
+    },
+    twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}) },
+  };
+}
+
+/** schema.org BlogPosting + BreadcrumbList for an article, or null. */
+export function blogStructuredDataFor(id, posts) {
+  const post = id && (posts || []).find((p) => p.slug === id);
+  if (!post) return null;
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: clip(post.excerpt || post.title, 300),
+      datePublished: post.date,
+      dateModified: post.modified,
+      author: { "@type": "Organization", name: post.author || SITE_NAME },
+      publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } },
+      mainEntityOfPage: url,
+      url,
+      ...(post.cover?.original ? { image: post.cover.original } : {}),
+      ...(post.tags?.length ? { keywords: post.tags.join(", ") } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+        { "@type": "ListItem", position: 3, name: post.title, item: url },
+      ],
+    },
+  ];
+}
