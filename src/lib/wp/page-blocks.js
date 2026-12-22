@@ -46,7 +46,12 @@ const boldOnly = (html) =>
 export function pageBlocks(html) {
   const source = String(html || "")
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")
+    // Text the editor left in a plain <div> (no paragraph inside it) is a paragraph too, or it is lost
+    // (the Purity Guarantee's last two sentences).
+    .replace(/<div\b[^>]*>((?:(?!<\/?div\b)[\s\S])*?)<\/div>/gi, (whole, inner) =>
+      /<(p|ul|ol|h[1-6]|table|section|figure)\b/i.test(inner) ? whole : `<p>${inner}</p>`,
+    );
   const raw = [];
   const pattern = /<(h1|h2|h3|h4|h5|p|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/gi;
   let match;

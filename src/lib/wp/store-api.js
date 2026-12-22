@@ -150,9 +150,9 @@ export async function storeApi(path, { method = "GET", body, token, revalidate, 
  * Call NVM Headless Core. Every route is POST so credentials stay out of URLs.
  * `form: true` posts as a form, for /register whose hooks read $_POST.
  */
-export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS, { form = false } = {}) {
-  const url = `${base()}/wp-json/nvm/v1${path}`;
-  assertAllowed(url, { kind: "bridge", method: "POST", credentials: true });
+export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS, { form = false, namespace = "nvm/v1", kind = "bridge" } = {}) {
+  const url = `${base()}/wp-json/${namespace}${path}`;
+  assertAllowed(url, { kind, method: "POST", credentials: true });
 
   const key = process.env.NVM_BRIDGE_KEY;
   if (!key) {
@@ -191,6 +191,15 @@ export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS, { 
   return data;
 }
 
+
+/**
+ * Peak Lab Headless Companion (integrations/wordpress/peak-lab-headless-companion), same key and session as
+ * NVM Headless Core. Not installed in this phase: against production the guard refuses it until it is
+ * (COMPANION_INSTALLED=on).
+ */
+export async function companionApi(path, body = {}) {
+  return bridgeApi(path, body, READ_TIMEOUT_MS, { namespace: "peaklab/v1", kind: "companion" });
+}
 
 /** Bridge calls that only read (me, orders, addresses) may retry once. */
 export async function bridgeReadApi(path, body = {}) {

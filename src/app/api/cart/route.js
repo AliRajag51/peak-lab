@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { cartApi, commerceMode } from "@/lib/wp/commerce";
+import { accountApi, cartApi, commerceMode } from "@/lib/wp/commerce";
 import { normalizeCart, EMPTY_CART } from "@/lib/wp/cart";
 import { AUTH_COOKIE, TOKEN_COOKIE, cartOwnerMatches, setCartToken } from "@/lib/wp/session";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
@@ -108,7 +108,13 @@ export async function POST(request) {
       if (!Number.isSafeInteger(id) || id <= 0) {
         return NextResponse.json({ error: "Unknown product." }, { status: 400 });
       }
-      // The first add mints the WooCommerce session and its Cart-Token.
+      // The first add mints the WooCommerce session and its Cart-Token. A signed-in customer gets their own
+      // account's cart (NVM /account-cart-token), so WooCommerce knows whose it is, e.g. a member's 20%.
+      if (!token && auth) {
+        token = await accountApi("/account-cart-token", { auth })
+          .then((r) => (typeof r?.cart_token === "string" && r.cart_token ? r.cart_token : null))
+          .catch(() => null);
+      }
       if (!token) {
         const started = await cartApi("/cart", { retry: false });
         token = started.token;

@@ -80,7 +80,17 @@ export const LIVE_BRIDGE_ROUTES = new Set([
   "me/address",
   "me/password",
   "track-order",
+  // a signed-in customer's own cart (NVM 2.3.13), so member pricing reaches the storefront cart
+  "account-cart-token",
 ]);
+
+// Peak Lab Headless Companion routes (R2, R13), allowed only with COMPANION_INSTALLED=on.
+export const LIVE_COMPANION_ROUTES = new Set(["me/membership", "me/membership/cancel"]);
+
+function companionRoute(pathname) {
+  const match = pathname.match(/^\/wp-json\/peaklab\/v1\/([a-z/-]+?)\/?$/);
+  return match ? match[1] : null;
+}
 
 function bridgeRoute(pathname) {
   const match = pathname.match(/^\/wp-json\/nvm\/v1\/([a-z/-]+?)\/?$/);
@@ -120,6 +130,12 @@ export function assertAllowed(url, { kind, method = "GET", token = null, credent
   if (kind === "store" && ["GET", "POST"].includes(method) && STORE_CART.test(pathname)) return;
   if (kind === "store" && method === "GET" && PUBLIC_CATALOGUE.test(pathname + search)) return;
   if (kind === "bridge" && method === "POST" && LIVE_BRIDGE_ROUTES.has(bridgeRoute(pathname))) return;
+  if (
+    kind === "companion" && method === "POST" && process.env.COMPANION_INSTALLED === "on" &&
+    LIVE_COMPANION_ROUTES.has(companionRoute(pathname))
+  ) {
+    return;
+  }
 
   refuse(method, pathname, kind, "Not on the list of live routes (checkout handoff waits for go-live).");
 }

@@ -187,3 +187,26 @@ Devin, 22 Dec 2026: "Don't let codes stack with bulk pricing", then "the same fo
 - **Rollback:** deactivate, or `define( 'PEAK_LAB_DEALS', false );` in wp-config.php.
 - **To confirm with Devin:** whether the 20% member discount should also stop on bulk pricing (10 vials + membership is
   52% off today's rules).
+
+## R15. Membership in the account and for signed-in members' carts (prepared, not installed)
+
+Facts read on live 22 Dec 2026 (read-only, with the user's OK): plans are bought, not subscriptions. 3-Month = 90
+days, Yearly = 365 days, Lifetime = no end. The plugin's own discount rules are off; the 20% is the theme's
+`plp_*` code. A new purchase while active restarts the term (cumulative purchases off).
+
+- **Prepared** in `integrations/wordpress/peak-lab-headless-companion/`: `POST peaklab/v1/me/membership` (plan, status,
+  dates, can cancel, can renew) and `POST peaklab/v1/me/membership/cancel` (the plugin's own `cancel_membership()`,
+  only for the customer's own membership), plus R13: the 20% for a signed-in member's storefront cart.
+  `peak-lab-deals.php` treats that cart as a member's too. PHP syntax checked; not run in a real Peak Lab store.
+- **Storefront:** Account > Membership shows each membership with Cancel (while active) and Renew (once ended), and
+  the cart hides the membership offer from members. Off until `COMPANION_INSTALLED=on` (production guard).
+- **Install at launch**, with the owner's approval, on a test copy first: a member's cart shows member prices, a
+  member cancels and loses the 20%, an ended member renews.
+
+**Tested 22 Dec 2026 on a staging copy** (gray-spoonbill, Hostinger; Peak Lab's 129 products and 113 sizes, its three
+plans, WINTER20, WooCommerce Memberships 1.24, NVM 2.3.13, the theme's `plp_*` member pricing, both plugins above),
+through the storefront: 1 vial + WINTER20 = 20% off; raised to 10 vials the code is taken off; a 10-vial kit refuses
+the code; a membership in the cart takes 20% off the vials at once; a signed-in member's cart gets member prices
+($29.73 → $23.78, and 10 vials $14.27 each = 40% then 20%); Account > Membership shows the plan; Cancel ends it and the
+cart goes back to full price; a customer without a membership sees none. A signed-in customer's cart now starts from
+their own account cart (NVM `/account-cart-token`, added to the live route list) so WooCommerce knows the member.

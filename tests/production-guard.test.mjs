@@ -64,7 +64,7 @@ test("with ALLOW_LIVE_SESSIONS=on: only the owner's list of NVM routes is allowe
   withLiveSessions(() => {
     for (const path of [
       "signin", "register", "logout", "lost-password", "reset-password", "me", "me/update",
-      "me/orders", "me/order", "me/addresses", "me/address", "me/password", "track-order",
+      "me/orders", "me/order", "me/addresses", "me/address", "me/password", "track-order", "account-cart-token",
     ]) {
       assertAllowed(`${LIVE}/wp-json/nvm/v1/${path}`, { kind: "bridge", method: "POST", credentials: true });
     }
@@ -75,6 +75,30 @@ test("with ALLOW_LIVE_SESSIONS=on: only the owner's list of NVM routes is allowe
     blocked(() => assertAllowed(`${LIVE}/wp-json/peaklab/v1/batches`, { kind: "bridge", method: "POST", credentials: true }));
     blocked(() => assertAllowed(`${LIVE}/wp-admin/admin-ajax.php`, { kind: "page", method: "POST" }));
   });
+});
+
+test("companion membership routes: only with ALLOW_LIVE_SESSIONS=on and COMPANION_INSTALLED=on", () => {
+  const url = (path) => `${LIVE}/wp-json/peaklab/v1/${path}`;
+  const call = (path) => assertAllowed(url(path), { kind: "companion", method: "POST", credentials: true });
+  withLiveSessions(() => {
+    blocked(() => call("me/membership"));
+    process.env.COMPANION_INSTALLED = "on";
+    try {
+      call("me/membership");
+      call("me/membership/cancel");
+      blocked(() => call("batches"));
+      blocked(() => call("me/rewards"));
+      blocked(() => assertAllowed(url("me/membership"), { kind: "companion", method: "GET", credentials: true }));
+    } finally {
+      delete process.env.COMPANION_INSTALLED;
+    }
+  });
+  process.env.COMPANION_INSTALLED = "on";
+  try {
+    blocked(() => call("me/membership"));
+  } finally {
+    delete process.env.COMPANION_INSTALLED;
+  }
 });
 
 test("a non-production site is not restricted", () => {

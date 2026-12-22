@@ -84,7 +84,7 @@ function Upsell({ product, onAdd, row }) {
 }
 
 export default function CartDrawer() {
-  const { count, add, change, remove, drawerOpen, setDrawerOpen } = useSite();
+  const { count, add, change, remove, drawerOpen, setDrawerOpen, pending } = useSite();
 
   const closeRef = useRef(null);
 
@@ -92,7 +92,7 @@ export default function CartDrawer() {
     if (drawerOpen) closeRef.current?.focus();
   }, [drawerOpen]);
 
-  const { lines, subtotal, saved, goods, membership, memberSaved, gift } = useCartLines();
+  const { lines, subtotal, saved, goods, membership, memberSaved, gift, isMember } = useCartLines();
 
   const unlocked = goods >= FREE_SHIPPING;
 
@@ -185,10 +185,12 @@ export default function CartDrawer() {
             <>
             <ul className="space-y-3">
               {lines.map(
-                ({ key, quantity, product, variant, total, full, tier, next }) => (
+                ({ key, quantity, shown, pending: updating, removing, product, variant, total, full, tier, next }) => (
                   <li
                     key={key}
-                    className="flex items-center gap-3 rounded-2xl border border-ink/[0.08] bg-white p-2.5 transition-colors duration-300 hover:border-blue/20"
+                    aria-busy={updating || undefined}
+                    inert={removing || undefined}
+                    className={`flex items-center gap-3 rounded-2xl border border-ink/[0.08] bg-white p-2.5 transition-[colors,opacity] duration-300 hover:border-blue/20${removing ? " opacity-50" : ""}`}
                   >
                     {/* Product Image */}
                     <a
@@ -257,7 +259,7 @@ export default function CartDrawer() {
                           </button>
 
                           <span className="w-6 text-center text-xs font-semibold tnum">
-                            {quantity}
+                            {shown}
                           </span>
 
                           <button
@@ -271,12 +273,19 @@ export default function CartDrawer() {
                         </div>
                         )}
 
+                        {updating ? (
+                          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted">
+                            <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-blue/25 border-t-blue" />
+                            {removing ? "Removing…" : "Updating…"}
+                          </span>
+                        ) : (
                         <span className="text-[15px] font-bold tracking-tight text-ink tnum">
                           {full - total > 0.004 && (
                             <s className="mr-1.5 text-xs font-medium text-muted">{money(full)}</s>
                           )}
                           {money(total)}
                         </span>
+                        )}
                       </div>
 
                       {(tier?.saving || next) && (
@@ -317,8 +326,14 @@ export default function CartDrawer() {
                 </li>
               )}
             </ul>
-            {!membership && goods > 0 && <MemberUpsell goods={goods} onAdd={addUpsell} />}
+            {!membership && !isMember && goods > 0 && <MemberUpsell goods={goods} onAdd={addUpsell} />}
             </>
+          ) : pending ? (
+            /* The first item is on its way to WooCommerce */
+            <p role="status" className="flex h-full min-h-[260px] items-center justify-center gap-3 text-[15px] font-semibold text-muted">
+              <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-blue/25 border-t-blue" />
+              Adding to your cart…
+            </p>
           ) : (
             /* Empty Cart */
             <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center">

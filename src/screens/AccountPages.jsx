@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
+  BadgeCheck,
   ChevronRight,
   CreditCard,
   Download,
@@ -17,6 +18,7 @@ import {
 import { money, products } from "../data/products";
 import { certificatesFor } from "../data/certificates";
 import { navigate } from "../router";
+import { useSite } from "../SiteContext";
 import NotFound from "./NotFound";
 
 /* Same screens and flow as the Voltera account area, in Peak Lab's look (the
@@ -28,6 +30,7 @@ import NotFound from "./NotFound";
 const NAV = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["orders", "Orders", Package],
+  ["membership", "Membership", BadgeCheck],
   ["downloads", "Downloads & COAs", Download],
   ["addresses", "Addresses", MapPin],
   ["details", "Account details", UserRound],
@@ -547,6 +550,87 @@ function Details({ user, onSave }) {
   );
 }
 
+/* The customer's WooCommerce Memberships, read from WordPress through the companion plugin. */
+function MembershipPanel() {
+  const { add } = useSite();
+  const [state, setState] = useState({ loading: true });
+  const [notice, setNotice] = useState("");
+  const load = useCallback(async () => setState({ loading: false, ...(await api("membership")) }), []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const cancel = async (membership) => {
+    if (!window.confirm(`Cancel your ${membership.plan}? The 20% member discount stops straight away.`)) return;
+    setNotice("");
+    const result = await api("membership-cancel", { id: membership.id });
+    if (!result.ok) return setNotice(result.error || "Your membership could not be cancelled. Please contact us.");
+    setState({ loading: false, ...result });
+    setNotice(`Your ${membership.plan} is cancelled.`);
+  };
+
+  if (state.loading) return <Panel title="Membership"><p className="text-muted">Loading your membership…</p></Panel>;
+  if (state.available === false) {
+    return (
+      <Panel title="Membership" subtitle="Your membership details are not available here yet.">
+        <Empty icon={BadgeCheck} title="Membership details coming soon" text="Members still get 20% off at checkout." href="/membership" action="About membership" />
+      </Panel>
+    );
+  }
+  const list = state.memberships || [];
+  if (!list.length) {
+    return (
+      <Panel title="Membership" subtitle="Members save 20% on every order.">
+        <Empty icon={BadgeCheck} title="You are not a member yet" text="Join to get 20% off every order, from the order you join with." href="/membership" action="See membership plans" />
+      </Panel>
+    );
+  }
+  return (
+    <Panel title="Membership" subtitle={state.member ? "Your 20% member discount applies to every order." : "You have no active membership."}>
+      <ul className="space-y-3">
+        {list.map((m) => (
+          <li key={m.id} className="rounded-xl border border-ink/10 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-display text-[19px] font-bold tracking-[-0.02em]">{m.plan}</p>
+              <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${m.active ? "bg-blue/10 text-blue-deep" : "bg-ink/5 text-muted"}`}>{m.label}</span>
+            </div>
+            <dl className="mt-3 grid gap-1 text-[14.5px] sm:grid-cols-2">
+              {m.start && <div><dt className="inline text-muted">Started </dt><dd className="inline font-semibold">{fmtDate(m.start)}</dd></div>}
+              {m.status === "cancelled" ? (
+                <div>
+                  <dt className="inline text-muted">Cancelled </dt>
+                  <dd className="inline font-semibold">{fmtDate(m.cancelled) || "–"}</dd>
+                </div>
+              ) : (
+                <div>
+                  <dt className="inline text-muted">{m.active ? "Ends " : "Ended "}</dt>
+                  <dd className="inline font-semibold">{m.end ? fmtDate(m.end) : m.active ? "Never" : "–"}</dd>
+                </div>
+              )}
+            </dl>
+            {(m.canRenew || m.canCancel) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {/* Not while it runs: on this store a new purchase restarts the term instead of adding to it. */}
+                {m.canRenew && !m.active && m.renewProduct && (
+                  <button type="button" className="btn btn-ink h-11" onClick={() => add(m.renewProduct)}>
+                    Renew membership
+                  </button>
+                )}
+                {m.canCancel && m.active && (
+                  <button type="button" className="btn btn-line h-11" onClick={() => cancel(m)}>
+                    Cancel membership
+                  </button>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {notice && <p role="status" className="mt-4 font-medium text-blue-deep">{notice}</p>}
+    </Panel>
+  );
+}
+
 function Dashboard({ user, orders }) {
   return (
     <>
@@ -611,6 +695,7 @@ function SignedIn({ user, account, section, onSave, onSignOut }) {
       <div className="min-w-0 space-y-5">
         {section === "dashboard" && <Dashboard user={user} orders={orders} />}
         {section === "orders" && <Orders orders={orders} />}
+        {section === "membership" && <MembershipPanel />}
         {section === "downloads" && <Downloads orders={orders} />}
         {section === "addresses" && <Addresses addresses={account.addresses} user={user} reload={onSave} />}
         {section === "details" && <Details user={user} onSave={onSave} />}

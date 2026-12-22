@@ -86,7 +86,9 @@ final class Peak_Lab_Deals {
 	/** Does the theme give this cart the member discount? */
 	private static function member() {
 		return ( function_exists( 'plp_is_active_member' ) && plp_is_active_member() )
-			|| ( function_exists( 'plp_cart_has_membership' ) && plp_cart_has_membership() );
+			|| ( function_exists( 'plp_cart_has_membership' ) && plp_cart_has_membership() )
+			// the storefront's cart of a signed-in member (peak-lab-headless-companion, R13)
+			|| ( function_exists( 'plhc_cart_customer_is_member' ) && plhc_cart_customer_is_member() );
 	}
 
 	/**

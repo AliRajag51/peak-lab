@@ -26,8 +26,8 @@ export default function CartPage() {
       <h1 className="h-section mb-7">Your cart</h1>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
         <ul className="divide-y divide-ink/10 border-y border-ink/10">
-          {lines.map(({ key, product, variant, quantity, total, full, tier, next }) => (
-            <li key={key} className="flex gap-4 py-5 sm:gap-5">
+          {lines.map(({ key, product, variant, shown: quantity, pending: updating, removing, total, full, tier, next }) => (
+            <li key={key} aria-busy={updating || undefined} inert={removing || undefined} className={`flex gap-4 py-5 transition-opacity sm:gap-5${removing ? " opacity-50" : ""}`}>
               <a href={product.url} className="size-24 shrink-0 overflow-hidden rounded-2xl bg-soft sm:size-28">
                 <img
                   src={variant.image || product.image}
@@ -46,9 +46,18 @@ export default function CartPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="tnum font-bold sm:text-lg">{money(total)}</p>
-                    {full - total > 0.004 && (
-                      <s className="tnum text-[13px] text-muted">{money(full)}</s>
+                    {updating ? (
+                      <p className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-muted">
+                        <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-blue/25 border-t-blue" />
+                        {removing ? "Removing…" : "Updating…"}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="tnum font-bold sm:text-lg">{money(total)}</p>
+                        {full - total > 0.004 && (
+                          <s className="tnum text-[13px] text-muted">{money(full)}</s>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

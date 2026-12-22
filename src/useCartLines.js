@@ -22,7 +22,7 @@ import { FREE_GIFT } from "./data/rewards";
  *           shown before it.
  */
 export default function useCartLines() {
-  const { cart } = useSite();
+  const { cart, edits = {} } = useSite();
 
   const lines = [];
   let gift = null;
@@ -81,8 +81,13 @@ export default function useCartLines() {
       : store;
     // Exactly what WooCommerce took off; 20% of the volume price where that is lower.
     if (list.rate) memberTotal += total === store ? store - charged.subtotal : total * list.rate;
+    // A change WooCommerce has not answered yet: the new quantity shows at once, the price waits.
+    const wanted = edits[item.key];
     lines.push({
       key: item.key,
+      shown: wanted && wanted > 0 ? wanted : item.quantity,
+      pending: wanted !== undefined && wanted !== item.quantity,
+      removing: wanted === 0,
       product,
       variant,
       quantity: item.quantity,
@@ -123,6 +128,8 @@ export default function useCartLines() {
   }
 
   const codes = codesOnCart(lines, cart.coupons);
+  // WooCommerce priced the cart as a member's without a membership in it: a signed-in member.
+  const isMember = !membership && memberTotal > 0;
 
-  return { lines, goods, membership, memberSaved, subtotal, saved, gift, codes };
+  return { lines, goods, membership, memberSaved, subtotal, saved, gift, codes, isMember };
 }

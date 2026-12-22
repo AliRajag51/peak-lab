@@ -28,6 +28,17 @@
  *                            coa_file_url, is_active} ] }
  *  POST /me/rewards    { auth } -> { points, dollars, min_redeem, points_rate,
  *                            next_expiry, entries: [...] }
+ *  POST /me/membership { auth } -> { member, memberships: [ {id, plan, slug,
+ *                            status, start, end, can_cancel, can_renew,
+ *                            renew_product} ] }   (WooCommerce Memberships)
+ *  POST /me/membership/cancel { auth, id } -> the same answer, after the
+ *                            plugin's own cancel_membership() (the same as the
+ *                            Cancel button in My Account > Manage Membership)
+ *
+ * Member prices in the storefront cart (R13): the theme gives a signed-in member
+ * 20% off through plp_is_active_member(), which reads the logged-in user. The
+ * storefront's cart requests carry a signed Cart-Token instead, which names the
+ * same customer, so for those requests the same 20% is applied here once.
  */
 
 if (!defined('ABSPATH')) {
@@ -52,7 +63,126 @@ add_action('rest_api_init', static function () {
         'callback'            => 'plhc_rest_my_rewards',
         'permission_callback' => $permission,
     ));
+
+    register_rest_route('peaklab/v1', '/me/membership', array(
+        'methods'             => 'POST',
+        'callback'            => 'plhc_rest_my_membership',
+        'permission_callback' => $permission,
+    ));
+
+    register_rest_route('peaklab/v1', '/me/membership/cancel', array(
+        'methods'             => 'POST',
+        'callback'            => 'plhc_rest_cancel_membership',
+        'permission_callback' => $permission,
+    ));
 });
+
+/** The signed-in customer's memberships, newest first. The customer comes from the NVM session (`auth`). */
+function plhc_memberships_of(int $user_id): array
+{
+    $out = array();
+    foreach ((array) wc_memberships_get_user_memberships($user_id) as $membership) {
+        $plan = $membership->get_plan();
+        if (!$plan) {
+            continue;
+        }
+        $renew = method_exists($membership, 'get_product_for_renewal') ? $membership->get_product_for_renewal() : null;
+        $out[] = array(
+            'id'            => (int) $membership->get_id(),
+            'plan'          => $plan->get_name(),
+            'slug'          => $plan->get_slug(),
+            'status'        => (string) $membership->get_status(),
+            'start'         => $membership->get_start_date('c') ?: null,
+            'end'           => $membership->has_end_date() ? $membership->get_end_date('c') : null,
+            'cancelled'     => $membership->is_cancelled() ? ($membership->get_cancelled_date('c') ?: null) : null,
+            'can_cancel'    => (bool) $membership->can_be_cancelled(),
+            'can_renew'     => (bool) $membership->can_be_renewed(),
+            'renew_product' => $renew instanceof WC_Product ? $renew->get_slug() : null,
+        );
+    }
+    usort($out, static fn (array $a, array $b): int => strcmp((string) $b['start'], (string) $a['start']));
+    return $out;
+}
+
+function plhc_membership_answer(int $user_id)
+{
+    $memberships = plhc_memberships_of($user_id);
+    $response    = rest_ensure_response(array(
+        'member'      => (bool) wc_memberships_is_user_active_member($user_id),
+        'memberships' => $memberships,
+    ));
+    $response->header('Cache-Control', 'private, no-store');
+    return $response;
+}
+
+function plhc_rest_my_membership(WP_REST_Request $request)
+{
+    $user_id = NVM_Headless_Bridge::affiliate_user($request);
+    if (is_wp_error($user_id)) {
+        return $user_id;
+    }
+    if (!function_exists('wc_memberships_get_user_memberships')) {
+        return new WP_Error('plhc_unavailable', 'Memberships are unavailable.', array('status' => 503));
+    }
+    return plhc_membership_answer((int) $user_id);
+}
+
+/** Cancels one of the customer's own memberships, only when the plugin itself allows it. */
+function plhc_rest_cancel_membership(WP_REST_Request $request)
+{
+    $user_id = NVM_Headless_Bridge::affiliate_user($request);
+    if (is_wp_error($user_id)) {
+        return $user_id;
+    }
+    if (!function_exists('wc_memberships_get_user_membership')) {
+        return new WP_Error('plhc_unavailable', 'Memberships are unavailable.', array('status' => 503));
+    }
+    $membership = wc_memberships_get_user_membership((int) $request->get_param('id'));
+    if (!$membership || (int) $membership->get_user_id() !== (int) $user_id) {
+        return new WP_Error('plhc_not_found', 'That membership could not be found.', array('status' => 404));
+    }
+    if (!$membership->can_be_cancelled()) {
+        return new WP_Error('plhc_cannot_cancel', 'This membership cannot be cancelled.', array('status' => 409));
+    }
+    $membership->cancel_membership(__('Cancelled by the customer on the storefront.', 'peak-lab'));
+    return plhc_membership_answer((int) $user_id);
+}
+
+/**
+ * R13: member prices for the storefront's cart. A Store API request with a Cart-Token belongs to the customer the
+ * signed token names; when that customer is an active member and the theme has not applied the 20% in this
+ * request (it reads the logged-in user, and there is none), apply it once, the way the theme does.
+ */
+function plhc_cart_customer_is_member(): bool
+{
+    if (!function_exists('WC') || !WC()->session || !function_exists('wc_memberships_is_user_active_member')) {
+        return false;
+    }
+    $customer = (string) WC()->session->get_customer_id();
+    return ctype_digit($customer) && (int) $customer > 0 && !is_user_logged_in()
+        && wc_memberships_is_user_active_member((int) $customer);
+}
+
+add_action('woocommerce_before_calculate_totals', static function ($cart) {
+    if (!empty($GLOBALS['plp_cart_prices_applied']) || !function_exists('plp_cart_has_membership')) {
+        return; // the theme already applied it, or the theme's member pricing is not there
+    }
+    if (!WC()->is_rest_api_request() || !plhc_cart_customer_is_member()) {
+        return;
+    }
+    $GLOBALS['plp_cart_prices_applied'] = true;
+    $plans = array('monthly-membership', 'yearly-membership-2-months-free', 'lifetime-membership');
+    foreach ($cart->get_cart() as $item) {
+        $product = $item['data'];
+        if (in_array($product->get_slug(), $plans, true)) {
+            continue;
+        }
+        $price = (float) $product->get_price();
+        if ($price > 0) {
+            $product->set_price($price * 0.80);
+        }
+    }
+}, 6);
 
 /** Every batch record from the Batch Verification plugin's table. Read-only. */
 function plhc_rest_batches(WP_REST_Request $request)

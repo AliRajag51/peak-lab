@@ -10,6 +10,8 @@ import { findProduct, memberships } from './data/products';
 
 const Context = createContext(null);
 
+const QUANTITY_PAUSE_MS = 400;
+
 const EMPTY = { items: [], itemCount: 0, subtotal: 0, discount: 0, shipping: null, tax: 0, total: 0, fees: [], coupons: [], needsShipping: true, currency: 'USD' };
 
 async function cartRequest(body) {
@@ -41,6 +43,22 @@ export function SiteProvider({ children }) {
   });
   // Answers can arrive out of order; only the newest one is applied.
   const sequence = useRef(0);
+  // Quantities the shopper set that WooCommerce has not answered yet (0 = removing), shown at once, as on
+  // StrikePoint. Quick clicks on + and - become one request after a short pause.
+  const [edits, setEdits] = useState({});
+  const editsRef = useRef({});
+  const timers = useRef({});
+  const setEdit = useCallback((key, quantity) => {
+    const next = { ...editsRef.current };
+    if (quantity === undefined) delete next[key];
+    else next[key] = quantity;
+    editsRef.current = next;
+    setEdits(next);
+  }, []);
+  // WooCommerce answered: the mark goes, unless a newer click is already waiting.
+  const settle = useCallback((key, quantity) => {
+    if (editsRef.current[key] === quantity) setEdit(key, undefined);
+  }, [setEdit]);
 
   const apply = useCallback((result, seq) => {
     if (result.cart && seq === sequence.current) setCart(result.cart);
@@ -112,17 +130,27 @@ export function SiteProvider({ children }) {
   }, [cart.items, send]);
 
   const setQuantity = useCallback((key, quantity) => {
-    if (quantity <= 0) return send({ action: 'remove', key }, [key]);
-    return send({ action: 'update', key, quantity }, [key]);
-  }, [send]);
+    clearTimeout(timers.current[key]);
+    if (quantity <= 0) {
+      setEdit(key, 0);
+      return send({ action: 'remove', key }, [key]).finally(() => settle(key, 0));
+    }
+    setEdit(key, quantity);
+    return new Promise((resolve) => {
+      timers.current[key] = setTimeout(() => {
+        send({ action: 'update', key, quantity }, [key]).finally(() => settle(key, quantity)).then(resolve);
+      }, QUANTITY_PAUSE_MS);
+    });
+  }, [send, setEdit, settle]);
 
   const change = useCallback((key, delta) => {
     const line = cart.items.find((item) => item.key === key);
     if (!line) return;
-    return setQuantity(key, line.quantity + delta);
+    const now = editsRef.current[key] ?? line.quantity;
+    return setQuantity(key, now + delta);
   }, [cart.items, setQuantity]);
 
-  const remove = useCallback((key) => send({ action: 'remove', key }, [key]), [send]);
+  const remove = useCallback((key) => setQuantity(key, 0), [setQuantity]);
   const clearCart = useCallback(() => send({ action: 'clear' }), [send]);
   const applyCoupon = useCallback((code) => send({ action: 'apply-coupon', code }), [send]);
   const removeCoupon = useCallback((code) => send({ action: 'remove-coupon', code }), [send]);
@@ -137,10 +165,10 @@ export function SiteProvider({ children }) {
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), toast.error ? 4200 : 2400); return () => clearTimeout(timer); }, [toast]);
 
   const value = useMemo(() => ({
-    cart, count, ready, pending: pending > 0, busyKeys, cartError, refresh,
+    cart, count, ready, pending: pending > 0, busyKeys, edits, cartError, refresh,
     add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
     drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, setGateOpen,
-  }), [cart, count, ready, pending, busyKeys, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
+  }), [cart, count, ready, pending, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

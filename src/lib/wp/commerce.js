@@ -1,6 +1,6 @@
 import "server-only";
 import { sessionBackend } from "./backend";
-import { storeApi, bridgeApi, bridgeReadApi } from "./store-api";
+import { storeApi, bridgeApi, bridgeReadApi, companionApi } from "./store-api";
 
 /*
  * Cart and account calls go to WooCommerce (Store API) and NVM Headless Core,
@@ -28,6 +28,12 @@ export async function cartApi(path, options) {
 export async function accountApi(path, body = {}, options = {}) {
   if (!sessionBackend().ok) throw notConnected();
   return bridgeApi(path, body, undefined, options);
+}
+
+/** The signed-in customer's data from our companion plugin on WordPress (memberships). */
+export async function companionAccountApi(path, body = {}) {
+  if (!sessionBackend().ok) throw notConnected();
+  return companionApi(path, body);
 }
 
 export async function accountReadApi(path, body = {}) {

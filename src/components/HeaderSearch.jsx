@@ -5,7 +5,8 @@ import { money, price } from "../data/products";
 import { searchProducts } from "../data/search";
 
 const SHOWN = 6;
-const SUGGESTIONS = ["Reta", "Tirz", "BPC-157", "GHK-Cu", "Atomizer", "BAC water"];
+// Product names only: the research names in data/search.js find products but are never suggested.
+const SUGGESTIONS = ["BPC-157", "GHK-Cu", "MOTS-c", "TB-500", "Atomizer", "BAC water"];
 
 // Search in the main nav: a field on wide screens, an icon below that. Either
 // opens a panel under the header with live results.
@@ -95,7 +96,7 @@ export default function HeaderSearch() {
               ref={input}
               type="search"
               autoComplete="off"
-              placeholder="Search by name or compound, e.g. reta, tirz"
+              placeholder="Search peptides, e.g. MOTS-c"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -152,7 +153,7 @@ export default function HeaderSearch() {
             </>
           ) : (
             <p className="nav-search-empty">
-              No products match “{query}”. Try a compound name such as retatrutide or tirzepatide.
+              No products match “{query}”. Try another product name.
             </p>
           )}
         </div>

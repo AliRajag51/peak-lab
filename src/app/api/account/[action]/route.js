@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { accountApi, accountReadApi, commerceMode } from "@/lib/wp/commerce";
+import { accountApi, accountReadApi, commerceMode, companionAccountApi } from "@/lib/wp/commerce";
 import {
   AUTH_COOKIE,
   TOKEN_COOKIE,
@@ -27,6 +27,8 @@ import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
  *   GET  /api/account/me
  *   GET  /api/account/order?id=
  *   GET  /api/account/rewards
+ *   GET  /api/account/membership        WooCommerce Memberships, through the companion plugin
+ *   POST /api/account/membership-cancel { id }
  *   POST /api/account/{login|register|logout|forgot|reset|password|details|address-save}
  *
  * Without an isolated WordPress the local bridge emulator answers
@@ -53,6 +55,39 @@ const MESSAGES = {
   store_not_connected: "Store not connected. Accounts are unavailable right now.",
   production_read_only: "This isn't available on the storefront yet.",
 };
+
+/* WooCommerce Memberships, as the account page shows it. */
+const PLAN_STATUS = {
+  active: "Active",
+  complimentary: "Active",
+  "free_trial": "Active",
+  pending: "Pending",
+  delayed: "Starts later",
+  paused: "Paused",
+  expired: "Ended",
+  cancelled: "Cancelled",
+};
+function mapMembership(data) {
+  const list = Array.isArray(data?.memberships) ? data.memberships : [];
+  return {
+    available: true,
+    member: !!data?.member,
+    memberships: list.map((m) => ({
+      id: Number(m.id),
+      plan: text(m.plan, 120),
+      slug: text(m.slug, 120),
+      status: text(m.status, 40),
+      label: PLAN_STATUS[m.status] || "Ended",
+      active: ["active", "complimentary", "free_trial"].includes(m.status),
+      start: m.start || null,
+      end: m.end || null,
+      cancelled: m.cancelled || null,
+      canCancel: !!m.can_cancel,
+      canRenew: !!m.can_renew,
+      renewProduct: m.renew_product ? text(m.renew_product, 120) : null,
+    })),
+  };
+}
 
 function json(body, status = 200) {
   return NextResponse.json(body, { status, headers: noStore });
@@ -189,6 +224,15 @@ export async function GET(request, { params }) {
     }
   }
 
+  if (action === "membership") {
+    try {
+      return json(mapMembership(await companionAccountApi("/me/membership", { auth })));
+    } catch (error) {
+      // Until the companion plugin is on WordPress the page says so instead of guessing.
+      return json({ available: false, member: false, memberships: [] }, error?.status === 401 ? 401 : 200);
+    }
+  }
+
   if (action === "rewards") {
     try {
       return json({ rewards: await getRewards(auth) });
@@ -321,6 +365,12 @@ export async function POST(request, { params }) {
   if (!auth) return json({ error: MESSAGES.nvm_unauthenticated, code: "nvm_unauthenticated" }, 401);
 
   try {
+    if (action === "membership-cancel") {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return json({ error: "That membership could not be found." }, 404);
+      return json({ ok: true, ...mapMembership(await companionAccountApi("/me/membership/cancel", { auth, id })) });
+    }
+
     if (action === "password") {
       const next = String(body.password ?? "");
       if (next.length < 8) return json({ error: MESSAGES.nvm_weak_password }, 400);
