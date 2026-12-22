@@ -583,7 +583,9 @@ add_action(
 			return;
 		}
 		?>
-		<style>.pl-card-icons .pl-ach{display:inline-grid;place-items:center;height:23px;padding:0 7px;border:1px solid rgba(10,16,36,.2);border-radius:4px;background:#fff;color:#0a1024;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}</style>
+		<style>.pl-card-icons .pl-ach{display:inline-grid;place-items:center;height:23px;padding:0 7px;border:1px solid rgba(10,16,36,.2);border-radius:4px;background:#fff;color:#0a1024;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}
+		/* the Zelle logo next to its name (Jesse, 22 Dec 2026) */
+		.nvm-skin #payment label[for="payment_method_alg_custom_gateway_1"]::after{content:"";display:inline-block;width:38px;height:23px;margin-left:10px;border:1px solid rgba(10,16,36,.2);border-radius:4px;background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%236D1ED4%22%3E%3Cpath%20d%3D%22M13.559%2024h-2.841a.483.483%200%200%201-.483-.483v-2.765H5.638a.667.667%200%200%201-.666-.666v-2.234a.67.67%200%200%201%20.142-.412l8.139-10.382h-7.25a.667.667%200%200%201-.667-.667V3.914c0-.367.299-.666.666-.666h4.23V.483c0-.266.217-.483.483-.483h2.841c.266%200%20.483.217.483.483v2.765h4.323c.367%200%20.666.299.666.666v2.137a.67.67%200%200%201-.141.41l-8.19%2010.481h7.665c.367%200%20.666.299.666.666v2.477a.667.667%200%200%201-.666.667h-4.32v2.765a.483.483%200%200%201-.483.483Z%22%2F%3E%3C%2Fsvg%3E") center/auto 15px no-repeat;box-sizing:border-box;vertical-align:middle}</style>
 		<script>
 		(function () {
 			var base = 'https://raw.githubusercontent.com/aaronfagan/svg-credit-card-payment-icons/main/flat/';

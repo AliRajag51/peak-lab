@@ -14,7 +14,7 @@ const plain = (text) => String(text ?? "").toLowerCase().replace(/[^a-z0-9]/g, "
 /** Other names a product goes by, found by its WooCommerce name (vials, kits and atomizers alike). */
 const ALIASES = [
   // retatrutide
-  [/\bGLP-3\b/i, ["retatrutide", "reta", "ret", "glp3r", "glpr"]],
+  [/\bGLP-3R?\b/i, ["retatrutide", "reta", "ret", "glp3r", "glpr"]],
   // tirzepatide
   [/\bGLP-1 T\b/i, ["tirzepatide", "tirz", "tir", "glp1t", "glp2t", "glpt"]],
   // semaglutide

@@ -66,7 +66,7 @@ function Home() {
             <picture>
               <source media="(max-width: 767px)" srcSet="/assets/format-trio-mobile.webp" />
               <img src="/assets/format-trio-desktop.webp" loading="lazy"
-                alt="GLP-3 vial flanked by DSIP and Ipamorelin research atomizers" />
+                alt="GLP-3R vial flanked by DSIP and Ipamorelin research atomizers" />
             </picture>
             <div className="format-banner-copy">
               <p className="eyebrow text-blue-deep">Two formats. One standard.</p>

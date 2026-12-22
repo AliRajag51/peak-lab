@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { money, products } from "../data/products";
 import { certificatesFor } from "../data/certificates";
+import { productOfItem } from "../data/order-products";
 import { navigate } from "../router";
 import { useSite } from "../SiteContext";
 import NotFound from "./NotFound";
@@ -393,11 +394,10 @@ function Orders({ orders }) {
 
 function Downloads({ orders }) {
   // WordPress lists each order's items by name; match them to the catalogue.
-  const byName = [...products].sort((a, b) => b.name.length - a.name.length);
   const bought = new Map(
     orders.flatMap((order) =>
       (order.items || []).flatMap((item) => {
-        const product = byName.find((entry) => item.name?.startsWith(entry.name));
+        const product = productOfItem(item.name, products);
         return product ? [[product.id, product.name]] : [];
       })
     )
