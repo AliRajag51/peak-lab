@@ -67,7 +67,7 @@ function Product({ product }) {
           <div className="min-w-0">
             <h1 className="h-section">{product.name}</h1>
             <p className="mt-2 font-semibold text-blue-deep">{product.className}</p>
-            <p className="mt-4 max-w-[60ch] leading-relaxed text-muted">{product.description}</p>
+            {/* product.description is hidden for now (Devin, 23 Dec 2026): the WordPress texts are not in one style yet. */}
 
             <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display tnum text-[32px] font-bold tracking-tight">{money(variant.price)}</span>

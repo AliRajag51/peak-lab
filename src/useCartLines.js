@@ -3,7 +3,6 @@ import { findProduct } from "./data/products";
 import { nextTier, tierFor, hasVolume } from "./data/pricing";
 import { priceLine } from "./data/line-price";
 import { codesOnCart } from "./data/codes";
-import { FREE_GIFT } from "./data/rewards";
 
 /*
  * The cart as priced lines, in the shape the approved drawer, cart page and
@@ -13,7 +12,7 @@ import { FREE_GIFT } from "./data/rewards";
  *
  *   total   what WooCommerce charges for the line, before codes and the member 20%
  *   full    the price of one × quantity, before the bulk deal
- *   gift    a $0 line WooCommerce added, or the free BAC water from $450
+ *   gift    the $0 line WooCommerce added: the free BAC water from $450 (Peak Lab Deals)
  *   memberSaved  the 20% WooCommerce takes off for members (membership in the
  *           cart, or an active member), shown as its own row. Line prices are
  *           shown before it.
@@ -102,20 +101,6 @@ export default function useCartLines() {
   const subtotal =
     Math.round((lines.reduce((sum, line) => sum + line.total, 0) - memberSaved) * 100) / 100;
   const saved = lines.reduce((sum, line) => sum + Math.max(0, line.full - line.total), 0);
-
-  // The free BAC water that comes with larger orders, as a $0 line.
-  const bac = !gift && goods >= FREE_GIFT.at ? findProduct(FREE_GIFT.product) : null;
-  if (bac) {
-    gift = {
-      key: "gift",
-      name: `${bac.name}, free gift`,
-      size: FREE_GIFT.size.replace("ml", "mL"),
-      image: (bac.sizes.find((s) => s.size === FREE_GIFT.size) || bac.sizes[0])?.image || bac.image,
-      quantity: 1,
-      total: 0,
-      gift: true,
-    };
-  }
 
   const codes = codesOnCart(lines, cart.coupons);
   // WooCommerce priced the cart as a member's without a membership in it: a signed-in member.

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { hasVolume, lineTotal, nextTier, tierFor } from "../src/data/pricing.js";
-import { FREE_GIFT, REWARDS, shippingFor } from "../src/data/rewards.js";
+import { readFileSync } from "node:fs";
+import { REWARDS, shippingFor } from "../src/data/rewards.js";
 
 const vial = { category: "glps" };
 
@@ -24,7 +25,9 @@ test("kits, atomizers and memberships get no volume pricing", () => {
 
 test("order rewards at $200, $450 and $800", () => {
   assert.deepEqual(REWARDS.map((reward) => reward.at), [200, 450, 800]);
-  assert.equal(FREE_GIFT.at, 450);
+  // The amount WooCommerce adds the free water at is the one the meter shows.
+  const plugin = readFileSync(new URL("../integrations/wordpress/peak-lab-deals.php", import.meta.url), "utf8");
+  assert.equal(Number(plugin.match(/GIFT_MIN\s*=\s*([\d.]+)/)[1]), REWARDS.find((r) => r.key === "bac").at);
   assert.equal(shippingFor(199.99), null);
   assert.equal(shippingFor(200), "Free 2-Day");
   assert.equal(shippingFor(800), "Free next business day");

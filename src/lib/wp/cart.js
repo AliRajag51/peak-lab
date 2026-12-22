@@ -36,6 +36,11 @@ function variantLabel(item) {
     .join(" / ");
 }
 
+const isGift = (item, minor) =>
+  toMajor(item.prices?.price, minor) === 0 &&
+  (toMajor(item.prices?.regular_price, minor) ?? 0) > 0 &&
+  !(toMajor(item.totals?.line_subtotal, minor) > 0);
+
 export const EMPTY_CART = Object.freeze({
   items: [],
   itemCount: 0,
@@ -84,7 +89,8 @@ export function normalizeCart(cart) {
       lineSubtotal,
       lineTotal,
       wasTotal,
-      free: lineTotal === 0 && wasTotal != null,
+      // A gift WooCommerce prices at $0, not a line a code or credit happens to cover in full.
+      free: isGift(item, itemMinor),
       maxStock: Number.isFinite(maximum) && maximum > 0 && maximum < 9999 ? maximum : null,
       editable: item.quantity_limits?.editable !== false,
     };
@@ -92,7 +98,8 @@ export function normalizeCart(cart) {
 
   return {
     items,
-    itemCount: Number(cart.items_count) || items.reduce((sum, item) => sum + item.quantity, 0),
+    // What the shopper chose: the free gift is not counted.
+    itemCount: items.reduce((sum, item) => sum + (item.free ? 0 : item.quantity), 0),
     subtotal: amount(totals.total_items) ?? 0,
     discount: amount(totals.total_discount) ?? 0,
     shipping: amount(totals.total_shipping),

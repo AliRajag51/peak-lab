@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
-import { products, newArrivals } from "../data/products";
+import { bestsellersFirst, newArrivals } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import { PageHead } from "../components/PageKit";
 import { searchProducts } from "../data/search";
@@ -23,7 +23,7 @@ const FILTERS = [
 
 const price = (product) => product.sizes[0].price;
 const SORTS = {
-  featured: ["Featured", null],
+  best: ["Best sellers", null], // bestsellersFirst is already in this order
   low: ["Price, low to high", (a, b) => price(a) - price(b)],
   high: ["Price, high to low", (a, b) => price(b) - price(a)],
   name: ["Name, A to Z", (a, b) => a.name.localeCompare(b.name)],
@@ -35,7 +35,7 @@ export default function ShopPage() {
     FILTERS.some(([key]) => key === start.get("category")) ? start.get("category") : "all"
   );
   const [query, setQuery] = useState(start.get("q") || "");
-  const [sort, setSort] = useState("featured");
+  const [sort, setSort] = useState("best");
 
   // Keep the address shareable without adding a history entry per click.
   const choose = (key) => {
@@ -44,7 +44,7 @@ export default function ShopPage() {
   };
 
   const matches = FILTERS.find(([key]) => key === filter)[2];
-  const shown = searchProducts(query, products.filter(matches));
+  const shown = searchProducts(query, bestsellersFirst.filter(matches));
   if (SORTS[sort][1]) shown.sort(SORTS[sort][1]);
 
   return (

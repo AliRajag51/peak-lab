@@ -15,12 +15,15 @@ import { PRESENTATION, money } from "./presentation";
 import { setShippingRule } from "./rewards";
 import { setReviewSummary } from "./reviews";
 import { memberPrices } from "./member";
+import { bestFirst } from "./shop-order";
 
 export { money, price, COA_LIBRARY } from "./presentation";
 export { memberPrice } from "./member";
 
 export let products = [];
 export let bestsellers = [];
+// Every product, WooCommerce's best sellers first: the shop's own order (Devin, 22 Dec 2026).
+export let bestsellersFirst = [];
 export let homeBestsellers = [];
 export let newArrivals = [];
 export let kitProducts = [];
@@ -78,6 +81,7 @@ export function setCatalog(catalog) {
     .map((wcId) => products.find((p) => p.wcId === wcId))
     .filter((p) => p && p.sizes?.length);
   const ranked = popular.length >= 4 ? popular : pick(products, BESTSELLER_SLUGS);
+  bestsellersFirst = bestFirst(ranked, products);
   bestsellers = ranked.slice(0, BESTSELLER_SLUGS.length);
   homeBestsellers = ranked.filter((p) => !HOME_HIDDEN_SLUGS.includes(p.id)).slice(0, BESTSELLER_SLUGS.length);
   heroProducts = pick(products, HERO_SLUGS).map(withDesignVial);

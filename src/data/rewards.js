@@ -1,8 +1,8 @@
 // Order rewards, by the product total after volume pricing. The client's round-2
 // notes add the $450 and $800 steps to the $200 free shipping. The $200 step is
 // replaced by WooCommerce's own free-shipping rule when the server can read it.
-// The $450 and $800 steps are STOREFRONT ONLY: WooCommerce does not have them yet
-// (see pricing.js).
+// The $450 water is added to the cart by WooCommerce (Peak Lab Deals, GIFT_MIN: keep both
+// the same). The $800 step is STOREFRONT ONLY: WooCommerce does not have it yet.
 export let REWARDS = [
   { at: 200, key: "shipping", title: "free 2-Day shipping", label: "Free shipping" },
   { at: 450, key: "bac", title: "a free 30 mL BAC water", label: "Free 30 mL BAC" },
@@ -10,7 +10,6 @@ export let REWARDS = [
 ];
 
 export let FREE_SHIPPING = REWARDS[0].at;
-export const FREE_GIFT = { product: "bac-water", size: "30 ml", at: 450 };
 
 /**
  * WooCommerce's free-shipping threshold (NVM /shipping-rule, read on the

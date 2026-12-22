@@ -45,7 +45,7 @@ const storeCart = {
 
 test("normalizeCart only converts WooCommerce's minor units", () => {
   const cart = normalizeCart(storeCart);
-  assert.equal(cart.itemCount, 3);
+  assert.equal(cart.itemCount, 2); // the free gift is not counted
   assert.equal(cart.subtotal, 325.5);
   assert.equal(cart.discount, 25.5);
   assert.equal(cart.shipping, 0);
@@ -63,6 +63,13 @@ test("normalizeCart only converts WooCommerce's minor units", () => {
   assert.match(line.image, /^\/_next\/image\?url=/);
   assert.equal(free.free, true);
   assert.equal(free.name, "Bacteriostatic Water & Kit");
+});
+
+test("a line a credit covers in full is not a free gift", () => {
+  const [line] = storeCart.items;
+  const cart = normalizeCart({ ...storeCart, items: [{ ...line, totals: { line_subtotal: "32550", line_total: "0" } }] });
+  assert.equal(cart.items[0].free, false);
+  assert.equal(cart.itemCount, 2);
 });
 
 test("unknown shipping stays unknown, never zero", () => {

@@ -96,7 +96,7 @@ function allPages(query) {
 // A slow answer stops the refresh like any other read; any other failure only
 // leaves the bestsellers on the merchandising list.
 async function readPopular() {
-  const path = "/products?orderby=popularity&order=desc&per_page=12&_fields=id";
+  const path = "/products?orderby=popularity&order=desc&per_page=100&_fields=id";
   try {
     const { data, ms } = await catalogRead(path, { revalidate: REVALIDATE, tags: [CATALOG_TAG] });
     if (ms > SLOW_MS) throw slowError(path, ms);

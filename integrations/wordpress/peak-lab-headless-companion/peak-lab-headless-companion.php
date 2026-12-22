@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Headless Companion
  * Description: Read-only REST routes the headless storefront needs for COA batches and Rewards balances.
- * Version:     1.1.0
+ * Version:     1.2.0
  * Requires PHP: 8.0
  *
  * ---------------------------------------------------------------------------
@@ -114,6 +114,64 @@ function plhc_origin_fields(string $raw): array
         $fields['session_entry'] = esc_url_raw('https://www.peaklabpeptides.com' . $last['p']);
     }
     return $fields;
+}
+
+/*
+ * A guest's storefront cart survives checkout (1.2.0; Devin, 23 Dec 2026: "the items in the cart are lost").
+ * A browser can be signed out on the storefront and still signed in to WordPress, or sign in on the checkout page.
+ * WooCommerce then moves the guest's cart into that account and deletes the guest's own row, which is the one the
+ * storefront holds: going back showed an empty cart. The guest's row is written again with the cart it had, and is
+ * emptied when the account's cart is (an order was placed), so nothing already bought comes back.
+ */
+add_action('woocommerce_guest_session_to_user_id', 'plhc_keep_guest_cart', 10, 2);
+add_action('woocommerce_cart_emptied', 'plhc_empty_guest_cart');
+
+function plhc_guest_cart_cache($guest): void
+{
+    if (class_exists('WC_Cache_Helper') && defined('WC_SESSION_CACHE_GROUP')) {
+        wp_cache_delete(WC_Cache_Helper::get_cache_prefix(WC_SESSION_CACHE_GROUP) . $guest, WC_SESSION_CACHE_GROUP);
+    }
+}
+
+function plhc_keep_guest_cart($guest, $user): void
+{
+    global $wpdb;
+    $guest = (string) $guest;
+    $user = (string) $user;
+    // Guest ids are WooCommerce's own random "t_..." ids; an account's id is a number and is never copied to.
+    if ('' === $guest || ctype_digit($guest) || !ctype_digit($user)) {
+        return;
+    }
+    $table = $wpdb->prefix . 'woocommerce_sessions';
+    $row = $wpdb->get_var($wpdb->prepare("SELECT session_value FROM {$table} WHERE session_key = %s", $user));
+    $data = $row ? maybe_unserialize($row) : null;
+    if (!is_array($data) || empty($data['cart']) || !maybe_unserialize($data['cart'])) {
+        return;
+    }
+    $wpdb->query($wpdb->prepare(
+        "INSERT IGNORE INTO {$table} (session_key, session_value, session_expiry) VALUES (%s, %s, %d)",
+        $guest,
+        $row,
+        time() + 2 * DAY_IN_SECONDS
+    ));
+    plhc_guest_cart_cache($guest);
+    set_transient('plhc_guest_cart_' . $user, $guest, 2 * DAY_IN_SECONDS);
+}
+
+function plhc_empty_guest_cart(): void
+{
+    $user = function_exists('WC') && WC()->session ? (string) WC()->session->get_customer_id() : '';
+    if (!ctype_digit($user) || (int) $user < 1) {
+        return;
+    }
+    $guest = (string) get_transient('plhc_guest_cart_' . $user);
+    if ('' === $guest || ctype_digit($guest)) {
+        return;
+    }
+    global $wpdb;
+    $wpdb->delete($wpdb->prefix . 'woocommerce_sessions', array('session_key' => $guest));
+    plhc_guest_cart_cache($guest);
+    delete_transient('plhc_guest_cart_' . $user);
 }
 
 add_action('rest_api_init', static function () {
