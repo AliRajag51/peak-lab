@@ -10,6 +10,7 @@ import ProductRecord from "../components/ProductRecord";
 import NotFound from "./NotFound";
 import { trackViewItem } from "../lib/tracking";
 import { CoaLink, SaleBadge, Stepper, VolumePicker, WasPrice } from "../components/ProductBits";
+import { BusyLabel } from "../components/Busy";
 
 function ShipsLine() {
   const { shipsToday, shipsOn, countdown } = useDispatchClock();
@@ -25,7 +26,7 @@ function ShipsLine() {
 }
 
 function Product({ product }) {
-  const { add, cart } = useSite();
+  const { add, adding, cart } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
   // A bulk card links here with ?qty=3, 5 or 10 to open on that deal.
   const [quantity, setQuantity] = useState(() => {
@@ -116,10 +117,14 @@ function Product({ product }) {
                 type="button"
                 className="btn btn-ink min-h-[48px] flex-1 basis-[220px]"
                 onClick={() => add(product.id, variant.size, quantity)}
+                disabled={adding.includes(product.id)}
+                aria-busy={adding.includes(product.id) || undefined}
               >
-                <span>
-                  Add to cart · <span className="tnum">{money(total)}</span>
-                </span>
+                <BusyLabel busy={adding.includes(product.id)} text="Adding to cart">
+                  <span>
+                    Add to cart · <span className="tnum">{money(total)}</span>
+                  </span>
+                </BusyLabel>
               </button>
             </div>
 

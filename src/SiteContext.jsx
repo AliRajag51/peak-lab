@@ -35,6 +35,10 @@ export function SiteProvider({ children }) {
   const [pending, setPending] = useState(0);
   const [busyKeys, setBusyKeys] = useState(() => new Set());
   const [cartError, setCartError] = useState(null);
+  // The products being added right now: their buttons show a loader, and a second press waits for the first.
+  const [adding, setAdding] = useState([]);
+  const addingRef = useRef([]);
+  const markAdding = useCallback((ids) => { addingRef.current = ids; setAdding(ids); }, []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [quickView, setQuickView] = useState(null);
@@ -113,32 +117,40 @@ export function SiteProvider({ children }) {
 
   const add = useCallback(async (productId, size, quantity = 1) => {
     const product = findProduct(productId);
-    if (!product) return;
+    if (!product || addingRef.current.includes(product.id)) return false;
     const { variant, id } = purchasableId(product, size);
     setQuickView(null);
     if (!id) {
       setToast({ error: true, message: `${product.name} isn't sold online yet.` });
-      return;
+      return false;
     }
     // Open the cart straight away so the shopper sees it update.
     setDrawerOpen(true);
-    if (product.single) {
-      // One membership per order: a new plan replaces the other.
-      const slugs = new Set(memberships.map((m) => m.id));
-      const current = cart.items.filter((item) => slugs.has(item.slug));
-      if (current.some((item) => item.id === id)) return;
-      for (const item of current) {
-        const removed = await send({ action: 'remove', key: item.key }, [item.key]);
-        if (removed.ok) trackRemoveFromCart(item.id, item.quantity, removed.cart);
+    // Under the name the button used too: the membership page's differ from the catalogue's.
+    const mark = [product.id, productId];
+    markAdding([...addingRef.current, ...mark]);
+    try {
+      if (product.single) {
+        // One membership per order: a new plan replaces the other.
+        const slugs = new Set(memberships.map((m) => m.id));
+        const current = cart.items.filter((item) => slugs.has(item.slug));
+        if (current.some((item) => item.id === id)) return false;
+        for (const item of current) {
+          const removed = await send({ action: 'remove', key: item.key }, [item.key]);
+          if (removed.ok) trackRemoveFromCart(item.id, item.quantity, removed.cart);
+        }
+        quantity = 1;
       }
-      quantity = 1;
+      const result = await send({ action: 'add', id, quantity });
+      if (result.ok) {
+        trackAddToCart(id, quantity, result.cart);
+        setToast({ product, size: variant?.size, quantity });
+      }
+      return Boolean(result.ok);
+    } finally {
+      markAdding(addingRef.current.filter((item) => !mark.includes(item)));
     }
-    const result = await send({ action: 'add', id, quantity });
-    if (result.ok) {
-      trackAddToCart(id, quantity, result.cart);
-      setToast({ product, size: variant?.size, quantity });
-    }
-  }, [cart.items, send]);
+  }, [cart.items, send, markAdding]);
 
   const setQuantity = useCallback((key, quantity) => {
     clearTimeout(timers.current[key]);
@@ -192,10 +204,10 @@ export function SiteProvider({ children }) {
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), toast.error ? 4200 : 2400); return () => clearTimeout(timer); }, [toast]);
 
   const value = useMemo(() => ({
-    cart, count, ready, pending: pending > 0, busyKeys, edits, cartError, refresh,
+    cart, count, ready, pending: pending > 0, adding, busyKeys, edits, cartError, refresh,
     add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
     drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, setGateOpen,
-  }), [cart, count, ready, pending, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
+  }), [cart, count, ready, pending, adding, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

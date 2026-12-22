@@ -9,16 +9,18 @@ import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
+import { BusyLabel, Spinner } from "./Busy";
 
 /* Offers the 3-Month Membership with what it would save on this cart. The 20% is not given on bulk lines,
    so only lines without a bulk deal count. */
-function MemberUpsell({ lines, onAdd }) {
+function MemberUpsell({ lines, onAdd, adding }) {
   const plan = memberships.find((item) => item.id === "monthly-membership") || memberships[0];
   if (!plan) return null;
   const cost = plan.sizes[0].price;
   const saving =
     Math.round(lines.reduce((sum, line) => sum + (line.total < line.full - 0.004 ? 0 : line.full * MEMBER_DISCOUNT), 0) * 100) / 100;
   if (saving <= 0) return null;
+  const busy = adding.includes(plan.id);
   return (
     <aside className="member-upsell" aria-label="Peak Lab Membership">
       <img src={plan.image} alt="" className="member-upsell-card" />
@@ -36,9 +38,11 @@ function MemberUpsell({ lines, onAdd }) {
             : `Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <button type="button" className="member-upsell-add" onClick={() => onAdd(plan)}>
-            <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
-            Add membership
+          <button type="button" className="member-upsell-add" onClick={() => onAdd(plan)} disabled={busy} aria-busy={busy || undefined}>
+            <BusyLabel busy={busy} text="Adding">
+              <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
+              Add membership
+            </BusyLabel>
           </button>
           <a href="/membership" className="member-upsell-link">
             Compare plans
@@ -52,7 +56,7 @@ function MemberUpsell({ lines, onAdd }) {
 
 
 /* Small product card used for the "Often sold with" suggestions. */
-function Upsell({ product, onAdd, row }) {
+function Upsell({ product, onAdd, row, busy }) {
   const first = product.sizes[0];
   const addButton = (
     <button
@@ -60,9 +64,13 @@ function Upsell({ product, onAdd, row }) {
       onClick={() => onAdd(product)}
       className="upsell-add"
       aria-label={`Add ${product.name}, ${first.size}, to cart`}
+      disabled={busy}
+      aria-busy={busy || undefined}
     >
-      <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
-      <span>Add</span>
+      <BusyLabel busy={busy} text="Adding">
+        <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
+        <span>Add</span>
+      </BusyLabel>
     </button>
   );
   return (
@@ -88,7 +96,7 @@ function Upsell({ product, onAdd, row }) {
 }
 
 export default function CartDrawer() {
-  const { cart, count, add, change, remove, drawerOpen, setDrawerOpen, pending } = useSite();
+  const { cart, count, add, change, remove, drawerOpen, setDrawerOpen, pending, adding } = useSite();
   // A friend's $25 (src/lib/referral.js), which WooCommerce takes off once the cart reaches $125.
   const friend = cart.friend;
 
@@ -137,7 +145,7 @@ export default function CartDrawer() {
             </h3>
             <ul className="mt-4 flex flex-col gap-3">
               {upsells.map((product) => (
-                <Upsell key={product.id} product={product} onAdd={addUpsell} />
+                <Upsell key={product.id} product={product} onAdd={addUpsell} busy={adding.includes(product.id)} />
               ))}
             </ul>
             {!unlocked && goods > 0 && (
@@ -187,6 +195,12 @@ export default function CartDrawer() {
           id="lines"
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
         >
+          {/* Another item on its way to WooCommerce, above the ones already here */}
+          {lines.length > 0 && adding.length > 0 && (
+            <p role="status" className="mb-3 flex items-center justify-center gap-2.5 rounded-xl bg-blue/5 px-3 py-2.5 text-[14px] font-semibold text-blue-deep">
+              <Spinner /> Adding to your cart…
+            </p>
+          )}
           {lines.length ? (
             <>
             <ul className="space-y-3">
@@ -332,7 +346,7 @@ export default function CartDrawer() {
                 </li>
               )}
             </ul>
-            {!membership && !isMember && goods > 0 && <MemberUpsell lines={lines} onAdd={addUpsell} />}
+            {!membership && !isMember && goods > 0 && <MemberUpsell lines={lines} onAdd={addUpsell} adding={adding} />}
             </>
           ) : pending ? (
             /* The first item is on its way to WooCommerce */
@@ -372,7 +386,7 @@ export default function CartDrawer() {
             <p className="mb-2 text-[12px] font-bold tracking-[0.1em] text-ink uppercase">Often sold with</p>
             <ul className="upsell-scroll">
               {upsells.map((product) => (
-                <Upsell key={product.id} product={product} onAdd={addUpsell} row />
+                <Upsell key={product.id} product={product} onAdd={addUpsell} busy={adding.includes(product.id)} row />
               ))}
             </ul>
           </section>

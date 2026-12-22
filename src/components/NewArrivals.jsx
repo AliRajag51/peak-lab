@@ -3,17 +3,21 @@ import { Check, Plus, ShoppingBag } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { SaleBadge, WasPrice } from "./ProductBits";
 import { newArrivals, money } from "../data/products";
+import { BusyLabel } from "./Busy";
 
 /* One card in the moving row. Hovering the row pauses it, and the hovered
    card shows an Add to Cart button (always visible on touch screens). */
 function ArrivalCard({ product, hidden }) {
-  const { add } = useSite();
+  const { add, adding } = useSite();
   const [added, setAdded] = useState(false);
   const first = product.sizes[0];
   const many = product.sizes.length > 1;
 
-  const addToCart = () => {
-    add(product.id, first.size);
+  const busy = adding.includes(product.id);
+
+  const addToCart = async () => {
+    // "Added" only once WooCommerce has said so.
+    if (!(await add(product.id, first.size))) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
@@ -39,9 +43,12 @@ function ArrivalCard({ product, hidden }) {
             onClick={addToCart}
             tabIndex={hidden ? -1 : undefined}
             className={`arrival-add${added ? " is-added" : ""}`}
+            aria-busy={busy || undefined}
             aria-label={`Add ${product.name}${many ? `, ${first.size}` : ""} to cart`}
           >
-            {added ? (
+            {busy ? (
+              <BusyLabel busy text="Adding" />
+            ) : added ? (
               <>
                 <Check size={15} strokeWidth={2.6} aria-hidden="true" />
                 <span>Added</span>

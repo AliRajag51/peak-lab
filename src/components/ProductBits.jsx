@@ -2,6 +2,7 @@ import React from "react";
 import { BadgeCheck, Minus, Plus, Tag } from "lucide-react";
 import { money, checkoutAvailable } from "../data/products";
 import { TIERS, VOLUME_TIERS, lineTotal, savePercent, tierFor } from "../data/pricing";
+import { BusyLabel, useLeaving } from "./Busy";
 
 export function SaleBadge({ variant, className = "" }) {
   const percent = savePercent(variant);
@@ -105,10 +106,17 @@ export function VolumePicker({ product, variant, quantity, onChange }) {
  * setting changed only at go-live, so until then the button says so.
  */
 export function CheckoutButton({ className }) {
+  const [leaving, setLeaving] = useLeaving();
+  const open = (event) => {
+    // A new tab leaves this page where it is.
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (leaving) event.preventDefault();
+    else setLeaving(true);
+  };
   if (checkoutAvailable) {
     return (
-      <a href="/checkout" className={className}>
-        Checkout
+      <a href="/checkout" className={className} onClick={open} aria-busy={leaving || undefined}>
+        <BusyLabel busy={leaving} text="Opening checkout">Checkout</BusyLabel>
       </a>
     );
   }

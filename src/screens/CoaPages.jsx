@@ -12,6 +12,7 @@ const sheet = (file) => mediaUrl(file, 1080);
 const extension = (file) => (/\.(\w+)$/.exec(file || "")?.[1] || "webp").toLowerCase();
 import NotFound from "./NotFound";
 import { EMAIL, PageHead } from "../components/PageKit";
+import { BusyLabel } from "../components/Busy";
 
 const TYPES = ["All", "Single Peptide", "Blend", "Liquid"];
 const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -127,10 +128,13 @@ export function VerifyPage() {
   // /api/track-order); its items are matched to the catalogue by name, and each
   // product's certificates are shown, as before.
   const [orderError, setOrderError] = useState("");
+  const [searching, setSearching] = useState(false);
   const submitOrder = async (event) => {
     event.preventDefault();
+    if (searching) return;
     const form = new FormData(event.currentTarget);
     setOrderError("");
+    setSearching(true);
     try {
       const res = await fetch("/api/track-order", {
         method: "POST",
@@ -154,6 +158,8 @@ export function VerifyPage() {
     } catch {
       setFromOrder(null);
       setOrderError("Order lookup is temporarily unavailable. Please try again shortly.");
+    } finally {
+      setSearching(false);
     }
   };
 
@@ -225,7 +231,9 @@ export function VerifyPage() {
             <span>Email Address</span>
             <input name="email" type="email" required autoComplete="email" />
           </label>
-          <button type="submit" className="btn btn-ink min-h-[48px]">Find My COAs</button>
+          <button type="submit" disabled={searching} aria-busy={searching || undefined} className="btn btn-ink min-h-[48px]">
+            <BusyLabel busy={searching} text="Searching">Find My COAs</BusyLabel>
+          </button>
         </form>
         <div aria-live="polite" className="mt-6">
           {fromOrder?.length === 0 && (

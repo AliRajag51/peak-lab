@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Check, ArrowUpRight, Sparkles, ShoppingBag } from "lucide-react";
 import { money, findProduct, memberPrice } from "../data/products";
 import { useSite } from "../SiteContext";
+import { BusyLabel } from "./Busy";
 
 const MEMBERS_URL = "/membership";
 const CONTACT_URL = "/contact";
@@ -107,7 +108,7 @@ function MemberCard({ tier }) {
 
 // `page` is the full membership page, where the plans lead to sign-up.
 export default function Membership({ page = false }) {
-  const { add } = useSite();
+  const { add, adding } = useSite();
   const Heading = page ? "h1" : "h2";
   const [order, setOrder] = useState(250);
   // A what-if calculator on the advertised 20% member saving; the plan price is
@@ -188,10 +189,14 @@ export default function Membership({ page = false }) {
                     <button
                       type="button"
                       onClick={() => add(tier.product)}
+                      disabled={adding.includes(tier.product)}
+                      aria-busy={adding.includes(tier.product) || undefined}
                       className={`btn ${tier.cta.style} mt-8 !h-14 w-full text-[15px]`}
                     >
-                      <ShoppingBag size={17} strokeWidth={2.2} aria-hidden="true" />
-                      Add to cart
+                      <BusyLabel busy={adding.includes(tier.product)} text="Adding">
+                        <ShoppingBag size={17} strokeWidth={2.2} aria-hidden="true" />
+                        Add to cart
+                      </BusyLabel>
                     </button>
                     {!page && (
                       <a

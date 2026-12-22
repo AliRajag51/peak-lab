@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
+import { BusyLabel } from "./Busy";
 
 export const EMAIL = "support@peaklabpeptides.com";
 
@@ -127,8 +128,8 @@ export function PreviewForm({ button, children, className = "", kind = null }) {
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       )}
       <div className="sm:col-span-2">
-        <button type="submit" className="btn btn-ink min-h-[48px] w-full sm:w-auto sm:!px-9">
-          {button}
+        <button type="submit" disabled={sending} aria-busy={sending || undefined} className="btn btn-ink min-h-[48px] w-full sm:w-auto sm:!px-9">
+          <BusyLabel busy={sending} text="Sending">{button}</BusyLabel>
         </button>
         <div aria-live="polite">
           {done?.preview && (

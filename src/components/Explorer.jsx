@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useSite } from "../SiteContext";
 import { products, money, price, memberPrice } from "../data/products";
+import { BusyLabel } from "./Busy";
 
 export default function Explorer() {
-  const { add } = useSite();
+  const { add, adding } = useSite();
   const [selected, setSelected] = useState(0);
   const [sizeIndex, setSizeIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -217,8 +218,10 @@ export default function Explorer() {
                     className="btn btn-white !h-12 magnetic"
                     id="xAdd"
                     onClick={() => add(product.id, variant.size, quantity)}
+                    disabled={adding.includes(product.id)}
+                    aria-busy={adding.includes(product.id) || undefined}
                   >
-                    Add to cart
+                    <BusyLabel busy={adding.includes(product.id)} text="Adding">Add to cart</BusyLabel>
                   </button>
                 </div>
               </div>

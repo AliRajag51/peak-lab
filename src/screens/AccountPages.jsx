@@ -25,6 +25,7 @@ import { useSite } from "../SiteContext";
 import NotFound from "./NotFound";
 import { trackRegister } from "../lib/tracking";
 import { ReferPanel, RewardsCard, RewardsPanel } from "./ReferRewards";
+import { BusyLabel, Spinner, useLeaving } from "../components/Busy";
 
 /* Same screens and flow as the Voltera account area, in Peak Lab's look (the
    client-approved design). Every form goes through /api/account: NVM Headless
@@ -91,17 +92,24 @@ const fmtDate = (iso) =>
 /* Submits a form to /api/account/<action>; keeps the answer for its status line. */
 function useSubmit(action, toBody, onDone, done = "") {
   const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
   const submit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     const form = event.currentTarget;
     const body = toBody(values(event));
     if (body?.error) return setResult({ ok: false, error: body.error });
     setResult(null);
-    const answer = await api(action, body);
-    setResult(answer);
-    if (answer.ok) await onDone?.(answer, form);
+    setBusy(true);
+    try {
+      const answer = await api(action, body);
+      setResult(answer);
+      if (answer.ok) await onDone?.(answer, form);
+    } finally {
+      setBusy(false);
+    }
   };
-  return [submit, result ? (result.ok ? result.message || done : result.error || "That didn't work. Please try again.") : ""];
+  return [submit, result ? (result.ok ? result.message || done : result.error || "That didn't work. Please try again.") : "", busy];
 }
 
 const values = (event) => Object.fromEntries(new FormData(event.currentTarget));
@@ -130,11 +138,13 @@ export function Field({ label, name, type = "text", required = true, ...props })
   );
 }
 
-export function Submit({ children }) {
+export function Submit({ children, busy = false, busyText = "Saving" }) {
   return (
-    <button type="submit" className="btn btn-ink h-12 !px-7">
-      <span>{children}</span>
-      <ArrowUpRight size={17} aria-hidden="true" />
+    <button type="submit" className="btn btn-ink h-12 !px-7" disabled={busy} aria-busy={busy || undefined}>
+      <BusyLabel busy={busy} text={busyText}>
+        <span>{children}</span>
+        <ArrowUpRight size={17} aria-hidden="true" />
+      </BusyLabel>
     </button>
   );
 }
@@ -171,20 +181,22 @@ function Empty({ icon: Icon, title, text, href, action }) {
 
 // WordPress's own Google login, which signs this site in on the way back (api/auth/google).
 export function GoogleButton({ label = "Continue with Google" }) {
+  const [leaving, setLeaving] = useLeaving();
   const go = () => {
+    setLeaving(true);
     // Sent here to sign in for checkout: go on to it afterwards.
     const checkout = new URLSearchParams(location.search).get("error") === "signin_to_checkout";
     location.assign(`/api/auth/google?to=${encodeURIComponent(checkout ? "/checkout" : location.pathname)}`);
   };
   return (
     <div>
-      <button type="button" className="google-btn" onClick={go}>
-        <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+      <button type="button" className="google-btn" onClick={go} disabled={leaving} aria-busy={leaving || undefined}>
+        {leaving ? <Spinner /> : <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
           <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
           <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-        </svg>
+        </svg>}
         {label}
       </button>
     </div>
@@ -200,8 +212,8 @@ function OrDivider() {
 }
 
 function SignIn({ onSignIn }) {
-  const [login, loginNotice] = useSubmit("login", (v) => ({ email: v.email, password: v.password }), onSignIn);
-  const [register, registerNotice] = useSubmit(
+  const [login, loginNotice, loggingIn] = useSubmit("login", (v) => ({ email: v.email, password: v.password }), onSignIn);
+  const [register, registerNotice, registering] = useSubmit(
     "register",
     (v) => (trackRegister(v.email), {
       first_name: v.first,
@@ -235,7 +247,7 @@ function SignIn({ onSignIn }) {
           <Field label="Email" name="email" type="email" autoComplete="email" />
           <Field label="Password" name="password" type="password" autoComplete="current-password" />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Submit>Sign in</Submit>
+            <Submit busy={loggingIn} busyText="Signing in">Sign in</Submit>
             <a href="/account/lost-password" className="font-semibold hover:text-blue-deep">
               Forgot password?
             </a>
@@ -274,7 +286,7 @@ function SignIn({ onSignIn }) {
               </span>
             </span>
           </label>
-          <Submit>Open an Account</Submit>
+          <Submit busy={registering} busyText="Creating your account">Open an Account</Submit>
           <p role="status" className="font-medium text-blue-deep">{registerNotice}</p>
         </form>
       </section>
@@ -283,7 +295,7 @@ function SignIn({ onSignIn }) {
 }
 
 function ForgotPassword() {
-  const [submit, sent] = useSubmit("forgot", (v) => ({ email: v.email }));
+  const [submit, sent, busy] = useSubmit("forgot", (v) => ({ email: v.email }));
   return (
     <div className="mx-auto max-w-xl py-12">
       <Panel
@@ -295,7 +307,7 @@ function ForgotPassword() {
           onSubmit={submit}
         >
           <Field label="Email address" name="email" type="email" autoComplete="email" />
-          <Submit>Send reset link</Submit>
+          <Submit busy={busy} busyText="Sending">Send reset link</Submit>
         </form>
         <a href="/account" className="mt-5 inline-block font-semibold hover:text-blue-deep">
           Back to sign in
@@ -310,7 +322,7 @@ function ForgotPassword() {
 
 function PasswordForm({ reset = false }) {
   const params = new URLSearchParams(location.search);
-  const [submit, notice] = useSubmit(
+  const [submit, notice, busy] = useSubmit(
     reset ? "reset" : "password",
     (v) => {
       if (v.password !== v.confirm) return { error: "Passwords do not match." };
@@ -329,7 +341,7 @@ function PasswordForm({ reset = false }) {
         {!reset && <Field label="Current password" name="current" type="password" autoComplete="current-password" />}
         <Field label="New password" name="password" type="password" minLength={8} autoComplete="new-password" />
         <Field label="Confirm password" name="confirm" type="password" minLength={8} autoComplete="new-password" />
-        <Submit>Update password</Submit>
+        <Submit busy={busy}>Update password</Submit>
         <p role="status" className="font-medium text-blue-deep">{notice}</p>
       </form>
       {reset && (
@@ -450,6 +462,7 @@ function Addresses({ addresses, user, reload }) {
   const saved = { shipping: fromWp(addresses?.shipping), billing: fromWp(addresses?.billing) };
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const form = saved[editing] || {};
 
   return (
@@ -459,7 +472,9 @@ function Addresses({ addresses, user, reload }) {
           className="space-y-4"
           onSubmit={async (event) => {
             event.preventDefault();
+            if (saving) return;
             const v = values(event);
+            setSaving(true);
             const current = addresses?.[editing] || {};
             const answer = await api("address-save", {
               type: editing,
@@ -477,9 +492,13 @@ function Addresses({ addresses, user, reload }) {
                 ...(editing === "billing" ? { email: current.email || user.email } : {}),
               },
             });
-            if (!answer.ok) return setError(answer.error || "That address could not be saved.");
+            if (!answer.ok) {
+              setSaving(false);
+              return setError(answer.error || "That address could not be saved.");
+            }
             setError("");
             await reload();
+            setSaving(false);
             setEditing(null);
           }}
         >
@@ -498,7 +517,7 @@ function Addresses({ addresses, user, reload }) {
           </div>
           <Field label="Phone" name="phone" type="tel" required={false} defaultValue={form.phone} autoComplete="tel" />
           <div className="flex gap-3">
-            <Submit>Save address</Submit>
+            <Submit busy={saving}>Save address</Submit>
             <button type="button" className="btn btn-line h-12" onClick={() => setEditing(null)}>
               Cancel
             </button>
@@ -537,7 +556,7 @@ function Addresses({ addresses, user, reload }) {
 }
 
 function Details({ user, onSave }) {
-  const [submit, notice] = useSubmit(
+  const [submit, notice, busy] = useSubmit(
     "details",
     (v) => ({ first_name: v.first, last_name: v.last, email: v.email, phone: v.phone }),
     onSave,
@@ -555,7 +574,7 @@ function Details({ user, onSave }) {
         </div>
         <Field label="Email" name="email" type="email" defaultValue={user.email} autoComplete="email" />
         <Field label="Phone" name="phone" type="tel" required={false} defaultValue={user.phone} autoComplete="tel" />
-        <Submit>Save changes</Submit>
+        <Submit busy={busy}>Save changes</Submit>
         <p role="status" className="font-medium text-blue-deep">{notice}</p>
       </form>
     </Panel>
@@ -564,7 +583,7 @@ function Details({ user, onSave }) {
 
 /* The customer's WooCommerce Memberships, read from WordPress through the companion plugin. */
 function MembershipPanel() {
-  const { add } = useSite();
+  const { add, adding } = useSite();
   const [state, setState] = useState({ loading: true });
   const [notice, setNotice] = useState("");
   const load = useCallback(async () => setState({ loading: false, ...(await api("membership")) }), []);
@@ -624,8 +643,8 @@ function MembershipPanel() {
               <div className="mt-4 flex flex-wrap gap-2">
                 {/* Not while it runs: on this store a new purchase restarts the term instead of adding to it. */}
                 {m.canRenew && !m.active && m.renewProduct && (
-                  <button type="button" className="btn btn-ink h-11" onClick={() => add(m.renewProduct)}>
-                    Renew membership
+                  <button type="button" className="btn btn-ink h-11" onClick={() => add(m.renewProduct)} disabled={adding.includes(m.renewProduct)} aria-busy={adding.includes(m.renewProduct) || undefined}>
+                    <BusyLabel busy={adding.includes(m.renewProduct)} text="Adding">Renew membership</BusyLabel>
                   </button>
                 )}
                 {m.canCancel && m.active && (
@@ -677,6 +696,15 @@ function Dashboard({ user, orders }) {
 
 function SignedIn({ user, account, section, onSave, onSignOut }) {
   const orders = account.orders || [];
+  const [leaving, setLeaving] = useState(false);
+  const signOut = async () => {
+    setLeaving(true);
+    try {
+      await onSignOut();
+    } finally {
+      setLeaving(false);
+    }
+  };
   return (
     <div className="grid items-start gap-7 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-14">
       <aside className="account-card p-3 lg:sticky lg:top-28">
@@ -699,10 +727,14 @@ function SignedIn({ user, account, section, onSave, onSignOut }) {
         </nav>
         <button
           type="button"
-          onClick={onSignOut}
+          onClick={signOut}
+          disabled={leaving}
+          aria-busy={leaving || undefined}
           className="mt-3 flex w-full items-center gap-3 border-t border-ink/10 px-3 py-4 text-[14.5px] font-semibold text-muted transition-colors hover:text-red-600"
         >
-          <LogOut size={18} aria-hidden="true" /> Sign out
+          <BusyLabel busy={leaving} text="Signing out">
+            <LogOut size={18} aria-hidden="true" /> Sign out
+          </BusyLabel>
         </button>
       </aside>
       <div className="min-w-0 space-y-5">
@@ -731,14 +763,17 @@ function SignedIn({ user, account, section, onSave, onSignOut }) {
 
 export default function AccountPage({ section = "dashboard" }) {
   const [account, reload] = useAccount();
+  const { refresh } = useSite();
   const user = toUser(account.user);
   const recovery = section === "lost-password" || section === "reset-password";
   const current = NAV.find(([slug]) => slug === section);
   if (!current && !recovery) return <NotFound />;
 
   // After signing in: back to the checkout hand-off when that is what asked for it.
+  // Each account has its own cart, so the cart is read again after signing in and out.
   const signedInNow = async () => {
     await reload();
+    refresh();
     if (new URLSearchParams(location.search).get("error") === "signin_to_checkout") location.assign("/checkout");
   };
   const signedIn = user && !recovery;
@@ -785,6 +820,7 @@ export default function AccountPage({ section = "dashboard" }) {
             onSignOut={async () => {
               await api("logout", {});
               await reload();
+              refresh();
               navigate("/account");
             }}
           />

@@ -4,21 +4,25 @@ import { useSite } from "../SiteContext";
 import { money } from "../data/products";
 import { hasVolume, lineTotal } from "../data/pricing";
 import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
+import { BusyLabel } from "./Busy";
 
 // Products with many sizes show the first few; the product page has them all.
 const SHOWN = 4;
 
 // pack: the home page volume deal (3, 5 or 10 picked there) adds that many and shows the price for them.
 export default function ProductCard({ product, index = 0, still = false, pack = 0 }) {
-  const { add, setQuickView } = useSite();
+  const { add, adding, setQuickView } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
   const [added, setAdded] = useState(false);
 
   const variant = product.sizes[sizeIndex];
   const more = product.sizes.length - SHOWN;
 
-  const addToCart = () => {
-    add(product.id, variant.size, pack > 1 ? pack : 1);
+  const busy = adding.includes(product.id);
+
+  const addToCart = async () => {
+    // "Added" only once WooCommerce has said so.
+    if (!(await add(product.id, variant.size, pack > 1 ? pack : 1))) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
@@ -149,9 +153,13 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
                 type="button"
                 className={`btn w-full ${added ? "btn-line" : "btn-ink"}`}
                 onClick={addToCart}
+                disabled={busy}
+                aria-busy={busy || undefined}
                 aria-label={pack > 1 ? `Add ${pack} ${product.name} to cart` : `Add ${product.name} to cart`}
               >
-                {added ? (
+                {busy ? (
+                  <BusyLabel busy text="Adding" />
+                ) : added ? (
                   <>
                     <Check size={14} strokeWidth={2.5} />
                     Added

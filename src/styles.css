@@ -206,6 +206,34 @@ body {
   pointer-events: none;
 }
 
+/* Waiting for WooCommerce: the ring turns and the button keeps its colour */
+.btn[aria-busy="true"],
+.btn[aria-busy="true"]:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+
+button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 999px;
+  animation: btn-spin 700ms linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Keyboard Accessibility */
 .btn:focus-visible {
   outline: 2px solid #00a3df;
@@ -3772,6 +3800,7 @@ input[type="range"].calc-dark::-webkit-slider-thumb {
   display: none;
 }
 .arrival-card:hover .arrival-add,
+.arrival-add[aria-busy="true"],
 .arrival-add:focus-visible,
 .arrival-add.is-added {
   opacity: 1;
@@ -3793,6 +3822,10 @@ input[type="range"].calc-dark::-webkit-slider-thumb {
   .arrival-add-bag {
     display: none;
   }
+  .arrival-add .btn-spinner {
+    display: inline-block;
+  }
+
   .arrival-add-plus {
     display: block;
   }

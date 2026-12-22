@@ -2,6 +2,7 @@ import React, { useId, useState } from "react";
 import { X } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
+import { BusyLabel } from "./Busy";
 
 /*
  * Where the shopper types a discount code, as on WordPress's cart page. The
@@ -80,8 +81,8 @@ export default function PromoCode({ className = "", showDiscount = false }) {
           aria-describedby={error ? `${id}-error` : undefined}
           className="h-11 min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-4 text-[16px] uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-blue-deep focus:outline-none focus:ring-2 focus:ring-blue-deep/20"
         />
-        <button type="submit" disabled={Boolean(busy)} className="btn btn-line min-h-[44px] shrink-0 !px-5 disabled:opacity-60">
-          {busy === "apply" ? "Applying" : "Apply"}
+        <button type="submit" disabled={Boolean(busy)} aria-busy={busy === "apply" || undefined} className="btn btn-line min-h-[44px] shrink-0 !px-5 disabled:opacity-60">
+          <BusyLabel busy={busy === "apply"} text="Applying">Apply</BusyLabel>
         </button>
       </form>
       <p id={`${id}-error`} role="alert" className={error ? "mt-2 text-[13px] leading-snug text-red-700" : "sr-only"}>

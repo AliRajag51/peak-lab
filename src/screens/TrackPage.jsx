@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ClipboardCheck, House, Package, ShieldCheck, Truck } from "lucide-react";
 import { Questions } from "../components/PageKit";
 import { TRACKING_FAQS } from "./CompanyPages";
+import { BusyLabel } from "../components/Busy";
 
 const STEPS = [
   [ClipboardCheck, "Order placed", "We have your order."],
@@ -16,11 +17,14 @@ const STEP_INDEX = { placed: 0, packed: 2, shipped: 3 };
 
 export default function TrackPage() {
   const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
   const startId = new URLSearchParams(location.search).get("order") || "";
 
   const submit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
+    setBusy(true);
     try {
       const res = await fetch("/api/track-order", {
         method: "POST",
@@ -32,6 +36,8 @@ export default function TrackPage() {
       setResult(data.order || (res.status === 404 ? "missing" : { error: data.error }));
     } catch {
       setResult({ error: null });
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -52,7 +58,9 @@ export default function TrackPage() {
             <span>Email</span>
             <input name="email" type="email" required autoComplete="email" />
           </label>
-          <button type="submit" className="btn btn-ink min-h-[48px]">Track order</button>
+          <button type="submit" disabled={busy} aria-busy={busy || undefined} className="btn btn-ink min-h-[48px]">
+            <BusyLabel busy={busy} text="Checking">Track order</BusyLabel>
+          </button>
         </form>
 
         <div aria-live="polite">
