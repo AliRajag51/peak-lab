@@ -3,9 +3,8 @@ import { certificates, setCoaLibrary } from "../../data/certificates";
 import { getCoaLibrary } from "./library";
 
 /*
- * COA batch records, built from the live COA library page
- * (src/lib/coa/library.js). No saved copy: when the page cannot be read the
- * list is empty.
+ * COA batch records, built from the live COA library (src/lib/coa/library.js).
+ * No saved copy: when WordPress cannot be read the list is empty.
  */
 export async function getBatches() {
   const coa = await getCoaLibrary();

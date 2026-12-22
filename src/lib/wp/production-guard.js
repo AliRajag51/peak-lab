@@ -96,7 +96,8 @@ export const LIVE_BRIDGE_ROUTES = new Set([
 ]);
 
 // Peak Lab Headless Companion routes (R2, R13), allowed only with COMPANION_INSTALLED=on.
-export const LIVE_COMPANION_ROUTES = new Set(["me/membership", "me/membership/cancel", "me/rewards", "me/referral", "referral-visit"]);
+// "batches" is the COA batch list (read-only, no customer data).
+export const LIVE_COMPANION_ROUTES = new Set(["batches", "me/membership", "me/membership/cancel", "me/rewards", "me/referral", "referral-visit"]);
 
 function companionRoute(pathname) {
   const match = pathname.match(/^\/wp-json\/peaklab\/v1\/([a-z/-]+?)\/?$/);

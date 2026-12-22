@@ -1,12 +1,12 @@
 import { compoundOfBatch } from "../lib/coa/batches.js";
 
 /*
- * Certificates of analysis — Peak Lab's REAL published COAs, read live from
- * https://peaklabpeptides.com/certificate-of-analysis/ (each card's
- * data-report: name, purity, method, lab, batch, test date, document, earlier
- * batches) by src/lib/coa/library.js on the server and installed here with
+ * Certificates of analysis: Peak Lab's REAL published COAs, read live from
+ * WordPress's batch list and its certificate-of-analysis page (name, purity,
+ * method, lab, batch, test date, document, earlier batches) by
+ * src/lib/coa/library.js on the server and installed here with
  * setCoaLibrary() (in the browser, with the catalogue). There is no saved copy
- * and nothing is typed in by hand: a field the page does not carry stays empty.
+ * and nothing is typed in by hand: a field WordPress does not carry stays empty.
  * Documents stay on WordPress (wp-content/uploads) and are shown through the
  * Next image optimizer.
  */
@@ -14,6 +14,8 @@ import { compoundOfBatch } from "../lib/coa/batches.js";
 const TYPE_BY_CATEGORY = { single: "Single Peptide", blend: "Blend", liquid: "Liquid" };
 
 const isoDate = (text) => {
+  // The batch list has 2026-12-16; the page has "July 27, 2026".
+  if (/^\d{4}-\d{2}-\d{2}/.test(String(text))) return String(text).slice(0, 10);
   const date = new Date(`${text} UTC`);
   return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
 };

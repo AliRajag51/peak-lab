@@ -10,10 +10,8 @@
  * compound; atomizers and 10-vial kits share the compound's batch. SKUs on the
  * exclusion list never get one.
  *
- * There is no read API for that table on production, and none may be added in
- * this phase, so the records come from a local fixture source (see
- * src/lib/coa/source.js). The matching rules here are the plugin's, so
- * switching the source later changes no behaviour.
+ * The records come from that table through the companion plugin's /batches
+ * route (see src/lib/coa/library.js). The matching rules here are the plugin's.
  */
 
 // pl_bv_get_excluded_skus() on production (read 2026-12-20).
