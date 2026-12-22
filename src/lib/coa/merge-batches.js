@@ -9,7 +9,7 @@ import { compoundOfBatch } from "./batches.js";
 
 const upper = (value) => String(value || "").trim().toUpperCase();
 const numberOf = (report) => upper(report.batchShown || report.batch);
-const isHttps = (url) => /^https:\/\//i.test(String(url || ""));
+const isLink = (url) => /^https?:\/\//i.test(String(url || ""));
 const percent = (value) => {
   const text = String(value ?? "").trim();
   return /^\d+(\.\d+)?$/.test(text) ? `${text}%` : text;
@@ -23,7 +23,8 @@ function categoryOf(name) {
 }
 
 const entryOf = (row) => ({
-  imageUrl: row.coa_file_url,
+  imageUrl: String(row.coa_file_url).replace(/^http:/i, "https:"),
+  exact: true, // the file itself, as chosen in WordPress: not a smaller copy to swap
   purity: percent(row.purity_result),
   method: "",
   lab: row.lab_name || "",
@@ -43,7 +44,7 @@ export function mergeBatches(reports = [], batches = []) {
   const byCompound = new Map();
   for (const row of batches) {
     const code = upper(row?.compound_code) || compoundOfBatch(row?.batch_number);
-    if (!code || !row.batch_number || !isHttps(row.coa_file_url)) continue;
+    if (!code || !row.batch_number || !isLink(row.coa_file_url)) continue;
     byCompound.set(code, [...(byCompound.get(code) || []), row]);
   }
 

@@ -20,7 +20,7 @@ import { mergeBatches } from "./merge-batches";
 export const COA_TAG = "coa-library";
 const PAGE = "/wp-json/wp/v2/pages?slug=certificate-of-analysis&_fields=content";
 const PAGE_REVALIDATE = Math.max(3600, Number(process.env.COA_REVALIDATE) || 3600);
-const LIST_REVALIDATE = 600; // the companion holds its own answer for 10 minutes too
+const LIST_REVALIDATE = 300; // a certificate added in WordPress shows here within about 5 minutes
 const TIMEOUT_MS = 45_000; // WordPress can take 10 to 20 seconds to answer
 const RETRY_MS = 5 * 60_000;
 
@@ -86,7 +86,7 @@ async function read() {
     reports: mergeBatches(reports || [], batches || []),
   };
   // With one of the two missing, look again sooner.
-  memo = { until: Date.now() + (reports && batches ? LIST_REVALIDATE * 1000 : RETRY_MS), value };
+  memo = { until: Date.now() + (reports && batches ? 60_000 : RETRY_MS), value };
   return value;
 }
 

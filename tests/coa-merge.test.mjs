@@ -50,3 +50,12 @@ test("the product gets its certificate from the batch list, by SKU", () => {
   const { products } = mapCatalog({ products: [product(1, "glp-4-eloralintide", "EL5"), product(2, "cjc-1295-dac", "CD5"), product(3, "cjc-1295-no-dac", "CND5")], variations: [] }, { certificates });
   assert.deepEqual(products.map((p) => p.batch || p.coa || null).map((b) => String(b?.batch || b || "")).map((b) => b.toUpperCase().match(/(EL|CD)-202612-001/)?.[0] || ""), ["EL-202612-001", "CD-202612-001", ""]);
 });
+
+test("a certificate added as a PDF, over http or as a resized picture keeps the file chosen in WordPress", () => {
+  const merged = mergeBatches([], [
+    row("OT-202612-001", "Oxytocin", { coa_file_url: "http://peaklabpeptides.com/wp-content/uploads/2026/12/a.pdf" }),
+    row("CR-202612-001", "Cartalax", { coa_file_url: `${up}scan-700x906.webp` }),
+  ]);
+  setCoaLibrary({ reports: merged });
+  assert.deepEqual(certificates.map((c) => c.file).sort(), [`${up}a.pdf`, `${up}scan-700x906.webp`]);
+});

@@ -43,7 +43,7 @@ function record(report, entry, latest) {
     content: "",
     identity: "",
     // The certificate document on WordPress.
-    file: fullSize(entry.imageUrl),
+    file: entry.exact ? entry.imageUrl : fullSize(entry.imageUrl),
     latest,
     url: `/coa/${batch.toLowerCase()}`,
   };

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Headless Companion
  * Description: Read-only REST routes the headless storefront needs for COA batches and Rewards balances.
- * Version:     1.2.0
+ * Version:     1.2.1
  * Requires PHP: 8.0
  *
  * ---------------------------------------------------------------------------
@@ -18,7 +18,7 @@
  *    so no new credential or auth scheme is introduced.
  *  - Inert without NVM Headless Core: if the class is missing, no route is
  *    registered.
- *  - Cheap: one indexed SELECT (cached 10 min) for batches; one user-meta read
+ *  - Cheap: one indexed SELECT (cached 30 s) for batches; one user-meta read
  *    for a balance.
  *
  * Routes (namespace peaklab/v1, POST like every NVM route)
@@ -451,7 +451,7 @@ function plhc_rest_batches(WP_REST_Request $request)
         );
     }, is_array($rows) ? $rows : array());
 
-    set_transient('plhc_batches_v1', $batches, 10 * MINUTE_IN_SECONDS);
+    set_transient('plhc_batches_v1', $batches, 30); // short, so a new certificate shows at once
 
     return rest_ensure_response(array('batches' => $batches, 'cached' => false));
 }

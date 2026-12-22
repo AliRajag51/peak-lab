@@ -15,6 +15,24 @@ import { EMAIL, PageHead } from "../components/PageKit";
 import { BusyLabel } from "../components/Busy";
 
 const TYPES = ["All", "Single Peptide", "Blend", "Liquid"];
+// The client can file a certificate as a picture or as a PDF. A PDF has no
+// picture to show: the card gets an icon, the page the document itself.
+const isPdf = (file) => /\.pdf(?:[?#]|$)/i.test(file || "");
+
+function Sheet({ item, className = "" }) {
+  const label = `Certificate of analysis for ${item.name}, batch ${item.batch}`;
+  if (!isPdf(item.file)) return <img src={sheet(item.file)} alt={label} className={className} />;
+  return (
+    <div className={className}>
+      {/* phones do not show a PDF inside a page: there the link opens it */}
+      <iframe src={item.file} title={label} className="hidden aspect-[1000/1294] w-full border-0 sm:block" />
+      <a href={item.file} target="_blank" rel="noopener noreferrer" className="block px-4 py-5 text-center font-semibold text-blue-deep underline underline-offset-4">
+        Open the certificate (PDF)
+      </a>
+    </div>
+  );
+}
+
 const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function Certificate({ item }) {
@@ -25,7 +43,11 @@ function Certificate({ item }) {
         className="coa-card"
         aria-label={`View certificate for ${item.name}, batch ${item.batch}`}
       >
-        <img src={thumb(item.file)} alt="" loading="lazy" />
+        {isPdf(item.file) ? (
+          <span className="coa-card-pdf" aria-hidden="true"><FileCheck size={34} /></span>
+        ) : (
+          <img src={thumb(item.file)} alt="" loading="lazy" />
+        )}
         <span className="flex min-w-0 flex-1 flex-col p-4">
           <strong className="text-[16px] leading-snug">{item.name}</strong>
           <span className="tnum mt-1 text-[13px] text-muted">{item.batch}</span>
@@ -211,11 +233,7 @@ export function VerifyPage() {
                   Open certificate page
                 </a>
               </div>
-              <img
-                src={sheet(result.file)}
-                alt={`Certificate of analysis for ${result.name}, batch ${result.batch}`}
-                className="w-full rounded-2xl border border-ink/10"
-              />
+              <Sheet item={result} className="w-full overflow-hidden rounded-2xl border border-ink/10" />
             </div>
           )}
         </div>
@@ -284,15 +302,19 @@ export function CoaDetailPage({ slug }) {
         </nav>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
-          <a
-            href={item.file}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="coa-sheet"
-            aria-label={`Open the full certificate for ${item.name}, batch ${item.batch}, in a new tab`}
-          >
-            <img src={sheet(item.file)} alt={`Certificate of analysis for ${item.name}, batch ${item.batch}`} />
-          </a>
+          {isPdf(item.file) ? (
+            <div className="coa-sheet"><Sheet item={item} /></div>
+          ) : (
+            <a
+              href={item.file}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="coa-sheet"
+              aria-label={`Open the full certificate for ${item.name}, batch ${item.batch}, in a new tab`}
+            >
+              <Sheet item={item} />
+            </a>
+          )}
 
           <aside className="coa-facts lg:sticky lg:top-24" aria-labelledby="coa-heading">
             <header className="flex items-center gap-4 p-6">

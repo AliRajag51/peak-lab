@@ -4554,6 +4554,20 @@ input[type="range"].calc-dark::-webkit-slider-thumb {
 .coa-card:hover {
   border-color: rgb(var(--blue-deep));
 }
+.coa-card-pdf {
+  display: grid;
+  width: 88px;
+  flex: none;
+  place-items: center;
+  background: rgb(var(--ground));
+  color: rgb(var(--blue-deep));
+}
+@media (min-width: 640px) {
+  .coa-card-pdf {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+}
 .coa-card img {
   width: 88px;
   flex: none;
