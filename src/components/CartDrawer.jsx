@@ -84,7 +84,10 @@ function Upsell({ product, onAdd, row }) {
 }
 
 export default function CartDrawer() {
-  const { count, add, change, remove, drawerOpen, setDrawerOpen, pending } = useSite();
+  const { cart, count, add, change, remove, drawerOpen, setDrawerOpen, pending } = useSite();
+  // A friend's $25 (src/lib/referral.js), which WooCommerce takes off once the cart reaches $125.
+  const friend = cart.friend;
+  const friendOff = cart.coupons.find((coupon) => coupon.friend)?.discount || 0;
 
   const closeRef = useRef(null);
 
@@ -401,6 +404,19 @@ export default function CartDrawer() {
                 "Shipping not included."
               )}
             </p>
+
+            {friendOff > 0 && (
+              <p className="mt-2 flex justify-between gap-3 text-sm font-semibold text-blue-deep">
+                <span>Your friend's $25 off</span>
+                <span className="tnum">−{money(friendOff)}</span>
+              </p>
+            )}
+            {friend && !friend.applied && !friend.off && !cart.coupons.length && cart.subtotal < friend.minimum && (
+              <p className="mt-2 text-xs font-semibold text-blue-deep">
+                Add {money(friend.minimum - cart.subtotal)} more and your friend's $25 comes off.
+              </p>
+            )}
+            {friend?.message && <p className="mt-2 text-xs text-muted">{friend.message}</p>}
 
             <CheckoutButton className="btn btn-ink mt-4 w-full" />
 

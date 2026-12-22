@@ -5,6 +5,7 @@ import { normalizeCart, EMPTY_CART } from "@/lib/wp/cart";
 import { AUTH_COOKIE, TOKEN_COOKIE, cartOwnerMatches, setCartToken } from "@/lib/wp/session";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
+import { FRIEND_COOKIE, FRIEND_OFFER, FRIEND_SKIP_COOKIE, friendFromCookie } from "@/lib/referral";
 
 /*
  * The cart proxy (port of Voltera's app/api/cart/route.js). The browser talks
@@ -20,6 +21,12 @@ import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
  *
  * Writes are sent once and never replayed. With no isolated WordPress the
  * local emulator answers (src/lib/wp/commerce.js); production is never asked.
+ *
+ * A friend's $25 (src/lib/referral.js): with a friend's code saved, the code
+ * goes on the cart once it reaches $125, as the Peak Lab Credit plugin does on
+ * WordPress, unless the customer chose another code or took the $25 off (then
+ * it stays off for this visit). WooCommerce decides whether the code is valid
+ * (first order only); a refusal is shown once and not tried again.
  */
 
 const noStore = { "Cache-Control": "private, no-store" };
@@ -27,10 +34,58 @@ const noStore = { "Cache-Control": "private, no-store" };
 async function heldToken() {
   const jar = await cookies();
   const auth = jar.get(AUTH_COOKIE)?.value || null;
+  const saved = friendFromCookie(jar.get(FRIEND_COOKIE)?.value);
   return {
     auth,
     token: cartOwnerMatches(jar, auth) ? jar.get(TOKEN_COOKIE)?.value || null : null,
+    saved,
+    // The friend's code the cart may still take; not after the customer took it off.
+    friend: saved && jar.get(FRIEND_SKIP_COOKIE)?.value !== saved ? saved : null,
   };
+}
+
+const SKIP = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" };
+
+/* Puts the friend's $25 on the cart when it qualifies. { result, refused } */
+async function withFriend(result, friend) {
+  if (!friend || !result?.data) return { result };
+  const cart = normalizeCart(result.data);
+  if (!cart.items.length || cart.coupons.length) return { result }; // empty, already on, or another code chosen
+  if (cart.subtotal < FRIEND_OFFER.minimum) return { result };
+  try {
+    return { result: await cartApi("/cart/apply-coupon", { method: "POST", body: { code: friend }, token: result.token }) };
+  } catch (error) {
+    if (error.status >= 400 && error.status < 500 && ![401, 403, 429].includes(error.status)) {
+      return { result, refused: customerMessage(error, "Your friend's $25 is for a first order only.") };
+    }
+    return { result }; // WordPress did not answer: the next change tries again
+  }
+}
+
+/* The cart for the browser, with the friend's offer described. */
+function present(cart, held, refused) {
+  if (!held.saved) return cart;
+  const coupons = cart.coupons.map((coupon) =>
+    coupon.code.toLowerCase() === held.saved ? { ...coupon, friend: true } : coupon,
+  );
+  return {
+    ...cart,
+    coupons,
+    friend: {
+      ...FRIEND_OFFER,
+      applied: coupons.some((coupon) => coupon.friend),
+      off: !held.friend || Boolean(refused),
+      ...(refused ? { message: refused } : {}),
+    },
+  };
+}
+
+/* Answers with the cart after a change, the friend's $25 put on first when it qualifies. */
+async function answer(result, held, { offer = true } = {}) {
+  const { result: final, refused } = offer ? await withFriend(result, held.friend) : { result };
+  const response = reply(present(normalizeCart(final.data), held, refused), final.token, held.auth);
+  if (refused) response.cookies.set(FRIEND_SKIP_COOKIE, held.friend, SKIP);
+  return response;
 }
 
 function reply(cart, token, auth, status = 200) {
@@ -57,14 +112,14 @@ function customerMessage(error, fallback) {
 const empty = () => ({ ...EMPTY_CART, connected: commerceMode() === "woocommerce" });
 
 export async function GET() {
-  const { token, auth } = await heldToken();
+  const held = await heldToken();
+  const { token, auth } = held;
 
   // No cart yet: say so without minting a WooCommerce session for every visitor.
-  if (!token) return NextResponse.json({ cart: empty() }, { headers: noStore });
+  if (!token) return NextResponse.json({ cart: present(empty(), held) }, { headers: noStore });
 
   try {
-    const { data, token: next } = await cartApi("/cart", { token, retry: false });
-    return reply(normalizeCart(data), next, auth);
+    return await answer(await cartApi("/cart", { token, retry: false }), held);
   } catch (error) {
     if (error.status === 401 || error.status === 403) {
       // The token expired or was revoked: the basket is gone with it.
@@ -92,14 +147,15 @@ export async function POST(request) {
   }
 
   const { action } = payload || {};
-  let { token, auth } = await heldToken();
+  const held = await heldToken();
+  let { token, auth } = held;
 
   try {
     if (action === "clear") {
       if (!token) return reply(empty(), null, auth);
       const { token: next } = await cartApi("/cart/items", { method: "DELETE", token });
       const fresh = await cartApi("/cart", { token: next, retry: false });
-      return reply(normalizeCart(fresh.data), fresh.token, auth);
+      return answer(fresh, held, { offer: false });
     }
 
     if (action === "add") {
@@ -120,7 +176,7 @@ export async function POST(request) {
         token = started.token;
       }
       const result = await cartApi("/cart/add-item", { method: "POST", body: { id, quantity }, token });
-      return reply(normalizeCart(result.data), result.token, auth);
+      return await answer(result, held);
     }
 
     if (action === "update" || action === "remove") {
@@ -132,17 +188,17 @@ export async function POST(request) {
         const quantity = Math.floor(Number(payload.quantity));
         if (!(quantity >= 1)) return NextResponse.json({ error: "Invalid quantity." }, { status: 400 });
         const result = await cartApi("/cart/update-item", { method: "POST", body: { key, quantity }, token });
-        return reply(normalizeCart(result.data), result.token, auth);
+        return await answer(result, held);
       }
 
       try {
         const result = await cartApi("/cart/remove-item", { method: "POST", body: { key }, token });
-        return reply(normalizeCart(result.data), result.token, auth);
+        return await answer(result, held);
       } catch (error) {
         // A double tap removes the line twice; answer with the cart as it is.
         if (error.status === 409 || error.code === "woocommerce_rest_cart_invalid_key") {
           const current = await cartApi("/cart", { token, retry: false });
-          return reply(normalizeCart(current.data), current.token, auth);
+          return await answer(current, held);
         }
         throw error;
       }
@@ -154,9 +210,22 @@ export async function POST(request) {
       if (!token) return refusal("Add something to your cart first.", 409, null, auth);
 
       const path = action === "apply-coupon" ? "/cart/apply-coupon" : "/cart/remove-coupon";
+      const friendsCode = held.saved && code.toLowerCase() === held.saved;
       try {
         const result = await cartApi(path, { method: "POST", body: { code }, token });
-        return reply(normalizeCart(result.data), result.token, auth);
+        if (action === "remove-coupon" && friendsCode) {
+          // Taken off on purpose: it stays off for this visit (the plugin notes the same on WordPress).
+          const response = await answer(result, { ...held, friend: null }, { offer: false });
+          response.cookies.set(FRIEND_SKIP_COOKIE, held.saved, SKIP);
+          return response;
+        }
+        if (action === "apply-coupon" && friendsCode) {
+          const response = await answer(result, { ...held, friend: held.saved }, { offer: false });
+          response.cookies.set(FRIEND_SKIP_COOKIE, "", { ...SKIP, maxAge: 0 });
+          return response;
+        }
+        // A code of the customer's own choosing: the friend's $25 is not pushed in after it.
+        return await answer(result, held, { offer: action === "remove-coupon" });
       } catch (error) {
         if (error.status >= 400 && error.status < 500 && ![401, 403, 429].includes(error.status)) {
           return refusal(

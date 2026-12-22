@@ -86,6 +86,7 @@ test("companion membership routes: only with ALLOW_LIVE_SESSIONS=on and COMPANIO
     try {
       call("me/membership");
       call("me/membership/cancel");
+      call("referral-visit"); // a friend's link (src/app/r/[code]/route.js)
       blocked(() => call("batches"));
       blocked(() => call("me/rewards"));
       blocked(() => assertAllowed(url("me/membership"), { kind: "companion", method: "GET", credentials: true }));

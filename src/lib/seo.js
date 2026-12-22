@@ -25,6 +25,8 @@ const STATIC = {
   affiliates: ["Affiliate Program", null],
   membership: ["Membership", null],
   rewards: ["Peak Lab Rewards", "Earn points on every order. 100 points = $1, applied at checkout."],
+  // The WordPress page's own title and description (Rank Math), shown when a friend's link is shared.
+  welcome: ["A friend gave you $25 off", "$25 off your first purchase of $125 or more with Peak Lab Peptides. 99% purity peptides guaranteed. Same-day shipping. Third-party tested."],
   reviews: ["Reviews", null],
   faq: ["Frequently Asked Questions", null],
   "track-order": ["Track Your Order", null],
@@ -35,6 +37,7 @@ const STATIC = {
   refunds: ["Refund & Return Policy", null],
   shipping: ["Shipping & Delivery Policy", null],
   guarantee: ["Purity Guarantee", null],
+  quality: ["Peptide Purity Testing", null],
   "affiliate-terms": ["Affiliate Terms and Conditions", null],
   "lifetime-membership": ["Lifetime Membership", null],
 };

@@ -17,6 +17,8 @@ import { certificateAt } from "./data/certificates";
 import PolicyPage, { POLICIES } from "./screens/PolicyPage";
 import FaqPage from "./screens/FaqPage";
 import ClaimsPage from "./screens/ClaimsPage";
+import WelcomePage from "./screens/WelcomePage";
+import SiteScripts from "./components/SiteScripts";
 import {
   AboutPage,
   ContactPage,
@@ -114,6 +116,7 @@ const PAGES = {
   cart: ["Your cart", CartPage],
   "track-order": ["Track your order", TrackPage],
   "shipping-claims": ["Shipment protection claims", ClaimsPage],
+  welcome: ["A friend gave you $25 off", WelcomePage],
 };
 
 // [page title, page] for a path.
@@ -162,6 +165,7 @@ export default function App() {
   return (
     <>
       <div className="progress" id="progress" aria-hidden="true" />
+      <SiteScripts />
       {!readable && <AgeGate />}
       <Announcement />
       <Header />

@@ -75,7 +75,42 @@ add_action('rest_api_init', static function () {
         'callback'            => 'plhc_rest_cancel_membership',
         'permission_callback' => $permission,
     ));
+
+    register_rest_route('peaklab/v1', '/referral-visit', array(
+        'methods'             => 'POST',
+        'callback'            => 'plhc_rest_referral_visit',
+        'permission_callback' => $permission,
+    ));
 });
+
+/**
+ * A friend's link (/r/<code>) opened on the storefront: the same answer and the same counting as the Peak Lab
+ * Credit plugin's own /r/ route (plb_referral_handle_route), which the storefront stands in for. Only active codes
+ * are valid; a real visit adds a click, a link preview is logged as a bot. The storefront sets the cookie itself.
+ */
+function plhc_rest_referral_visit(WP_REST_Request $request)
+{
+    if (!function_exists('plb_referral_row_by_code')) {
+        return new WP_Error('plhc_unavailable', 'Referrals are unavailable.', array('status' => 503));
+    }
+    $code = strtolower(trim((string) $request->get_param('code')));
+    if (!preg_match('/^[a-z0-9-]{3,32}$/', $code)) {
+        return array('valid' => false);
+    }
+    $row = plb_referral_row_by_code($code, true); // active codes only
+    if (!$row) {
+        return array('valid' => false);
+    }
+    $bot = (bool) $request->get_param('bot');
+    if (function_exists('plb_referral_log_analytics_event')) {
+        plb_referral_log_analytics_event('click', (int) $row->id, null, $bot);
+    }
+    if (!$bot && function_exists('plb_referral_codes_table')) {
+        global $wpdb;
+        $wpdb->query($wpdb->prepare('UPDATE ' . plb_referral_codes_table() . ' SET clicks = clicks + 1 WHERE id = %d', (int) $row->id));
+    }
+    return array('valid' => true, 'code' => strtolower((string) (isset($row->code) ? $row->code : $code)));
+}
 
 /** The signed-in customer's memberships, newest first. The customer comes from the NVM session (`auth`). */
 function plhc_memberships_of(int $user_id): array

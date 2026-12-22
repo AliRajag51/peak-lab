@@ -73,10 +73,17 @@ export default function OrderSummary({
         )}
         {coupons.map((coupon) => (
           <div key={coupon.code} className="flex justify-between gap-4 font-semibold text-blue-deep">
-            <dt>Promo code {coupon.code.toUpperCase()}</dt>
+            <dt>{coupon.friend ? "Your friend's $25 off" : `Promo code ${coupon.code.toUpperCase()}`}</dt>
             <dd className="tnum">−{money(coupon.discount)}</dd>
           </div>
         ))}
+        {/* A friend's $25 (src/lib/referral.js): WooCommerce takes it off once the cart reaches $125. */}
+        {cart.friend && !cart.friend.applied && !cart.friend.off && !coupons.length && cart.subtotal < cart.friend.minimum && (
+          <p className="text-[13px] font-semibold leading-snug text-blue-deep">
+            Add {money(cart.friend.minimum - cart.subtotal)} more and your friend's $25 comes off.
+          </p>
+        )}
+        {cart.friend?.message && <p className="text-[13px] leading-snug text-muted">{cart.friend.message}</p>}
         {held > 0 && (
           <p className="text-[13px] leading-snug text-muted">
             Codes cannot be combined with bulk pricing. They work on items without it.
