@@ -14,3 +14,5 @@ next-env.d.ts
 
 # Local commerce emulator state (carts, test accounts) — never commit
 .local/
+# Vercel settings files with live keys (made locally, pasted into Vercel)
+.env.vercel-*

@@ -162,6 +162,17 @@ export default function AgeGate() {
     );
   };
 
+  // WordPress's own 21+ pop-up ("Age + Researcher verification" snippet) is skipped when its cookie says the visitor
+  // already confirmed. Set on the whole peaklabpeptides.com domain, so a shopper who passed this gate is not asked
+  // again on the WordPress checkout (as on StrikePoint).
+  const shareWithCheckout = () => {
+    if (!/(^|\.)peaklabpeptides\.com$/.test(location.hostname)) return;
+    document.cookie = `pl_age_verified=true; max-age=${365 * 86400}; path=/; domain=.peaklabpeptides.com; SameSite=Lax; Secure`;
+  };
+  useEffect(() => {
+    if (!gateOpen) shareWithCheckout();
+  }, [gateOpen]);
+
   // Enter website
   const enter = (event) => {
     event.preventDefault();

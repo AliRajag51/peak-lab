@@ -5,7 +5,6 @@ import HeaderSearch from "./HeaderSearch";
 
 const navigation = [
   { label: "Shop", href: "/shop" },
-  { label: "Bulk - 40% off", href: "/#bulk" },
   { label: "Peak Lab Standard", href: "/peak-lab-standard" },
   { label: "COAs", href: "/coa" },
   { label: "Membership", href: "/membership" },

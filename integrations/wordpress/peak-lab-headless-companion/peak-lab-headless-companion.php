@@ -1,14 +1,13 @@
 <?php
 /**
- * Plugin Name: Peak Lab Headless Companion (DRAFT — NOT FOR PRODUCTION)
+ * Plugin Name: Peak Lab Headless Companion
  * Description: Read-only REST routes the headless storefront needs for COA batches and Rewards balances.
- * Version:     0.1.0-draft
+ * Version:     1.0.0
  * Requires PHP: 8.0
  *
  * ---------------------------------------------------------------------------
- * STATUS: PREPARED LOCALLY ONLY. DO NOT INSTALL ON peaklabpeptides.com.
- * The owner has forbidden any production modification in the current phase.
- * Test only on an isolated WordPress copy. See docs/production-requirements.md.
+ * STATUS: installed on the live store on 22 Dec 2026 on the owner's word, after
+ * testing on the staging copy. See docs/production-requirements.md.
  * ---------------------------------------------------------------------------
  *
  * Design rules

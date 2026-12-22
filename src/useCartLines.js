@@ -14,7 +14,9 @@ import { FREE_GIFT } from "./data/rewards";
  * discount is WooCommerce's own (see src/data/member.js).
  *
  *   total   the lower of WooCommerce's line total and the volume price, so a
- *           discount WooCommerce already applied is never stacked
+ *           discount WooCommerce already applied is never stacked. For members
+ *           a bulk line gets the volume price only, without the 20%
+ *           (22 Dec 2026); the 20% applies to lines without a bulk deal.
  *   full    WooCommerce's unit price × quantity
  *   gift    a $0 line WooCommerce added, or the free BAC water from $450
  *   memberSaved  the 20% WooCommerce takes off for members (membership in the
@@ -44,7 +46,13 @@ export default function useCartLines() {
       (product.sizes.length === 1 ? product.sizes[0] : null);
     // Before coupons: the order summary lists those on their own rows.
     const charged = { unit: item.unitPrice ?? size?.price ?? 0, subtotal: item.lineSubtotal ?? item.lineTotal, rate: 0 };
-    const list = item.free || product.category === "membership"
+    const volumeLine = product.sizes.length > 0 && hasVolume(product);
+    // WooCommerce already charged the volume price (Peak Lab Deals): nothing of the member 20% is in it.
+    const chargedVolume =
+      volumeLine && size?.price != null &&
+      Math.abs(charged.subtotal - lineTotal(product, size.price, item.quantity)) <= 0.01 * item.quantity + 0.01 &&
+      Math.abs(charged.subtotal - size.price * item.quantity) > 0.01;
+    const list = item.free || product.category === "membership" || chargedVolume
       ? charged
       : beforeMemberDiscount({
           unitPrice: charged.unit,
@@ -76,11 +84,16 @@ export default function useCartLines() {
     const full = Math.round(variant.price * item.quantity * 100) / 100;
     const volume = product.sizes.length > 0 && hasVolume(product);
     const store = list.subtotal;
-    const total = volume
-      ? Math.min(store, lineTotal(product, variant.price, item.quantity))
-      : store;
-    // Exactly what WooCommerce took off; 20% of the volume price where that is lower.
-    if (list.rate) memberTotal += total === store ? store - charged.subtotal : total * list.rate;
+    const volumeTotal = volume ? lineTotal(product, variant.price, item.quantity) : store;
+    let total = Math.min(store, volumeTotal);
+    if (list.rate) {
+      // A member: a bulk line gets the volume price only; the 20% is for lines without a bulk deal.
+      if (volumeTotal < store - 0.004) total = volumeTotal;
+      else {
+        total = store;
+        memberTotal += store - charged.subtotal;
+      }
+    }
     // A change WooCommerce has not answered yet: the new quantity shows at once, the price waits.
     const wanted = edits[item.key];
     lines.push({

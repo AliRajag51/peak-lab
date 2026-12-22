@@ -43,7 +43,13 @@ import { safePath } from "@/lib/wp/safe-path";
  * NVM_BRIDGE_DEV_ORIGINS for localhost), which is not changed in this phase.
  * Until then the shopper is returned to the cart (checkout_at_go_live) and the
  * guard refuses /handoff-code against production.
+ *
+ * Guests check out without an account, as on WordPress (guest checkout on, its
+ * "Checkout Gate" snippet off) and as on the StrikePoint storefront (user,
+ * 22 Dec 2026). CHECKOUT_ACCOUNT = true sends a guest to sign in first again.
  */
+
+export const CHECKOUT_ACCOUNT = false;
 
 const DEAD_CART_CREDENTIAL = new Set(["nvm_invalid_token", "nvm_expired_token"]);
 
@@ -80,9 +86,7 @@ export async function GET(request) {
   const token = cartOwnerMatches(jar, auth) ? jar.get(TOKEN_COOKIE)?.value || null : null;
   const revision = jar.get(CART_REVISION_COOKIE)?.value || newCheckoutState();
 
-  if (!auth) {
-    // TODO(owner): confirm whether Peak Lab requires an account to check out
-    // (NVM "require account" setting). Voltera's store does; this mirrors it.
+  if (!auth && CHECKOUT_ACCOUNT) {
     return NextResponse.redirect(signIn(requestUrl.origin, "signin_to_checkout", checkoutPath), 302);
   }
 
@@ -92,12 +96,13 @@ export async function GET(request) {
   const payload = {
     frontend_origin: requestUrl.origin,
     cart_token: token,
-    auth,
+    // A guest has no account to hand over.
+    ...(auth ? { auth } : {}),
     auth_return_version: 2,
     checkout_handoff_version: 2,
     checkout_state_hash: checkoutStateHash(checkoutState),
     cart_return_version: 2,
-    cart_return_binding: cartReturnBinding(cartBinding(token), revision, auth),
+    cart_return_binding: cartReturnBinding(cartBinding(token), revision, auth || "guest"),
   };
 
   let handoff;

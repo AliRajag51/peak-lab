@@ -9,12 +9,15 @@ import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
 
-/* Offers the 3-Month Membership with what it would save on this cart. */
-function MemberUpsell({ goods, onAdd }) {
+/* Offers the 3-Month Membership with what it would save on this cart. The 20% is not given on bulk lines,
+   so only lines without a bulk deal count. */
+function MemberUpsell({ lines, onAdd }) {
   const plan = memberships.find((item) => item.id === "monthly-membership") || memberships[0];
   if (!plan) return null;
   const cost = plan.sizes[0].price;
-  const saving = Math.round(goods * MEMBER_DISCOUNT * 100) / 100;
+  const saving =
+    Math.round(lines.reduce((sum, line) => sum + (line.total < line.full - 0.004 ? 0 : line.full * MEMBER_DISCOUNT), 0) * 100) / 100;
+  if (saving <= 0) return null;
   return (
     <aside className="member-upsell" aria-label="Peak Lab Membership">
       <img src={plan.image} alt="" className="member-upsell-card" />
@@ -329,7 +332,7 @@ export default function CartDrawer() {
                 </li>
               )}
             </ul>
-            {!membership && !isMember && goods > 0 && <MemberUpsell goods={goods} onAdd={addUpsell} />}
+            {!membership && !isMember && goods > 0 && <MemberUpsell lines={lines} onAdd={addUpsell} />}
             </>
           ) : pending ? (
             /* The first item is on its way to WooCommerce */

@@ -1,10 +1,8 @@
 import React from 'react';
 import {
-  ArrowRight,
   BadgeCheck,
   ChevronRight,
   CircleHelp,
-  FlaskConical,
   Handshake,
   Mail,
   Phone,
@@ -15,7 +13,7 @@ import { useSite } from '../SiteContext';
 
 // The main pages get big rows; the help and account pages sit in a compact grid.
 const MAIN = [
-  { href: '/shop', label: 'Shop', note: 'Every vial, atomizer and kit' },
+  { href: '/shop', label: 'Shop', note: 'Every vial and atomizer' },
   { href: '/membership', label: 'Membership', note: '20% off every order' },
   { href: '/coa', label: 'COAs', note: 'Lot-specific lab results' },
   { href: '/peak-lab-standard', label: 'Peak Lab Standard', note: 'How we test every batch' },
@@ -52,14 +50,7 @@ export default function MobileMenu() {
       </div>
 
       <nav className="mmenu-body wrap" aria-label="Mobile" onClick={closeOnLink}>
-        <a href="/#bulk" className="mmenu-deal">
-          <span className="mmenu-deal-tag">Bulk - 40% off</span>
-          <strong>Buy 10 vials, save 40%</strong>
-          <span className="mmenu-deal-cta">
-            Shop kits <ArrowRight size={15} aria-hidden="true" />
-          </span>
-          <FlaskConical className="mmenu-deal-icon" size={74} strokeWidth={1.2} aria-hidden="true" />
-        </a>
+
 
         <ul className="mmenu-main">
           {MAIN.map(({ href, label, note }) => (

@@ -2,11 +2,11 @@
 /**
  * Plugin Name: Peak Lab Deals
  * Description: Bulk pricing for vials (3 = 15% off, 5 = 1 free, 10+ = 40% off) charged by WooCommerce itself, and no percentage code on top of bulk pricing.
- * Version: 0.1.0
+ * Version: 1.0.0
  * Requires Plugins: woocommerce
  *
- * PREPARED LOCALLY, NOT INSTALLED. Production change R14 in docs/production-requirements.md: install only with the
- * owner's approval, on a test copy of the store first, before the storefront's checkout button is opened.
+ * Installed on the live store on 22 Dec 2026 on the owner's word, after testing on the staging copy (production change
+ * R14 in docs/production-requirements.md).
  *
  * The storefront shows the same rules (src/data/pricing.js). They have to be charged here, or the cart and the bill
  * disagree. Ported from StrikePoint Deals 1.0.4, which does this on the live StrikePoint store.
@@ -16,7 +16,9 @@
  *  - Devin, 22 Dec 2026: "Don't let codes stack with bulk pricing, the same for Peak Lab when that launches." A
  *    percentage or per-item code such as WINTER20 skips every line with bulk pricing, 10-vial kits included, and still
  *    works on the rest. Fixed-amount codes (credit a customer was given) are left alone.
- *  - The 20% member discount (plp_* functions in the theme) stays on top, as the store applies it today.
+ *  - The 20% member discount does not apply to bulk pricing (user and Devin, 22 Dec 2026): on a bulk line a member
+ *    pays the bulk price only, like everyone else. A 10-vial kit is already bulk priced, so a member pays the kit price
+ *    (the theme's 20% is taken back on kit and bulk lines). The 20% still applies to lines without a bulk deal.
  *
  * Off without the admin: define( 'PEAK_LAB_DEALS', false ); in wp-config.php. Rollback: deactivate. Nothing is saved
  * except a "Pack" note on order lines.
@@ -104,7 +106,8 @@ final class Peak_Lab_Deals {
 			$qty  = (int) $item['quantity'];
 			$kind = self::kind( $item['data'] );
 			list( $off, $free ) = self::tier( $kind, $qty );
-			if ( ! $off && ! $free ) {
+			$member_kit = $member && 'kit' === $kind;
+			if ( ! $off && ! $free && ! $member_kit ) {
 				continue;
 			}
 			$fresh = wc_get_product( $item['variation_id'] ? $item['variation_id'] : $item['product_id'] );
@@ -112,8 +115,12 @@ final class Peak_Lab_Deals {
 			if ( $base <= 0 ) {
 				continue;
 			}
-			$unit = self::unit_price( $base, $kind, $qty );
-			$item['data']->set_price( $member ? $unit * ( 1 - self::MEMBER_OFF ) : $unit );
+			if ( $member_kit ) {
+				$item['data']->set_price( $base ); // the kit price is the bulk price: no member 20% on top
+				continue;
+			}
+			// Bulk price only: the member 20% is not applied on a bulk line.
+			$item['data']->set_price( self::unit_price( $base, $kind, $qty ) );
 		}
 	}
 
@@ -153,6 +160,31 @@ final class Peak_Lab_Deals {
 		}
 	}
 
+	/**
+	 * The 10-vial kit products are drafted (22 Dec 2026): a kit is now ten of the single vial at the 10+ price. An old
+	 * kit address that now finds nothing goes to its single-vial product. The list is the option
+	 * peak_lab_deals_retired_kits, { kit slug: single product id }, written when the kits were drafted.
+	 */
+	public static function retired_kit() {
+		if ( ! is_404() ) {
+			return;
+		}
+		$map = get_option( 'peak_lab_deals_retired_kits' );
+		if ( ! is_array( $map ) || ! $map ) {
+			return;
+		}
+		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
+		$slug = sanitize_title( basename( untrailingslashit( $path ) ) );
+		if ( ! isset( $map[ $slug ] ) ) {
+			return;
+		}
+		$single = wc_get_product( (int) $map[ $slug ] );
+		if ( $single && 'publish' === $single->get_status() ) {
+			wp_safe_redirect( get_permalink( $single->get_id() ), 301 );
+			exit;
+		}
+	}
+
 	public static function boot() {
 		if ( defined( 'PEAK_LAB_DEALS' ) && ! PEAK_LAB_DEALS ) {
 			return;
@@ -162,6 +194,7 @@ final class Peak_Lab_Deals {
 		add_filter( 'woocommerce_coupon_error', array( self::class, 'code_refused' ), 20, 3 );
 		add_filter( 'woocommerce_get_item_data', array( self::class, 'line_data' ), 20, 2 );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( self::class, 'order_line' ), 20, 3 );
+		add_action( 'template_redirect', array( self::class, 'retired_kit' ), 5 );
 	}
 }
 
