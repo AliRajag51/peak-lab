@@ -20,6 +20,7 @@ import { certificatesFor } from "../data/certificates";
 import { navigate } from "../router";
 import { useSite } from "../SiteContext";
 import NotFound from "./NotFound";
+import { trackRegister } from "../lib/tracking";
 
 /* Same screens and flow as the Voltera account area, in Peak Lab's look (the
    client-approved design). Every form goes through /api/account: NVM Headless
@@ -197,7 +198,7 @@ function SignIn({ onSignIn }) {
   const [login, loginNotice] = useSubmit("login", (v) => ({ email: v.email, password: v.password }), onSignIn);
   const [register, registerNotice] = useSubmit(
     "register",
-    (v) => ({
+    (v) => (trackRegister(v.email), {
       first_name: v.first,
       last_name: v.last,
       email: v.email,

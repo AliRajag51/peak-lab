@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FileCheck, ShieldCheck, Truck } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { products, bestsellers, money, memberPrice } from "../data/products";
@@ -8,6 +8,7 @@ import useDispatchClock from "../useDispatchClock";
 import ProductCard from "../components/ProductCard";
 import ProductRecord from "../components/ProductRecord";
 import NotFound from "./NotFound";
+import { trackViewItem } from "../lib/tracking";
 import { CoaLink, SaleBadge, Stepper, VolumePicker, WasPrice } from "../components/ProductBits";
 
 function ShipsLine() {
@@ -24,7 +25,7 @@ function ShipsLine() {
 }
 
 function Product({ product }) {
-  const { add } = useSite();
+  const { add, cart } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
   // A bulk card links here with ?qty=3, 5 or 10 to open on that deal.
   const [quantity, setQuantity] = useState(() => {
@@ -33,6 +34,8 @@ function Product({ product }) {
   });
 
   const variant = product.sizes[sizeIndex];
+  // The product view, and each size chosen, for the tracking tags (as WordPress's product page sends them).
+  useEffect(() => trackViewItem(variant.variationId || product.wcId, cart), [variant]); // eslint-disable-line react-hooks/exhaustive-deps
   const volume = hasVolume(product);
   const total = lineTotal(product, variant.price, quantity);
   const saving = variant.price * quantity - total;

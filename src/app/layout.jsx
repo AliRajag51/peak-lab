@@ -1,4 +1,5 @@
 import "../styles.css";
+import { headScript, trackingMode } from "@/lib/tracking";
 
 const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 const TITLE = "Peak Lab Peptides | Research-Grade Peptides, Third-Party Tested";
@@ -36,9 +37,12 @@ export const metadata = {
 export const viewport = { themeColor: "#0a1024", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }) {
+  // The client's tags, as WordPress prints them (src/lib/tracking.js). TRACKING=off|dry|on.
+  const tracking = trackingMode();
   return (
     <html lang="en">
       <head>
+        {tracking !== "off" && <script dangerouslySetInnerHTML={{ __html: headScript(tracking) }} />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

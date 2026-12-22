@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Trash2 } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
 import useCartLines from "../useCartLines";
 import OrderSummary from "../components/OrderSummary";
+import { trackViewCart } from "../lib/tracking";
 import { CheckoutButton, Stepper } from "../components/ProductBits";
 
 export function EmptyCart() {
@@ -17,7 +18,17 @@ export function EmptyCart() {
 }
 
 export default function CartPage() {
-  const { change, remove } = useSite();
+  const { change, remove, cart, ready } = useSite();
+  // The cart page's view, once the cart is known and has settled (GTM4WP view_cart, Stape, Google for WooCommerce).
+  const viewed = useRef(false);
+  useEffect(() => {
+    if (!ready || viewed.current) return;
+    const timer = setTimeout(() => {
+      viewed.current = true;
+      trackViewCart(cart);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [ready, cart]);
   const { lines, subtotal, saved, goods, memberSaved, gift, codes } = useCartLines();
   if (!lines.length) return <EmptyCart />;
 

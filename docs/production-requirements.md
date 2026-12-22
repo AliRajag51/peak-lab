@@ -210,3 +210,65 @@ the code; a membership in the cart takes 20% off the vials at once; a signed-in 
 ($29.73 → $23.78, and 10 vials $14.27 each = 40% then 20%); Account > Membership shows the plan; Cancel ends it and the
 cart goes back to full price; a customer without a membership sees none. A signed-in customer's cart now starts from
 their own account cart (NVM `/account-cart-token`, added to the live route list) so WooCommerce knows the member.
+
+## R16. Affiliate and friend referrals, and the Welcome page (storefront done; one companion route to install)
+
+Facts read on live 22 Dec 2026 (read-only): two referral programs run side by side.
+
+- **Affiliates (AffiliatePress 4.0 + Pro 3.6):** links carry `?afref=<affiliate>`, cookie 30 days, fancy URLs off.
+  **Storefront:** `src/middleware.js` keeps `afref` (and `campaign`, `sub_id`) in cookie `pl_aff` for 30 days, first
+  affiliate keeps the credit; `api/checkout-confirm` adds them to the WordPress checkout address so AffiliatePress
+  records the visit and credits the order (as on StrikePoint). Nothing to install.
+- **Refer a friend, "Give $25, Get $25" (plugin `peak-lab-credit` 3.9.1):** each customer has a coupon code (7,700
+  coupons exist; $25 fixed cart, $125 minimum, individual use, one per customer, first order only for signed-in
+  buyers). The link is `/r/<code>`: cookie `plb_ref` = `code|unix time` for 30 days, then `/welcome/` with
+  `utm_source=friend&utm_medium=referral&utm_campaign=refer_a_friend`; the coupon goes on once the cart reaches $125.
+  **Storefront:** `src/app/r/[code]/route.js` does the same and sets `plb_ref` on `.peaklabpeptides.com`, so the
+  WordPress checkout reads it and pays the friend; `api/cart` puts the code on the cart at $125 (not when the customer
+  chose another code; taken off by the customer, it stays off for the visit); the cart drawer, cart page and the new
+  `/welcome` page show it.
+- **Install with the companion (approval):** `POST peaklab/v1/referral-visit`, which answers whether a code is active
+  (unknown codes go to the shop, as on WordPress) and counts the click in the friend's statistics. Until it is
+  installed, any well-formed code is kept (WooCommerce still checks it before taking $25 off) and clicks through the
+  new site are not counted.
+- **At go-live:** links already shared point at `peaklabpeptides.com/r/<code>`. If WordPress answers them, its cookie
+  is set only on the plain domain: the checkout still applies the $25 there, but the storefront cart does not show it.
+  Sending `/r/*` to the storefront (as the other visitor pages) keeps it all in one place.
+- **To raise with Devin:** WordPress puts the friend's $25 on at checkout even when the customer has WINTER20 on the
+  cart (the code is individual use, so WINTER20 is removed). The storefront does not push it over a chosen code.
+
+**Tested 22 Dec 2026 on the staging copy** with a test code made like the plugin's (deleted after): the link lands on
+/welcome with the cookie; $61.63 shows "Add $63.37 more"; $144.29 gets $25 off ($119.29) by itself; dropping to
+$110.21 takes it off, back over puts it back; taken off by hand it stays off; link previews get no cookie; a bad code
+goes to the shop; an affiliate link is kept and a second one does not replace it.
+
+Also fixed: `api/checkout-confirm` read an undefined `backend`, so every checkout would have bounced back to the cart
+as "expired" once the handoff is switched on.
+
+## R17. Tracking and ad tags, copied from live WordPress (storefront done; nothing to install)
+
+Read on live 22 Dec 2026 (pages and plugin settings, read-only). The storefront sends the same tags, in the same
+shapes, to the same accounts (`src/lib/tracking.js`, `src/components/SiteScripts.jsx`, the layout's `<head>`):
+
+| Tag (WordPress plugin) | Account | Sent by the storefront |
+|---|---|---|
+| Google Tag Manager via Stape's loader (GTM Server Side 2.3.12) | GTM-PRTXSTGK on bhs.peaklabpeptides.com; GA4 G-6TR1KE48K4 inside | every page, GA4 page_view on in-app page changes |
+| GTM4WP 2.1.2 data layer | same container | login_state, dataLayer_content (customer details when signed in), view_item_list, select_item, view_item, add_to_cart, remove_from_cart, view_cart |
+| Stape copies ("_stape") | same | ecomm_pagetype on every page, view_item/select_item/view_item_list/add_to_cart/remove_from_cart/view_cart_stape with cart_state |
+| Google for WooCommerce 3.11.1 | Google Ads AW-17759277697 | EU consent default, page_view (cart page with its items), add_to_cart |
+| Meta pixel (Insert Headers and Footers) | 1471222031536383 | PageView on every page |
+| X Pixel 0.4.3 | rnh44 | page view, content view tw-rnh44-rnm2r, add to cart tw-rnh44-rnm2p |
+| Blotout EdgeTag 1.4.3 | ftmzi.peaklabpeptides.com | PageView, ViewContent, a new account's email |
+| Omnisend 1.22.13 | brand 696fedfa2938b22c71a04787 | $pageViewed, "viewed product"; its sign-up popups after the age gate (forms, 4 s delay, 14-day snooze, as the WordPress gate script) |
+| Jetpack Stats | blog 250470448 | one view per page with WordPress's post id |
+
+Begin checkout, payment and purchase happen on the WordPress checkout, where the same plugins record them.
+**Not copied:** the obfuscated script WordPress prints after the Google Ads tag (the payment skimmer), WooCommerce
+Analytics (Automattic's store statistics), the WiserReview widget (a review display; the storefront shows reviews
+itself), and the X plugin's checkout event (on WordPress).
+
+- `TRACKING=on|dry|off`. A production build defaults to **on**; development defaults to **dry** (the same queues, no
+  script loaded, nothing sent). **Set `TRACKING=dry` for Vercel Preview deployments**, or previews send to the
+  client's accounts.
+- Checked 22 Dec 2026 on the staging copy in dry mode: every event above with the right ids, values and cart state,
+  each page counted once; every script address answers (Blotout's loader accepts www.peaklabpeptides.com).

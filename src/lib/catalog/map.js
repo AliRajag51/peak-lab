@@ -227,6 +227,8 @@ export function mapCatalog(snapshot, { localProducts = [], aliases = {}, certifi
       category,
       also,
       wcCategories,
+      // WooCommerce's category names, as the tracking tags report them (src/lib/tracking.js)
+      wcCategoryNames: (product.categories || []).map((c) => decodeText(c.name || "")).filter(Boolean),
       className: local?.className || LABELS[category],
       description,
       details,

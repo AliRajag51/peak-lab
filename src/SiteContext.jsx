@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { findProduct, memberships } from './data/products';
+import { trackAddToCart, trackRemoveFromCart } from './lib/tracking';
 
 /*
  * Site UI state plus the cart, which mirrors WooCommerce (Voltera's
@@ -48,6 +49,10 @@ export function SiteProvider({ children }) {
   const [edits, setEdits] = useState({});
   const editsRef = useRef({});
   const timers = useRef({});
+  // The cart as last answered, for the tracking tags' "how many were there before" (src/lib/tracking.js).
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+  const lineOf = (key) => cartRef.current.items.find((item) => item.key === key);
   const setEdit = useCallback((key, quantity) => {
     const next = { ...editsRef.current };
     if (quantity === undefined) delete next[key];
@@ -122,23 +127,45 @@ export function SiteProvider({ children }) {
       const slugs = new Set(memberships.map((m) => m.id));
       const current = cart.items.filter((item) => slugs.has(item.slug));
       if (current.some((item) => item.id === id)) return;
-      for (const item of current) await send({ action: 'remove', key: item.key }, [item.key]);
+      for (const item of current) {
+        const removed = await send({ action: 'remove', key: item.key }, [item.key]);
+        if (removed.ok) trackRemoveFromCart(item.id, item.quantity, removed.cart);
+      }
       quantity = 1;
     }
     const result = await send({ action: 'add', id, quantity });
-    if (result.ok) setToast({ product, size: variant?.size, quantity });
+    if (result.ok) {
+      trackAddToCart(id, quantity, result.cart);
+      setToast({ product, size: variant?.size, quantity });
+    }
   }, [cart.items, send]);
 
   const setQuantity = useCallback((key, quantity) => {
     clearTimeout(timers.current[key]);
     if (quantity <= 0) {
       setEdit(key, 0);
-      return send({ action: 'remove', key }, [key]).finally(() => settle(key, 0));
+      const line = lineOf(key);
+      return send({ action: 'remove', key }, [key])
+        .then((result) => {
+          if (result.ok && line) trackRemoveFromCart(line.id, line.quantity, result.cart);
+          return result;
+        })
+        .finally(() => settle(key, 0));
     }
     setEdit(key, quantity);
     return new Promise((resolve) => {
       timers.current[key] = setTimeout(() => {
-        send({ action: 'update', key, quantity }, [key]).finally(() => settle(key, quantity)).then(resolve);
+        const line = lineOf(key);
+        send({ action: 'update', key, quantity }, [key])
+          .then((result) => {
+            if (result.ok && line) {
+              if (quantity > line.quantity) trackAddToCart(line.id, quantity - line.quantity, result.cart);
+              else if (quantity < line.quantity) trackRemoveFromCart(line.id, line.quantity - quantity, result.cart);
+            }
+            return result;
+          })
+          .finally(() => settle(key, quantity))
+          .then(resolve);
       }, QUANTITY_PAUSE_MS);
     });
   }, [send, setEdit, settle]);
