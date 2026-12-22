@@ -5,6 +5,7 @@ import { useSite } from "../SiteContext";
 import { products, bestsellers, money, memberships } from "../data/products";
 import useCartLines from "../useCartLines";
 import PromoCode from "./PromoCode";
+import CartLoading from "./CartLoading";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
@@ -96,7 +97,7 @@ function Upsell({ product, onAdd, row, busy }) {
 }
 
 export default function CartDrawer() {
-  const { cart, count, add, change, remove, drawerOpen, setDrawerOpen, pending, adding } = useSite();
+  const { cart, count, known, add, change, remove, drawerOpen, setDrawerOpen, pending, adding } = useSite();
   // A friend's $25 (src/lib/referral.js), which WooCommerce takes off once the cart reaches $125.
   const friend = cart.friend;
 
@@ -169,7 +170,7 @@ export default function CartDrawer() {
               id="drawerCount"
               className="grid min-w-6 place-items-center rounded-full bg-blue/10 px-1.5 py-1 text-xs font-bold text-blue-deep"
             >
-              {count}
+              {known ? count : "…"}
             </span>
           </div>
 
@@ -354,6 +355,8 @@ export default function CartDrawer() {
               <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-blue/25 border-t-blue" />
               Adding to your cart…
             </p>
+          ) : !known ? (
+            <CartLoading className="h-full" />
           ) : (
             /* Empty Cart */
             <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center">

@@ -32,6 +32,8 @@ function purchasableId(product, size) {
 export function SiteProvider({ children }) {
   const [cart, setCart] = useState(EMPTY);
   const [ready, setReady] = useState(false);
+  // WooCommerce has told us what is in the cart. Until then it is loading, never "empty" (Devin, 23 Dec 2026).
+  const [known, setKnown] = useState(false);
   const [pending, setPending] = useState(0);
   const [busyKeys, setBusyKeys] = useState(() => new Set());
   const [cartError, setCartError] = useState(null);
@@ -70,7 +72,10 @@ export function SiteProvider({ children }) {
   }, [setEdit]);
 
   const apply = useCallback((result, seq) => {
-    if (result.cart && seq === sequence.current) setCart(result.cart);
+    if (result.cart && seq === sequence.current) {
+      setCart(result.cart);
+      setKnown(true);
+    }
     if (!result.ok) {
       const message = result.error || 'That change could not be made to your cart.';
       setCartError(message);
@@ -204,10 +209,10 @@ export function SiteProvider({ children }) {
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), toast.error ? 4200 : 2400); return () => clearTimeout(timer); }, [toast]);
 
   const value = useMemo(() => ({
-    cart, count, ready, pending: pending > 0, adding, busyKeys, edits, cartError, refresh,
+    cart, count, ready, known, pending: pending > 0, adding, busyKeys, edits, cartError, refresh,
     add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
     drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, setGateOpen,
-  }), [cart, count, ready, pending, adding, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
+  }), [cart, count, ready, known, pending, adding, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

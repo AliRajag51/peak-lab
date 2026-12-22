@@ -12,7 +12,7 @@ const navigation = [
 ];
 
 export default function Header() {
-  const { count, setDrawerOpen, setMenuOpen, menuOpen } = useSite();
+  const { count, known, setDrawerOpen, setMenuOpen, menuOpen } = useSite();
 
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -147,7 +147,7 @@ export default function Header() {
             <button
               type="button"
               id="cartBtn"
-              aria-label={`Open cart, ${count} items`}
+              aria-label={known ? `Open cart, ${count} items` : "Open cart"}
               onClick={() => setDrawerOpen(true)}
               className="group relative grid size-10 place-items-center rounded-full border border-blue bg-[linear-gradient(135deg,rgb(var(--blue)),rgb(var(--blue-deep)))] text-white transition-all duration-300 hover:shadow-[0_4px_16px_rgb(var(--blue)/0.25)] active:scale-95 sm:size-11"
             >
@@ -158,12 +158,12 @@ export default function Header() {
                 aria-hidden="true"
               />
 
-              <span
+              {known && <span
                 id="cartCount"
                 className="cart-count tnum absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-ink px-1 text-[10px] font-bold text-white"
               >
                 {count}
-              </span>
+              </span>}
             </button>
           </div>
         </div>

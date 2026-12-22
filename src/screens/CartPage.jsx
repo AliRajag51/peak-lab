@@ -5,6 +5,7 @@ import { money } from "../data/products";
 import useCartLines from "../useCartLines";
 import OrderSummary from "../components/OrderSummary";
 import PromoCode from "../components/PromoCode";
+import CartLoading from "../components/CartLoading";
 import { trackViewCart } from "../lib/tracking";
 import { CheckoutButton, Stepper } from "../components/ProductBits";
 
@@ -19,7 +20,7 @@ export function EmptyCart() {
 }
 
 export default function CartPage() {
-  const { change, remove, cart, ready } = useSite();
+  const { change, remove, cart, ready, known } = useSite();
   // The cart page's view, once the cart is known and has settled (GTM4WP view_cart, Stape, Google for WooCommerce).
   const viewed = useRef(false);
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function CartPage() {
     return () => clearTimeout(timer);
   }, [ready, cart]);
   const { lines, subtotal, saved, goods, memberSaved, gift, codes } = useCartLines();
-  if (!lines.length) return <EmptyCart />;
+  if (!lines.length) return known ? <EmptyCart /> : <CartLoading className="wrap py-24" />;
 
   return (
     <div className="wrap pb-16 pt-8 md:pb-24">
