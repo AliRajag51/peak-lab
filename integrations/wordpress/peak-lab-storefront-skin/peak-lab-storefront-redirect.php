@@ -14,6 +14,8 @@
  *    pages, previews, logins, admin and anything that is not a person opening a page
  *  - the storefront's own server is let through: it builds its COA list from the certificate-of-analysis page
  *  - the address's own parameters come along (affiliate refs, Google Ads and Omnisend click ids, utm tags)
+ *  - staff who are logged in to WordPress are sent along too (Devin, 22 Dec 2026: the old home page looked like the
+ *    site had been switched back). To look at an old page, staff add ?wordpress=1 to its address
  *  - 302, not 301: switching the setting off brings visitors back at once
  */
 
@@ -178,7 +180,7 @@ add_action(
 		if ( ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) || is_admin() || wp_doing_ajax() || is_feed() || is_robots()
 			|| is_preview() || is_customize_preview() || isset( $_GET['elementor-preview'] ) || isset( $_GET['wc-api'] ) || '' !== (string) get_query_var( 'wc-api' ) // phpcs:ignore WordPress.Security.NonceVerification
 			|| isset( $_GET['wc-ajax'] ) || isset( $_GET['customer-logout'] ) || is_wc_endpoint_url( 'customer-logout' ) || isset( $_SERVER['HTTP_X_NVM_BRIDGE_KEY'] ) // phpcs:ignore WordPress.Security.NonceVerification
-			|| current_user_can( 'edit_posts' ) ) {
+			|| ( isset( $_GET['wordpress'] ) && current_user_can( 'edit_posts' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return;
 		}
 
