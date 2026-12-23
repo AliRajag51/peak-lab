@@ -76,7 +76,7 @@ const requirements = [
 ];
 
 export default function AgeGate() {
-  const { gateOpen, setGateOpen } = useSite();
+  const { gateOpen, gateKnown, setGateOpen } = useSite();
 
   const [checks, setChecks] = useState(() => requirements.map(() => false));
 
@@ -96,9 +96,20 @@ export default function AgeGate() {
     }
   }, []);
 
+  // The gate is on the page before React starts: keep what was ticked and loaded by then.
+  useEffect(() => {
+    const gate = gateRef.current;
+    const ticked = [...gate.querySelectorAll(".gate-req")].map((box) => box.checked);
+    if (ticked.some(Boolean)) setChecks(ticked);
+    setRemember(gate.querySelector("#gateRemember").checked);
+    gate.querySelectorAll(".vfloat-img").forEach((image, index) => {
+      if (image.complete) markVialLoaded(index);
+    });
+  }, [markVialLoaded]);
+
   // Focus management and background interaction
   useEffect(() => {
-    if (!gateOpen || !gateRef.current) return;
+    if (!gateOpen || !gateKnown || !gateRef.current) return;
 
     const gate = gateRef.current;
     const previousFocus = document.activeElement;
@@ -153,7 +164,7 @@ export default function AgeGate() {
         previousFocus.focus({ preventScroll: true });
       }
     };
-  }, [gateOpen]);
+  }, [gateOpen, gateKnown]);
 
   // Update required checkbox
   const updateCheck = (index, checked) => {

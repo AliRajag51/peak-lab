@@ -4,6 +4,7 @@ import { certificateAt, certificates, certificatesFor, issuedOn } from "../data/
 import { products } from "../data/products";
 import { productOfItem } from "../data/order-products";
 import { mediaUrl } from "../lib/catalog/map";
+import { useSearch } from "../router";
 
 // Certificate images go through the image optimizer (never hotlinked); links
 // and downloads still point at the original document in WordPress uploads.
@@ -138,7 +139,7 @@ export function CoaPage() {
 export function VerifyPage() {
   const byBatch = (batch) =>
     certificates.find((item) => plain(item.batch) === plain(batch)) || "missing";
-  const startBatch = new URLSearchParams(location.search).get("batch") || "";
+  const startBatch = useSearch().get("batch") || "";
   const [result, setResult] = useState(() => (startBatch ? byBatch(startBatch) : null));
   const [fromOrder, setFromOrder] = useState(null);
 

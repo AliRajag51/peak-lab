@@ -329,7 +329,8 @@ export default function Footer() {
 
           {/* Copyright */}
           <div className="mt-5 flex flex-col justify-between gap-2 border-t border-ink/[0.06] pb-6 pt-4 text-[12.5px] text-ink/70 sm:flex-row sm:items-center">
-            <span>
+            {/* the server's year and the visitor's can differ around New Year */}
+            <span suppressHydrationWarning>
               © {new Date().getFullYear()} Peak Lab Peptides. All rights
               reserved.
             </span>

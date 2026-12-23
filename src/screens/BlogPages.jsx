@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, Clock, FileCheck, FlaskConical, Link2, ShieldCheck } from "lucide-react";
 import { products, bestsellers } from "../data/products";
 import { PageHead, Ridges } from "../components/PageKit";
 import ProductCard from "../components/ProductCard";
 import NotFound from "./NotFound";
+import { Place } from "../router";
 
 /*
  * The blog: WordPress posts (src/lib/wp/posts.js, /api/blog), so a post published
@@ -18,8 +19,17 @@ let listCache = null;
 const postCache = new Map();
 
 function useBlogList() {
-  const [state, setState] = useState(() => (listCache ? { posts: listCache, ready: true } : { posts: [], ready: false }));
+  // The posts the server sent with this page, if it was a blog page.
+  const sent = useContext(Place).content?.posts;
+  const [state, setState] = useState(() => {
+    const posts = listCache || sent;
+    return posts ? { posts, ready: true } : { posts: [], ready: false };
+  });
   useEffect(() => {
+    if (sent && !listCache) {
+      listCache = sent;
+      return undefined;
+    }
     let alive = true;
     fetch("/api/blog")
       .then((r) => (r.ok ? r.json() : { posts: [] }))
@@ -31,13 +41,22 @@ function useBlogList() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [sent]);
   return state;
 }
 
 function useBlogPost(slug) {
-  const [state, setState] = useState(() => (postCache.has(slug) ? { post: postCache.get(slug), status: "ready" } : { post: null, status: "loading" }));
+  const { content } = useContext(Place);
+  const sent = content?.post?.slug === slug ? content.post : null;
+  const [state, setState] = useState(() => {
+    const post = postCache.get(slug) || sent;
+    return post ? { post, status: "ready" } : { post: null, status: "loading" };
+  });
   useEffect(() => {
+    if (sent && !postCache.has(slug)) {
+      postCache.set(slug, sent);
+      return undefined;
+    }
     let alive = true;
     if (postCache.has(slug)) setState({ post: postCache.get(slug), status: "ready" });
     fetch(`/api/blog/${encodeURIComponent(slug)}`)
@@ -53,7 +72,7 @@ function useBlogPost(slug) {
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [slug, sent]);
   return state;
 }
 

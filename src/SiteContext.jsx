@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { findProduct, memberships } from './data/products';
 import { trackAddToCart, trackRemoveFromCart } from './lib/tracking';
 
@@ -45,9 +45,16 @@ export function SiteProvider({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [quickView, setQuickView] = useState(null);
   const [toast, setToast] = useState(null);
-  const [gateOpen, setGateOpen] = useState(() => {
-    try { return !localStorage.getItem('peak-age-ok') && !sessionStorage.getItem('peak-age-ok') && !/[?&]preview/.test(location.search); } catch { return true; }
-  });
+  // Only the browser knows whether this visitor passed the age gate, so the server's page has it open. It is
+  // settled here before anything is painted (src/lib/first-paint.js hides it from the start for those who did).
+  const [gateOpen, setGateOpen] = useState(true);
+  const [gateKnown, setGateKnown] = useState(false);
+  useLayoutEffect(() => {
+    try {
+      if (localStorage.getItem('peak-age-ok') || sessionStorage.getItem('peak-age-ok') || /[?&]preview/.test(location.search)) setGateOpen(false);
+    } catch { /* storage is blocked: the gate stays */ }
+    setGateKnown(true);
+  }, []);
   // Answers can arrive out of order; only the newest one is applied.
   const sequence = useRef(0);
   // Quantities the shopper set that WooCommerce has not answered yet (0 = removing), shown at once, as on
@@ -201,7 +208,7 @@ export function SiteProvider({ children }) {
 
   const count = cart.itemCount;
 
-  useEffect(() => { document.body.style.overflow = gateOpen || drawerOpen || menuOpen || quickView ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [gateOpen, drawerOpen, menuOpen, quickView]);
+  useEffect(() => { document.body.style.overflow = (gateOpen && gateKnown) || drawerOpen || menuOpen || quickView ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [gateOpen, gateKnown, drawerOpen, menuOpen, quickView]);
   useEffect(() => {
     const close = event => { if (event.key === 'Escape') { setDrawerOpen(false); setMenuOpen(false); setQuickView(null); } };
     window.addEventListener('keydown', close); return () => window.removeEventListener('keydown', close);
@@ -211,8 +218,8 @@ export function SiteProvider({ children }) {
   const value = useMemo(() => ({
     cart, count, ready, known, pending: pending > 0, adding, busyKeys, edits, cartError, refresh,
     add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
-    drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, setGateOpen,
-  }), [cart, count, ready, known, pending, adding, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen]);
+    drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, gateKnown, setGateOpen,
+  }), [cart, count, ready, known, pending, adding, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen, gateKnown]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { Place, useHydrated } from "./router";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const CUTOFF = 18 * 3600;
 
 /* Same-day shipping cut-off: 6pm ET, Monday to Friday. */
 export default function useDispatchClock() {
-  const [now, setNow] = useState(() => new Date());
+  // The server's page starts from the server's time, then the visitor's clock takes over.
+  const place = useContext(Place);
+  const hydrated = useHydrated();
+  const [now, setNow] = useState(() => (hydrated ? new Date() : new Date(place.now)));
   useEffect(() => {
+    setNow(new Date());
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);

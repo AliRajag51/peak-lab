@@ -1,8 +1,10 @@
 import "../styles.css";
 import { headScript, trackingMode } from "@/lib/tracking";
+import { FIRST_PAINT } from "@/lib/first-paint";
+import { HOME_TITLE } from "@/data/site";
 
 const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-const TITLE = "Peak Lab Peptides | Research-Grade Peptides, Third-Party Tested";
+const TITLE = HOME_TITLE;
 const DESCRIPTION =
   "Research-grade peptides at 99%+ purity, third-party tested by US labs with HPLC and mass spectrometry. Same-day shipping on orders before 6pm ET. For research use only.";
 
@@ -40,8 +42,10 @@ export default function RootLayout({ children }) {
   // The client's tags, as WordPress prints them (src/lib/tracking.js). TRACKING=off|dry|on.
   const tracking = trackingMode();
   return (
-    <html lang="en">
+    // The first script adds classes to <html> before React starts.
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} />
         {tracking !== "off" && <script dangerouslySetInnerHTML={{ __html: headScript(tracking) }} />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -51,7 +55,11 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* One element of our own around the page: a pop-up, tag or browser add-on that puts its own <div> at the
+            top of <body> before React starts would otherwise be taken for the page, which is then drawn again. */}
+        <peak-lab style={{ display: "contents" }}>{children}</peak-lab>
+      </body>
     </html>
   );
 }

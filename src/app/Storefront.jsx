@@ -1,15 +1,16 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { setCatalog } from "@/data/products";
+import { Place } from "../router";
+import ClientApp from "../ClientApp";
 
-// The current UI reads `window`/`location` while rendering, so it runs in the
-// browser only. It is imported lazily so that the catalogue is installed
-// (setCatalog, below) before any of its modules evaluate.
-const ClientApp = dynamic(() => import("../ClientApp"), {
-  ssr: false,
-  loading: () => <div className="min-h-screen bg-[#f7f8fb]" aria-busy="true" />,
-});
+/*
+ * Rendered on the server for every request (crawlers read the whole page in the HTML),
+ * then taken over in the browser. So nothing below may read `window`, `location`,
+ * storage or the clock while rendering: use Place, useSearch() and useHydrated()
+ * (src/router.js), or an effect. Nor may a file work out a value from the catalogue
+ * when it loads: the catalogue is installed by setCatalog(), below, once per page.
+ */
 
 /*
  * Without a live catalogue (WOOCOMMERCE_URL / NVM_BRIDGE_KEY missing, or
@@ -40,8 +41,12 @@ function StoreNotConnected() {
   );
 }
 
-export default function Storefront({ catalog }) {
+export default function Storefront({ catalog, place }) {
   if (!catalog?.products?.length) return <StoreNotConnected />;
   setCatalog(catalog);
-  return <ClientApp />;
+  return (
+    <Place.Provider value={place}>
+      <ClientApp />
+    </Place.Provider>
+  );
 }

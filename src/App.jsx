@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import useVisualEffects from "./useVisualEffects";
-import { usePath } from "./router";
+import { usePath, useSearch } from "./router";
+import { HOME_TITLE } from "./data/site";
 import { useSite } from "./SiteContext";
 import { products } from "./data/products";
 import ProductPage from "./screens/ProductPage";
@@ -49,7 +50,6 @@ import CartDrawer from "./components/CartDrawer";
 import MobileMenu from "./components/MobileMenu";
 import QuickView from "./components/QuickView";
 import Toast from "./components/Toast";
-const HOME_TITLE = document.title;
 
 function Home() {
   return (
@@ -120,24 +120,27 @@ const PAGES = {
   welcome: ["A friend gave you $25 off", WelcomePage],
 };
 
+// Opens an address on WordPress in place of this page.
+function LeaveTo({ href }) {
+  useEffect(() => location.replace(href), [href]);
+  return null;
+}
+
 // [page title, page] for a path.
-function route(path) {
+function route(path, search) {
   const [, page, id] = path.replace(/\/+$/, "").split("/").map(decodeURIComponent);
   if (!page) return [null, <Home />];
   if (page === "product" && id)
     return [products.find((item) => item.id === id)?.name, <ProductPage id={id} />];
   // Keyed by the query so a link to another category starts fresh.
-  if (page === "shop") return ["Shop", <ShopPage key={location.search} />];
+  if (page === "shop") return ["Shop", <ShopPage key={search.toString()} />];
   if (page === "coa" && id) {
     const item = certificateAt(id);
     return [item ? `${item.name} certificate, batch ${item.batch}` : "Page not found", <CoaDetailPage key={id} slug={id} />];
   }
   // Affiliate sign-up, login and dashboard are AffiliatePress pages on WordPress.
   const wordpress = { "affiliate-registration": AFFILIATE.register, "affiliate-login": AFFILIATE.login, "affiliate-area": AFFILIATE.area }[page];
-  if (wordpress) {
-    location.replace(wordpress);
-    return ["Affiliates", null];
-  }
+  if (wordpress) return ["Affiliates", <LeaveTo href={wordpress} />];
   if (page === "account") return ["My Account", <AccountPage section={id} />];
   // The blog: WordPress posts (src/screens/BlogPages.jsx). The article sets its own title once loaded.
   if (page === "blog") return id ? ["Blog", <BlogPost key={id} slug={id} />] : ["Blog", <BlogIndex />];
@@ -154,13 +157,18 @@ function route(path) {
 export default function App() {
   const path = usePath();
   const { setDrawerOpen, setMenuOpen, setQuickView } = useSite();
-  const [title, page] = route(path);
+  const [title, page] = route(path, useSearch());
   // The age gate links to these, so they must be readable before it is passed.
   const readable = /^\/(terms|disclaimer|privacy)\/?$/.test(path);
   useVisualEffects(path);
+  // The page first opened already has the title the server gave it (src/lib/seo.js).
+  const served = useRef(path);
 
   useEffect(() => {
-    document.title = title ? `${title} | Peak Lab Peptides` : HOME_TITLE;
+    if (served.current !== path) {
+      served.current = null;
+      document.title = title ? `${title} | Peak Lab Peptides` : HOME_TITLE;
+    }
     document.body.classList.toggle("gate-off", readable);
     setDrawerOpen(false);
     setMenuOpen(false);

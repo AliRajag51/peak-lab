@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePath } from "../router";
 import { useSite } from "../SiteContext";
 import { products } from "../data/products";
@@ -99,14 +99,16 @@ async function whoIsSignedIn() {
   return customer;
 }
 
+/* The scripts below are started once per page load, whatever React does with this component. */
+let started = false;
+
 export default function SiteScripts() {
   const path = usePath();
   const { gateOpen } = useSite();
-  const started = useRef(false);
 
   // the scripts, once
-  if (!started.current && typeof window !== "undefined" && mode() !== "off") {
-    started.current = true;
+  if (!started && typeof window !== "undefined" && mode() !== "off") {
+    started = true;
     setTrackCatalog(products);
     const live = mode() === "on";
     startEdgetag(live);

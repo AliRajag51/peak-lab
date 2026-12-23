@@ -3,6 +3,7 @@ import { ClipboardCheck, House, Package, ShieldCheck, Truck } from "lucide-react
 import { Questions } from "../components/PageKit";
 import { TRACKING_FAQS } from "./CompanyPages";
 import { BusyLabel } from "../components/Busy";
+import { useSearch } from "../router";
 
 const STEPS = [
   [ClipboardCheck, "Order placed", "We have your order."],
@@ -18,7 +19,7 @@ const STEP_INDEX = { placed: 0, packed: 2, shipped: 3 };
 export default function TrackPage() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
-  const startId = new URLSearchParams(location.search).get("order") || "";
+  const startId = useSearch().get("order") || "";
 
   const submit = async (event) => {
     event.preventDefault();

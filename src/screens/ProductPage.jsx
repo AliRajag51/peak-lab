@@ -5,6 +5,7 @@ import { products, bestsellers, money, memberPrice } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
 import { FREE_SHIPPING } from "../data/rewards";
 import useDispatchClock from "../useDispatchClock";
+import { useSearch } from "../router";
 import ProductCard from "../components/ProductCard";
 import ProductRecord from "../components/ProductRecord";
 import NotFound from "./NotFound";
@@ -29,8 +30,9 @@ function Product({ product }) {
   const { add, adding, cart } = useSite();
   const [sizeIndex, setSizeIndex] = useState(0);
   // A bulk card links here with ?qty=3, 5 or 10 to open on that deal.
+  const search = useSearch();
   const [quantity, setQuantity] = useState(() => {
-    const qty = Number(new URLSearchParams(location.search).get("qty"));
+    const qty = Number(search.get("qty"));
     return [3, 5, 10].includes(qty) ? qty : 1;
   });
 

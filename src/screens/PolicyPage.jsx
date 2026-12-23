@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
   CalendarDays,
@@ -15,6 +15,7 @@ import {
   Truck,
 } from "lucide-react";
 import { EMAIL, PageHead } from "../components/PageKit";
+import { Place } from "../router";
 
 // Policy text comes from the WordPress pages (/api/pages, src/lib/wp/pages.js) and
 // loads only when its page opens; src/data/policies is the fallback copy.
@@ -218,12 +219,16 @@ function Contents({ sections, current }) {
 }
 
 export default function PolicyPage({ name }) {
-  const [doc, setDoc] = useState({ dates: [], intro: [], sections: [] });
+  // The text the server sent with this page; a policy opened from inside the site is read below.
+  const sent = useContext(Place).content?.policy;
+  const given = sent?.name === name;
+  const [doc, setDoc] = useState(() => outline(given ? sent.blocks : []));
   const [title, short, Icon] = PAGES[name];
   const { dates, intro, sections } = doc;
   const current = useCurrent(sections);
 
   useEffect(() => {
+    if (given) return undefined;
     let live = true;
     // The page's text as published on WordPress (/api/pages); the saved copy if that fails.
     fetch(`/api/pages/${name}`)
@@ -236,7 +241,7 @@ export default function PolicyPage({ name }) {
     return () => {
       live = false;
     };
-  }, [name]);
+  }, [name, given]);
 
   // The text arrives after the page, so a link to a section is followed here.
   useEffect(() => {

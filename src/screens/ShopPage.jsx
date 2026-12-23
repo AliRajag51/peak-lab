@@ -4,8 +4,9 @@ import { bestsellersFirst, newArrivals } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import { PageHead } from "../components/PageKit";
 import { searchProducts } from "../data/search";
+import { useSearch } from "../router";
 
-const isNew = new Set([...newArrivals.map((product) => product.id), "glp-4e"]);
+const isNew = (product) => product.id === "glp-4e" || newArrivals.some((item) => item.id === product.id);
 
 // A product shows under its own category and any it is also listed in.
 const inCategory = (key) => (product) =>
@@ -18,7 +19,7 @@ const FILTERS = [
   ["blends", "Blends", inCategory("blends")],
   ["sprays", "Sprays", inCategory("sprays")],
   ["supplies", "Supplies", inCategory("supplies")],
-  ["new", "New", (product) => isNew.has(product.id)],
+  ["new", "New", isNew],
 ];
 
 const price = (product) => product.sizes[0].price;
@@ -30,7 +31,7 @@ const SORTS = {
 };
 
 export default function ShopPage() {
-  const start = new URLSearchParams(location.search);
+  const start = useSearch();
   const [filter, setFilter] = useState(
     FILTERS.some(([key]) => key === start.get("category")) ? start.get("category") : "all"
   );

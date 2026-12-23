@@ -73,7 +73,7 @@ The live store and its uninterrupted WooCommerce order flow always come before d
 Vite was removed on 2026-12-20 (index.html, main.jsx, vite.config.js, vercel.json).
 
 **Migration step 1 (done):** `src/app/[[...slug]]/page.jsx` loads the catalogue on the server and
-renders the existing UI client-side (`src/app/Storefront.jsx` → `src/ClientApp.jsx` → `src/App.jsx`
+renders the UI on the server, then in the browser (`src/app/Storefront.jsx` → `src/ClientApp.jsx` → `src/App.jsx`
 with its own router `src/router.js`). UI screens live in `src/screens/` (renamed from `src/pages/`,
 which Next.js reserves for the Pages Router — never recreate `src/pages/`).
 
@@ -145,8 +145,10 @@ forms, a toast variant for cart errors. Local password-reset links are printed i
   to products by name → their COAs. `src/orders.js` (browser preview orders) deleted.
 - SEO without UI change: `src/lib/seo.js` → per-path `generateMetadata` (title, description, canonical,
   OG; noindex for account/cart), Product + Breadcrumb JSON-LD on product pages, `app/sitemap.js`,
-  `app/robots.js` (disallow all unless `SITE_URL=https://www.peaklabpeptides.com`). Full server rendering
-  of the UI is not done: the approved UI reads window while rendering (would need UI rewrites).
+  `app/robots.js` (disallow all unless `SITE_URL=https://www.peaklabpeptides.com`). Every page is
+  server rendered (24 Dec 2026): nothing may read `window`, `location`, storage or the clock while rendering,
+  use `useSearch()` / `useHydrated()` (`src/router.js`) or an effect, and no file may compute from the catalogue
+  when it loads. `src/lib/first-paint.js` (age gate without a flash, buttons pressed before React starts).
 - 301 map `src/old-links.js` (WP `/products/<slug>/`, categories, My Account, pages) served only with
   `OLD_LINKS=on` (cutover, approval). NVM default path aliases (/contact-us, /privacy-policy,
   /terms-and-conditions, /shipping-returns-policy) always on, 307, inside this app only.

@@ -1,4 +1,23 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+
+/*
+ * The page asked for, as the server knows it (src/app/[[...slug]]/page.jsx): its path and
+ * query, the time, and the WordPress text it shows. The server and the browser's first
+ * render both read it from here, so they always draw the same page.
+ */
+export const Place = createContext({ path: "/", search: "", now: 0, content: null });
+
+const never = () => () => {};
+
+/** False on the server and while the server's page is being taken over, true from then on. */
+export const useHydrated = () => useSyncExternalStore(never, () => true, () => false);
+
+/** The address's query (?category=…), on the server too. */
+export function useSearch() {
+  const place = useContext(Place);
+  const hydrated = useHydrated();
+  return new URLSearchParams(hydrated ? location.search : place.search);
+}
 
 const CHANGE = "peak:navigate";
 const SERVER_PATHS = /^\/(checkout|api)(\/|\?|#|$)/;
@@ -42,7 +61,9 @@ export function follow(to) {
 // Current path. Also turns clicks on ordinary <a href="/..."> links into
 // in-app navigation, so components can keep using plain anchors.
 export function usePath() {
-  const [{ path, moves }, setPlace] = useState({ path: location.pathname, moves: 0 });
+  const asked = useContext(Place);
+  const hydrated = useHydrated();
+  const [{ path, moves }, setPlace] = useState(() => ({ path: hydrated ? location.pathname : asked.path, moves: 0 }));
 
   // Once the new page has rendered: the section asked for, else the top.
   useEffect(() => {

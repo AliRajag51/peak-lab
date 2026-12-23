@@ -33,6 +33,9 @@ const config = {
   // Mirrors Voltera: builds read the cached catalogue rather than many pages
   // asking WordPress at once.
   staticPageGenerationTimeout: 180,
+  // Title, description and canonical go into <head> for every visitor and crawler (AI crawlers too), instead of
+  // being streamed into a hidden <div> at the top of <body>, which outside scripts could also upset.
+  htmlLimitedBots: /.*/,
   experimental: {
     cpus: 2,
     staticGenerationMaxConcurrency: 2,

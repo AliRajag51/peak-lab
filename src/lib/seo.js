@@ -4,10 +4,9 @@ import { certificateAt } from "@/data/certificates";
 /*
  * Server-side page metadata and structured data for the storefront.
  *
- * The approved UI renders in the browser (it reads window/location while
- * rendering), so search engines and link previews get their per-page title,
- * description, canonical URL, Open Graph image and Product JSON-LD from here,
- * in the server HTML, without touching the UI. Every value comes from the
+ * The page itself is server rendered (src/app/Storefront.jsx); its title,
+ * description, canonical URL, Open Graph image and Product JSON-LD come from
+ * here, in the same HTML. Every value comes from the
  * catalogue (WooCommerce) or the real COA records; nothing is invented.
  */
 

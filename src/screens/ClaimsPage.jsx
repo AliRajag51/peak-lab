@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { PageHead } from "../components/PageKit";
+import { useSearch } from "../router";
 
 // Shipment protection claims, after NG's claims portal. Front end only: a
 // claim is kept in this browser so "Check status" can find it, and nothing
@@ -286,9 +287,7 @@ function CheckStatus() {
 }
 
 export default function ClaimsPage() {
-  const [tab, setTab] = useState(
-    new URLSearchParams(location.search).get("tab") === "status" ? "status" : "submit"
-  );
+  const [tab, setTab] = useState(useSearch().get("tab") === "status" ? "status" : "submit");
   const [filed, setFiled] = useState(null);
 
   return (

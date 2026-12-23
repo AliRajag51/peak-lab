@@ -1486,6 +1486,12 @@ input[type="range"].calc::-moz-range-thumb {
   opacity: 0;
   visibility: hidden;
 }
+/* This visitor already passed it (src/lib/first-paint.js): never shown, not even while the page starts. */
+.age-ok .gate {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
 .gate-visual {
   position: relative;
   overflow: hidden;
@@ -1877,12 +1883,12 @@ input[type="range"].calc::-moz-range-thumb {
   }
   /* Age gate open: freeze the hero entrance on its first frame, then let it
      play the moment the visitor enters. */
-  .hero-wait .hero-copy > *,
-  .hero-wait .vial-arrive,
-  .hero-wait .vial-float,
-  .hero-wait .draw path,
-  .hero-wait .draw circle,
-  .hero-wait .draw rect {
+  html:not(.age-ok) .hero-wait .hero-copy > *,
+  html:not(.age-ok) .hero-wait .vial-arrive,
+  html:not(.age-ok) .hero-wait .vial-float,
+  html:not(.age-ok) .hero-wait .draw path,
+  html:not(.age-ok) .hero-wait .draw circle,
+  html:not(.age-ok) .hero-wait .draw rect {
     animation-play-state: paused;
   }
   @keyframes copy-in {

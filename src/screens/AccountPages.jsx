@@ -20,7 +20,7 @@ import {
 import { money, products } from "../data/products";
 import { certificatesFor } from "../data/certificates";
 import { productOfItem } from "../data/order-products";
-import { navigate } from "../router";
+import { navigate, useSearch } from "../router";
 import { useSite } from "../SiteContext";
 import NotFound from "./NotFound";
 import { trackRegister } from "../lib/tracking";
@@ -225,7 +225,7 @@ function SignIn({ onSignIn }) {
     onSignIn
   );
   // Back from a Google sign-in that did not finish.
-  const googleFailed = /^(auth_return|google)/.test(new URLSearchParams(location.search).get("error") || "");
+  const googleFailed = /^(auth_return|google)/.test(useSearch().get("error") || "");
   return (
     <div className="grid gap-6 py-10 lg:grid-cols-2 lg:gap-8 lg:py-14">
       {googleFailed && (
@@ -321,7 +321,7 @@ function ForgotPassword() {
 }
 
 function PasswordForm({ reset = false }) {
-  const params = new URLSearchParams(location.search);
+  const params = useSearch();
   const [submit, notice, busy] = useSubmit(
     reset ? "reset" : "password",
     (v) => {
@@ -764,6 +764,7 @@ function SignedIn({ user, account, section, onSave, onSignOut }) {
 export default function AccountPage({ section = "dashboard" }) {
   const [account, reload] = useAccount();
   const { refresh } = useSite();
+  const search = useSearch();
   const user = toUser(account.user);
   const recovery = section === "lost-password" || section === "reset-password";
   const current = NAV.find(([slug]) => slug === section);
@@ -808,7 +809,7 @@ export default function AccountPage({ section = "dashboard" }) {
           <ForgotPassword />
         ) : section === "reset-password" ? (
           <div className="mx-auto max-w-xl py-12">
-            {new URLSearchParams(location.search).get("key") ? <PasswordForm reset /> : <ExpiredLink />}
+            {search.get("key") ? <PasswordForm reset /> : <ExpiredLink />}
           </div>
         ) : account.loading ? null : user ? (
           <SignedIn
