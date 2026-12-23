@@ -72,6 +72,20 @@ function startJetpack(live) {
   load("jetpack-stats", `https://stats.wp.com/e-${y}${String(week).padStart(2, "0")}.js`, { defer: true });
 }
 
+/*
+ * The Trustindex certificate badge: the loader of the client's WPCode snippet 67769, for every page.
+ * It takes its own tag out of the page and adds the badge to the end of <body>, where it stays while
+ * the visitor moves between pages, so it is started once per page load (the id check in load() would
+ * not find the tag again). In <head>, its "Widget not found" text is never shown to a customer.
+ */
+const TRUSTINDEX = "https://cdn.trustindex.io/loader-cert.js?3f4123a8865b38098056f8e6231";
+let badgeStarted = false;
+function startBadge() {
+  if (badgeStarted) return;
+  badgeStarted = true;
+  load("trustindex-cert", TRUSTINDEX, { defer: true });
+}
+
 /** The product slugs of the cards on the page, in page order. */
 function cardSlugs() {
   const seen = [];
@@ -115,6 +129,9 @@ export default function SiteScripts() {
     startOmnisend(live);
     startJetpack(live);
   }
+
+  // the certificate badge, on every page (not a tracking script, so test copies show it too)
+  useEffect(startBadge, []);
 
   // each page: its view, then the products listed on it
   useEffect(() => {

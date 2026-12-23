@@ -8237,3 +8237,11 @@ body.gate-off {
 .rewards-earn-row.is-link:hover {
   background: rgb(var(--blue) / 0.1);
 }
+/* The Trustindex badge (SiteScripts.jsx) sits under our header, cart, menu and age gate; Trustindex puts it above everything. */
+.ti-certificate .ti-sticky-button {
+  z-index: 55 !important;
+}
+/* It takes the bottom right corner, so the floating Cart button moves up above it. */
+body:has(.ti-certificate) #miniCart {
+  bottom: calc(66px + env(safe-area-inset-bottom));
+}
