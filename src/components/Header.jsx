@@ -5,8 +5,10 @@ import HeaderSearch from "./HeaderSearch";
 
 const navigation = [
   { label: "Shop", href: "/shop" },
-  { label: "Peak Lab Standard", href: "/peak-lab-standard" },
   { label: "COAs", href: "/coa" },
+  // Verify and Track in, Peak Lab Standard out (Devin, 23 Dec 2026)
+  { label: "Verify", href: "/verify" },
+  { label: "Track", href: "/track-order" },
   { label: "Membership", href: "/membership" },
   { label: "FAQ", href: "/faq" },
 ];

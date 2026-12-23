@@ -52,7 +52,7 @@ export default function TrackPage() {
         <form onSubmit={submit} className="mt-7 grid items-end gap-4 sm:grid-cols-[1fr_1.4fr_auto]">
           <label className="field">
             <span>Order number</span>
-            <input name="order" required defaultValue={startId} placeholder="PL-123456" autoComplete="off" />
+            <input name="order" required defaultValue={startId} placeholder="12345" autoComplete="off" />
           </label>
           <label className="field">
             <span>Email</span>

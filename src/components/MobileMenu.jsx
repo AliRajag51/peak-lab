@@ -16,12 +16,12 @@ const MAIN = [
   { href: '/shop', label: 'Shop', note: 'Every vial and atomizer' },
   { href: '/membership', label: 'Membership', note: '20% off every order' },
   { href: '/coa', label: 'COAs', note: 'Lot-specific lab results' },
-  { href: '/peak-lab-standard', label: 'Peak Lab Standard', note: 'How we test every batch' },
+  { href: '/verify', label: 'Verify', note: 'Look up your batch or order' },
 ];
 
 const MORE = [
   { href: '/faq', label: 'FAQ', Icon: CircleHelp },
-  { href: '/track-order', label: 'Track order', Icon: Truck },
+  { href: '/track-order', label: 'Track', Icon: Truck },
   { href: '/affiliates', label: 'Affiliates', Icon: Handshake },
   { href: '/account', label: 'Account', Icon: UserRound },
 ];

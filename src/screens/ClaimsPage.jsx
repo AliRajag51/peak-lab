@@ -110,7 +110,7 @@ function SubmitClaim({ onFiled }) {
     <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
       <label className="field">
         <span>Order number</span>
-        <input name="order" required placeholder="e.g. PL-123456" autoComplete="off" />
+        <input name="order" required placeholder="e.g. 12345" autoComplete="off" />
       </label>
       <label className="field">
         <span>Email used on the order</span>

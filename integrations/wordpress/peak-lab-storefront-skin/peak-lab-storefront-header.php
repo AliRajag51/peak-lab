@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) { exit; }
  *
  * Ported from StrikePoint's strikepoint-storefront-header.php, drawn from the storefront's src/components/
  * Announcement.jsx (the Winter Sale bar with its copy-code chip), Header.jsx (the white pill: menu, logo, Shop,
- * Peak Lab Standard, COAs, Membership, FAQ, search, phone, account, cart), MobileMenu.jsx and the footer's legal lines.
+ * COAs, Verify, Track, Membership, FAQ, search, phone, account, cart), MobileMenu.jsx and the footer's legal lines.
  * Same sizes, colours, icons, words and links; every link goes to https://www.peaklabpeptides.com. The cart count is
  * read from WooCommerce's Store API in the browser. The theme's own header, banner and toolbar are hidden on these
  * pages, not removed.
@@ -289,8 +289,9 @@ add_action(
 		// Header.jsx
 		$nav = array(
 			'Shop'              => '/shop',
-			'Peak Lab Standard' => '/peak-lab-standard',
 			'COAs'              => '/coa',
+			'Verify'            => '/verify',
+			'Track'             => '/track-order',
 			'Membership'        => '/membership',
 			'FAQ'               => '/faq',
 		);
@@ -299,11 +300,11 @@ add_action(
 			array('/shop', 'Shop', 'Every vial and atomizer'),
 			array('/membership', 'Membership', '20% off every order'),
 			array('/coa', 'COAs', 'Lot-specific lab results'),
-			array('/peak-lab-standard', 'Peak Lab Standard', 'How we test every batch'),
+			array('/verify', 'Verify', 'Look up your batch or order'),
 		);
 		$more = array(
 			array('/faq', 'FAQ', 'help'),
-			array('/track-order', 'Track order', 'truck'),
+			array('/track-order', 'Track', 'truck'),
 			array('/affiliates', 'Affiliates', 'handshake'),
 			array('/account', 'Account', 'userround'),
 		);

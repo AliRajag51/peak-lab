@@ -18,3 +18,8 @@ test("the longest name wins, and an unknown item finds nothing", () => {
   assert.equal(idOf("Semax"), null);
   assert.equal(idOf(undefined), null);
 });
+
+test("an order's hyphen matches the catalogue's dash (KLOW)", () => {
+  const klow = [{ id: "klow", name: "KLOW Blend 80mg – GHK-Cu, TB-500, BPC-157, KPV" }];
+  assert.equal(productOfItem("KLOW Blend 80mg - GHK-Cu, TB-500, BPC-157, KPV", klow)?.id, "klow");
+});

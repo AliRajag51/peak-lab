@@ -243,7 +243,7 @@ export function VerifyPage() {
         <form onSubmit={submitOrder} className="grid max-w-[820px] items-end gap-3 sm:grid-cols-[1fr_1.3fr_auto]">
           <label className="field">
             <span>Order Number</span>
-            <input name="order" required placeholder="PL-123456" autoComplete="off" />
+            <input name="order" required placeholder="12345" autoComplete="off" />
           </label>
           <label className="field">
             <span>Email Address</span>
