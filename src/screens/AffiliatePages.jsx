@@ -40,7 +40,7 @@ function Calculator() {
             key={tier.from}
             className={`flex justify-between gap-3 py-1 ${tier === current ? "font-bold" : "text-muted"}`}
           >
-            <span className="tnum">{tier.label} in referral sales</span>
+            <span className="tnum">{tier.label} in monthly sales</span>
             <span className="tnum">{tier.percent}%</span>
           </li>
         ))}
@@ -48,7 +48,7 @@ function Calculator() {
       <h2 id="calc-heading" className="mt-6 font-semibold">What could you earn?</h2>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <label htmlFor="aff-sales" className="text-[14.5px] text-muted">
-          Referral sales
+          Monthly referral sales
         </label>
         <strong className="tnum text-lg">{dollars(sales)}</strong>
       </div>
@@ -64,19 +64,19 @@ function Calculator() {
         className="calc mt-2"
       />
       <output htmlFor="aff-sales" className="aff-estimate">
-        <span>You'd earn</span>
+        <span>You'd earn each month</span>
         <strong className="tnum">{dollars(commissionFor(sales))}</strong>
       </output>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
         An illustration, not guaranteed earnings. Each rate applies to the sales within its
-        tier. Memberships are excluded.
+        tier, and tiers restart every month. Memberships are excluded.
       </p>
     </aside>
   );
 }
 
 const REASONS = [
-  [Lifetime, "15–25% commission on every sale (lifetime)", "Start at 15% and move up to 20% after $5,000 and 25% after $20,000 in referral sales. Earn on qualifying purchases made through your referral link or code for as long as the referred customer remains a customer. No cap."],
+  [Lifetime, "15–25% commission on every sale (lifetime)", "Start each month at 15%, then move up to 20% after $5,000 and 25% after $20,000 in referral sales that month. Earn on qualifying purchases made through your referral link or code for as long as the referred customer remains a customer. No cap."],
   [Wallet, "Monthly payouts", "Commissions are paid monthly. Track referrals, earnings, and payouts in your affiliate dashboard."],
   [Gift, "Give 10% off to your referrals (first order)", "Your referrals receive 10% off their first order through your link/code. Strong offer, easy to share."],
 ];
@@ -213,7 +213,7 @@ export function AffiliatesPage() {
       <Questions
         title="Frequently Asked Questions"
         items={[
-          ["How much can I earn?", "Your rate depends on your referral sales: 15% on the first $5,000, 20% from $5,000 to $20,000, and 25% above $20,000. You earn commission on every qualifying purchase made through your referral link or code for as long as the referred customer remains a customer. There's no cap on earnings. Memberships are excluded."],
+          ["How much can I earn?", "Your rate depends on your referral sales each month: 15% on the first $5,000, 20% from $5,000 to $20,000, and 25% above $20,000. Tiers restart every month. You earn commission on every qualifying purchase made through your referral link or code for as long as the referred customer remains a customer. There's no cap on earnings. Memberships are excluded."],
           ["When do I get paid?", "Commissions are paid monthly. Payout details and thresholds are in the affiliate dashboard and Terms & Conditions."],
           ["Who can join?", "Researchers, educators, labs, and content creators who can refer audiences interested in research-grade peptides are welcome to apply. Accounts are subject to approval."],
           ["What can I share?", "Use your unique referral link and/or discount code. Share via your site, email, or social. Keep all messaging compliant with our research-use-only positioning (no human consumption or therapeutic claims)."],

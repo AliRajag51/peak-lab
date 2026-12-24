@@ -20,6 +20,7 @@ export const AFFILIATE = {
 // Set the same tiers up there before this goes live (R21 in
 // docs/production-requirements.md). Each rate applies to the sales inside its
 // tier, as in AffiliatePress: a higher rate never changes earlier sales.
+// Sales are counted per month; tiers restart every month (client, 2026-12-25).
 export const COMMISSION_TIERS = [
   { from: 0, percent: 15, label: "$0\u2013$5,000" },
   { from: 5000, percent: 20, label: "$5,000\u2013$20,000" },
