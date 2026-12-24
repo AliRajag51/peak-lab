@@ -8237,11 +8237,32 @@ body.gate-off {
 .rewards-earn-row.is-link:hover {
   background: rgb(var(--blue) / 0.1);
 }
-/* The Trustindex badge (SiteScripts.jsx) sits under our header, cart, menu and age gate; Trustindex puts it above everything. */
+/* The Trustindex badge (SiteScripts.jsx) sits under our header, cart, menu and age gate; Trustindex puts it above everything.
+   Trustindex glues it to the bottom edge in small type: here it is lifted, larger and has a shadow. Transform only, as Trustindex slides "bottom" itself. */
 .ti-certificate .ti-sticky-button {
   z-index: 55 !important;
+  overflow: hidden;
+  border-radius: 8px !important;
+  box-shadow: 0 0 0 1px rgb(10 16 36 / 0.12), 0 8px 24px rgb(10 16 36 / 0.28) !important;
+  transform: translateY(calc(-14px - env(safe-area-inset-bottom))) scale(1.15);
+  transform-origin: right bottom;
 }
 /* It takes the bottom right corner, so the floating Cart button moves up above it. */
 body:has(.ti-certificate) #miniCart {
-  bottom: calc(66px + env(safe-area-inset-bottom));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .ti-certificate .ti-sticky-button {
+    transform: translateY(-24px) scale(1.35);
+  }
+  body:has(.ti-certificate) #miniCart {
+    bottom: 108px;
+  }
+}
+/* On a phone the cart page has its Checkout button down there: the badge keeps Trustindex's own size and place. */
+@media (max-width: 767px) {
+  body:has(.cart-page) .ti-certificate .ti-sticky-button {
+    transform: none;
+    border-radius: 8px 8px 0 0 !important;
+  }
 }

@@ -35,7 +35,7 @@ export default function CartPage() {
   if (!lines.length) return known ? <EmptyCart /> : <CartLoading className="wrap py-24" />;
 
   return (
-    <div className="wrap pb-16 pt-8 md:pb-24">
+    <div className="wrap cart-page pb-16 pt-8 md:pb-24">
       <h1 className="h-section mb-7">Your cart</h1>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
         <ul className="divide-y divide-ink/10 border-y border-ink/10">
