@@ -13,6 +13,9 @@ function siteRedirects() {
     destination: `/product/${by}`,
     permanent: false,
   }));
+  // Hidden 24 Dec 2026: the claims form is only a front-end preview and sends nothing to the team. The page's code
+  // stays (src/screens/ClaimsPage.jsx) for when the claims site is online; until then its address opens Contact.
+  list.push({ source: "/shipping-claims", destination: "/contact", permanent: false });
   if (wordpress) {
     for (const source of ["/wp-admin", "/wp-admin/:rest*", "/wp-login.php"]) {
       list.push({ source, destination: `${wordpress}${source}`, permanent: false });

@@ -40,7 +40,6 @@ const footerLinks = [
     links: [
       ["FAQ", "/faq"],
       ["Track order", "/track-order"],
-      ["Shipping claims", "/shipping-claims"],
       ["Shipping information", "/shipping"],
       ["Refund policy", "/refunds"],
       ["Terms and conditions", "/terms"],
