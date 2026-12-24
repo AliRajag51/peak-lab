@@ -37,7 +37,7 @@ export default function CartPage() {
   return (
     <div className="wrap cart-page pb-16 pt-8 md:pb-24">
       <h1 className="h-section mb-7">Your cart</h1>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
         <ul className="divide-y divide-ink/10 border-y border-ink/10">
           {lines.map(({ key, product, variant, shown: quantity, pending: updating, removing, total, full, tier, next }) => (
             <li key={key} aria-busy={updating || undefined} inert={removing || undefined} className={`flex gap-4 py-5 transition-opacity sm:gap-5${removing ? " opacity-50" : ""}`}>
@@ -50,7 +50,7 @@ export default function CartPage() {
               </a>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <a href={product.url} className="font-semibold leading-snug hover:text-blue-deep sm:text-lg">
                       {product.name}
                     </a>
@@ -58,7 +58,7 @@ export default function CartPage() {
                       {variant.size} · {money(variant.price)}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="shrink-0 text-right">
                     {updating ? (
                       <p className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-muted">
                         <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-blue/25 border-t-blue" />
