@@ -335,12 +335,16 @@ happen on WordPress at each login if live has a persistent object cache; worth c
   products and prices. Carts and accounts also need `NVM_BRIDGE_KEY` and `ALLOW_LIVE_SESSIONS=on`, which put real
   carts on the live store; leave those off on a preview. `TRACKING=dry` on previews (R17).
 
-## R21. Affiliate commission tiers (not changed, needs approval)
+## R21. Affiliate commission tiers (live since 25 Dec 2026)
 
 The storefront's `/affiliates` page advertises 15% on $0-$5,000, 20% on $5,000-$20,000 and 25% above $20,000
-in monthly referral sales (`COMMISSION_TIERS` in `src/data/affiliate.js`). AffiliatePress on WordPress calculates the
-actual commissions, and nothing was changed there. **Set the tiers up before deploying the page**, or affiliates
-will be promised rates they are not paid.
+in monthly referral sales (`COMMISSION_TIERS` in `src/data/affiliate.js`). Our plugin Peak Lab Affiliates 1.2.0 pays
+them: each part of the month's sales earns the rate of its own tier, and canceled or refunded orders do not count.
+
+- The rates and limits are in WordPress: WooCommerce, Affiliate Program, Settings. **The page does not follow them:**
+  change `src/data/affiliate.js` and the text in `src/screens/AffiliatePages.jsx` too.
+- Commissions made before the update, paid ones and amounts changed by hand are never touched.
+- Affiliates with their own rate, or in another group with its own rate ("Pre Migration Rate", 10%), keep that rate.
 
 - Needs AffiliatePress's "Tiered Commission Rate" add-on, "Sales Amount Based". No separate folder for it was
   found in the live plugins directory (read-only listing, 2026-12-25); check that the licence plan includes it.

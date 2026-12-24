@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Peak Lab Affiliates
- * Description: Affiliates choose their own coupon code and give their Zelle details when they sign up. The code is made the moment they are approved, goes into the approval email and shows on their dashboard, and a payout list says who to pay and how much. Works with AffiliatePress and changes none of its files or saved texts.
- * Version: 1.1.1
+ * Description: Affiliates choose their own coupon code and give their Zelle details when they sign up. The code is made the moment they are approved, goes into the approval email and shows on their dashboard, a payout list says who to pay and how much, and the commission grows with the affiliate's sales in the month. Works with AffiliatePress and changes none of its files or saved texts.
+ * Version: 1.2.0
  * Requires Plugins: woocommerce
  *
  * AffiliatePress stays the affiliate program: its form, accounts, links, commissions, payouts and emails.
@@ -10,6 +10,7 @@
  *
  * Saved with each affiliate's WordPress user: _pl_aff_code (the code asked for), _pl_aff_coupon (the coupon's id),
  * _pl_aff_zelle_name, _pl_aff_zelle_contact.
+ * Saved with each commission that follows the tiers, in AffiliatePress's commission details: pl_tier.
  *
  * Everything that may need changing is in WordPress: WooCommerce, Affiliate Program, Settings (option pla_settings).
  */
@@ -28,6 +29,12 @@ function pla_defaults() {
 		'combine'        => 'no',    // the code may be used together with other coupons
 		'memberships'    => 'no',    // the code also works on memberships
 		'signup_limit'   => 5,       // sign-ups from one connection in an hour
+		'tiers'          => 'yes',   // the commission grows with the affiliate's sales in a month
+		'tier1'          => 15,      // percent, from the first dollar of the month
+		'limit2'         => 5000,    // dollars of sales in a month
+		'tier2'          => 20,
+		'limit3'         => 20000,
+		'tier3'          => 25,
 	);
 }
 
@@ -581,6 +588,208 @@ add_action(
 	}
 );
 
+/* ------------------------------------------------------------------ commission tiers */
+
+/** The tiers as (monthly sales from, percent), or nothing when they are switched off. */
+function pla_tiers() {
+	if ( 'yes' !== pla_setting( 'tiers' ) ) {
+		return array();
+	}
+	return array(
+		array( 0, (float) pla_setting( 'tier1' ) ),
+		array( (float) pla_setting( 'limit2' ), (float) pla_setting( 'tier2' ) ),
+		array( (float) pla_setting( 'limit3' ), (float) pla_setting( 'tier3' ) ),
+	);
+}
+
+/** What a month's sales earn in all: each part at the rate of its own tier. */
+function pla_tier_earned( $tiers, $sales ) {
+	$sum = 0;
+	foreach ( $tiers as $i => $tier ) {
+		$to   = isset( $tiers[ $i + 1 ] ) ? min( $sales, $tiers[ $i + 1 ][0] ) : $sales;
+		$sum += max( 0, $to - $tier[0] ) * $tier[1] / 100;
+	}
+	return $sum;
+}
+
+/** Tiers are the standard rate: an affiliate with their own rate, or in a group with its own rate, keeps that one. */
+function pla_on_tiers( $affiliate ) {
+	global $wpdb;
+	if ( ! $affiliate || 1 === (int) ( $affiliate['ap_affiliates_enable_sale_rate'] ?? 0 ) ) {
+		return false;
+	}
+	$group = (int) ( $affiliate['ap_affiliates_group_id'] ?? 0 );
+	if ( ! $group ) {
+		return true;
+	}
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT ap_affiliates_group_default is_default, ap_affiliates_group_rate_enable own_rate FROM {$wpdb->prefix}affiliatepress_affiliates_group WHERE ap_affiliates_group_id = %d", $group ), ARRAY_A );
+	return ! $row || 1 === (int) $row['is_default'] || 1 !== (int) $row['own_rate'];
+}
+
+/** An affiliate's referral sales in a month (2026-12), without rejected ones: canceled and refunded orders are rejected. */
+function pla_month_sales( $affiliate_id, $month ) {
+	global $wpdb;
+	return (float) $wpdb->get_var( $wpdb->prepare( "SELECT ROUND(SUM(ap_commission_reference_amount), 2) FROM {$wpdb->prefix}affiliatepress_commissions WHERE ap_affiliates_id = %d AND ap_commission_status <> 3 AND ap_commission_created_date >= %s AND ap_commission_created_date < %s", $affiliate_id, $month . '-01', gmdate( 'Y-m-01', strtotime( $month . '-01 +1 month' ) ) ) );
+}
+
+/**
+ * Sets the tier commission of every order of one month, in the order they came in.
+ * Counting the whole month again keeps it right when an earlier order is canceled, or two orders arrive at once.
+ * Never changed: commissions made before the tiers, paid or already in a payout, and amounts somebody changed by hand.
+ */
+function pla_tier_recount( $affiliate_id, $month ) {
+	global $wpdb, $affiliatepress_tracking;
+	$p = $wpdb->prefix . 'affiliatepress_';
+	if ( ! $affiliate_id || ! preg_match( '/^\d{4}-\d{2}$/', $month ) || ! pla_table_exists( $p . 'commissions_meta' ) ) {
+		return;
+	}
+	$lock = 'pla_tier_' . $wpdb->prefix . $affiliate_id;
+	$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 3)', $lock ) );
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT c.ap_commission_id id, c.ap_commission_status status, ROUND(c.ap_commission_reference_amount, 2) sale, ROUND(c.ap_commission_amount, 2) amount, DATE(c.ap_commission_created_date) day,
+				(SELECT m.ap_commission_meta_value FROM {$p}commissions_meta m WHERE m.ap_commission_id = c.ap_commission_id AND m.ap_commission_meta_key = 'pl_tier' ORDER BY m.ap_commission_meta_id LIMIT 1) tier,
+				EXISTS (SELECT 1 FROM {$p}payment_commission pc WHERE pc.ap_commission_id = c.ap_commission_id) in_payout
+			FROM {$p}commissions c WHERE c.ap_affiliates_id = %d AND c.ap_commission_status <> 3 AND c.ap_commission_created_date >= %s AND c.ap_commission_created_date < %s
+			ORDER BY c.ap_commission_created_date, c.ap_commission_id",
+			$affiliate_id,
+			$month . '-01',
+			gmdate( 'Y-m-01', strtotime( $month . '-01 +1 month' ) )
+		),
+		ARRAY_A
+	); // phpcs:ignore WordPress.DB.PreparedSQL
+	$before = 0;
+	$days   = array();
+	foreach ( (array) $rows as $row ) {
+		$after = $before + max( 0, (float) $row['sale'] );
+		$tier  = $row['tier'] ? json_decode( $row['tier'], true ) : null;
+		if ( is_array( $tier ) && ! empty( $tier['tiers'] ) && 4 !== (int) $row['status'] && ! $row['in_payout'] && abs( $row['amount'] - $tier['set'] ) < 0.015 ) {
+			// In the first tier at AffiliatePress's own rate, its amount stays to the cent.
+			$first = $after <= $tier['tiers'][1][0] && abs( $tier['tiers'][0][1] - $tier['rate'] ) < 0.001;
+			$new   = $first ? (float) $tier['flat'] : round( pla_tier_earned( $tier['tiers'], $after ) - pla_tier_earned( $tier['tiers'], $before ), 2 );
+			if ( abs( $new - $row['amount'] ) > 0.004 ) {
+				$tier['set'] = $new;
+				$wpdb->update( $p . 'commissions_meta', array( 'ap_commission_meta_value' => wp_json_encode( $tier ) ), array( 'ap_commission_id' => $row['id'], 'ap_commission_meta_key' => 'pl_tier' ) );
+				$wpdb->update( $p . 'commissions', array( 'ap_commission_amount' => $new, 'ap_commission_updated_date' => current_time( 'mysql', true ) ), array( 'ap_commission_id' => $row['id'] ) );
+				$days[ $row['day'] ] = true;
+			}
+		}
+		$before = $after;
+	}
+	$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+	if ( is_object( $affiliatepress_tracking ) && method_exists( $affiliatepress_tracking, 'affiliatepress_affiliate_report_update_func' ) ) {
+		foreach ( array_keys( $days ) as $day ) { // the totals on AffiliatePress's dashboards
+			$affiliatepress_tracking->affiliatepress_affiliate_report_update_func( 'commission', array( 'ap_affiliates_id' => $affiliate_id, 'start_date' => $day ) );
+		}
+	}
+}
+
+/** Runs a tier step; a fault in it must never stop an order. */
+function pla_tier_safely( $step ) {
+	if ( ! pla_ready() ) {
+		return;
+	}
+	try {
+		$step();
+	} catch ( Throwable $e ) {
+		if ( function_exists( 'wc_get_logger' ) ) {
+			wc_get_logger()->error( 'Commission tiers: ' . $e->getMessage(), array( 'source' => 'peak-lab-affiliates' ) );
+		}
+	}
+}
+
+function pla_tier_recount_for( $column, $value ) {
+	global $wpdb;
+	$where = 'order' === $column ? "ap_commission_source = 'woocommerce' AND ap_commission_reference_id = %s" : 'ap_commission_id = %d';
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT DISTINCT ap_affiliates_id id, DATE_FORMAT(ap_commission_created_date, '%%Y-%%m') month FROM {$wpdb->prefix}affiliatepress_commissions WHERE {$where}", $value ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL
+	foreach ( (array) $rows as $row ) {
+		pla_tier_recount( (int) $row['id'], (string) $row['month'] );
+	}
+}
+
+/* Before AffiliatePress sends its email (10) and adds up its report (20), so both show the right amount. */
+add_action(
+	'affiliatepress_after_commission_created',
+	function ( $commission_id, $data = array() ) {
+		pla_tier_safely(
+			function () use ( $commission_id, $data ) {
+				global $wpdb;
+				$tiers = pla_tiers();
+				$rules = is_array( $data ) && isset( $data['commission_rules'] ) ? (array) $data['commission_rules'] : array();
+				$table = $wpdb->prefix . 'affiliatepress_commissions_meta';
+				if ( $tiers && 'woocommerce' === ( $data['ap_commission_source'] ?? '' ) && 'percentage' === ( $rules['discount_type'] ?? '' ) && pla_table_exists( $table ) && pla_on_tiers( pla_affiliate( (int) $data['ap_affiliates_id'] ) ) ) {
+					$flat = round( (float) $data['ap_commission_amount'], 2 );
+					$wpdb->insert( $table, array( 'ap_commission_id' => (int) $commission_id, 'ap_commission_meta_key' => 'pl_tier', 'ap_commission_meta_value' => wp_json_encode( array( 'tiers' => $tiers, 'rate' => (float) $rules['discount_val'], 'flat' => $flat, 'set' => $flat ) ) ) );
+				}
+				pla_tier_recount_for( 'commission', (int) $commission_id );
+			}
+		);
+	},
+	5,
+	2
+);
+add_action(
+	'affiliatepress_after_commissions_status_change',
+	function ( $commission_id ) {
+		pla_tier_safely(
+			function () use ( $commission_id ) {
+				pla_tier_recount_for( 'commission', (int) $commission_id );
+			}
+		);
+	},
+	5
+);
+add_action(
+	'affiliatepress_after_delete_commission',
+	function ( $commission_id, $data = array() ) {
+		pla_tier_safely(
+			function () use ( $data ) {
+				pla_tier_recount( (int) ( $data['ap_affiliates_id'] ?? 0 ), substr( (string) ( $data['ap_commission_created_date'] ?? '' ), 0, 7 ) );
+			}
+		);
+	},
+	20,
+	2
+);
+/* AffiliatePress rejects the commission of a canceled, failed, refunded or trashed order without telling anyone. */
+foreach ( array( 'woocommerce_order_status_changed', 'woocommerce_trash_order' ) as $pla_hook ) {
+	add_action(
+		$pla_hook,
+		function ( $order_id ) {
+			pla_tier_safely(
+				function () use ( $order_id ) {
+					pla_tier_recount_for( 'order', (string) (int) $order_id );
+				}
+			);
+		},
+		99
+	);
+}
+
+/** The rate on the affiliate's dashboard and in AffiliatePress's list: the one their next sale starts with. */
+add_filter(
+	'affiliatepress_get_current_affiliate_rate_affiliate',
+	function ( $rule, $affiliate_id = 0 ) {
+		pla_tier_safely(
+			function () use ( &$rule, $affiliate_id ) {
+				$tiers = pla_tiers();
+				if ( ! $tiers || ! $affiliate_id || 'percentage' !== ( $rule['discount_type'] ?? 'percentage' ) || ! pla_on_tiers( pla_affiliate( (int) $affiliate_id ) ) ) {
+					return;
+				}
+				$sales = pla_month_sales( (int) $affiliate_id, current_time( 'Y-m' ) );
+				$rate  = 0;
+				foreach ( $tiers as $tier ) {
+					$rate = $sales >= $tier[0] ? $tier[1] : $rate;
+				}
+				$rule = array_merge( (array) $rule, array( 'discount_value' => pla_percent( $rate ), 'discount_type' => 'percentage' ) );
+			}
+		);
+		return $rule;
+	},
+	30,
+	2
+);
+
 /* ------------------------------------------------------------------ for the shop: who to pay and how much */
 
 /**
@@ -661,7 +870,12 @@ function pla_settings_page() {
 	$row( 'Zelle details', $tick( 'zelle_required', pla_zelle_required(), 'Required on the sign-up form' ), 'Off: affiliates can add them later on their dashboard.' );
 	$row( 'Shortest code', $num( 'min_length', 3, 10, '1', 'letters or numbers' ), 'From 3 to 10. The longest is ' . PLA_MAX . '.' );
 	$row( 'Sign-up limit', $num( 'signup_limit', 1, 100, '1', 'per hour from one connection' ), 'Stops somebody from creating many accounts at once.' );
-	echo '</table><p>The commission an affiliate earns is set in AffiliatePress, Settings, Commissions.</p>';
+	echo '</table><h2>Commission tiers</h2><table class="form-table" role="presentation">';
+	$row( 'Tiers', $tick( 'tiers', 'yes' === pla_setting( 'tiers' ), 'The commission grows with an affiliate\'s sales in a month' ), 'Every month starts again at the first rate, and only the sales above a limit earn the higher rate. Canceled and refunded orders do not count. Off: AffiliatePress\'s own rate applies.' );
+	$row( 'First rate', $num( 'tier1', 1, 60, '0.5', '% from the first dollar of the month' ), 'From 1 to 60.' );
+	$row( 'Second rate', $num( 'tier2', 1, 60, '0.5', '% on monthly sales above $' ) . ' ' . $num( 'limit2', 1, 1000000, '1', '' ), 'From 1 to 60.' );
+	$row( 'Third rate', $num( 'tier3', 1, 60, '0.5', '% on monthly sales above $' ) . ' ' . $num( 'limit3', 1, 1000000, '1', '' ), 'From 1 to 60.' );
+	echo '</table><p>A change here applies to new orders. Affiliates with their own rate, or in a group other than Default with its own rate, keep that rate: change it in AffiliatePress. The rates written on the website\'s affiliate page are text and do not change with these.</p>';
 	submit_button( 'Save settings' );
 	echo '</form>';
 }
@@ -678,14 +892,17 @@ add_action(
 			wp_safe_redirect( pla_admin_url( 'settings' ) );
 			exit;
 		};
-		foreach ( array( 'discount' => array( 'The discount', 1, 50 ), 'min_length' => array( 'The shortest code', 3, 10 ), 'signup_limit' => array( 'The sign-up limit', 1, 100 ) ) as $key => $rule ) {
+		foreach ( array( 'discount' => array( 'The discount', 1, 50 ), 'min_length' => array( 'The shortest code', 3, 10 ), 'signup_limit' => array( 'The sign-up limit', 1, 100 ), 'tier1' => array( 'The first commission rate', 1, 60 ), 'tier2' => array( 'The second commission rate', 1, 60 ), 'tier3' => array( 'The third commission rate', 1, 60 ), 'limit2' => array( 'The second limit', 1, 1000000 ), 'limit3' => array( 'The third limit', 1, 1000000 ) ) as $key => $rule ) {
 			$value = pla_post( $key );
 			if ( ! is_numeric( $value ) || $value < $rule[1] || $value > $rule[2] ) {
 				$note( 'error', sprintf( 'Nothing was saved. %s must be a number from %d to %d.', $rule[0], $rule[1], $rule[2] ) );
 			}
-			$new[ $key ] = 'discount' === $key ? round( (float) $value, 2 ) : (int) $value;
+			$new[ $key ] = in_array( $key, array( 'min_length', 'signup_limit' ), true ) ? (int) $value : round( (float) $value, 2 );
 		}
-		foreach ( array( 'zelle_required', 'combine', 'memberships' ) as $key ) {
+		if ( $new['limit3'] <= $new['limit2'] ) {
+			$note( 'error', 'Nothing was saved. The sales limit of the third rate must be higher than the limit of the second rate.' );
+		}
+		foreach ( array( 'zelle_required', 'combine', 'memberships', 'tiers' ) as $key ) {
 			$new[ $key ] = 'yes' === pla_post( $key ) ? 'yes' : 'no';
 		}
 		update_option( 'pla_settings', $new );
