@@ -9,6 +9,7 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { RiInstagramLine, RiFacebookFill } from "@remixicon/react";
+import ClaimCard from "./ClaimCard";
 
 const footerLinks = [
   {
@@ -77,7 +78,7 @@ const socials = [
   },
 ];
 
-// Only administrators see this for now (owner, 24 Dec 2026). The link goes by a cookie the account page sets;
+// Only administrators see this link, and the claim button in place of the newsletter box, for now (owner, 24 Dec 2026). The link goes by a cookie the account page sets;
 // /shipping-claims itself asks WordPress again (src/app/shipping-claims/route.js).
 const STAFF_LINK = ["Shipping claims", "/shipping-claims"];
 const isStaff = () => document.cookie.split("; ").includes("pl_staff=1");
@@ -131,49 +132,53 @@ export default function Footer() {
               <span className="block text-blue">research standards?</span>
             </h2>
 
-            <div className="w-full lg:ml-auto lg:max-w-[440px]">
-              <form
-                className="flex min-w-0 items-center gap-2 rounded-2xl border border-ink/10 bg-white p-1.5 shadow-[0_4px_20px_rgb(var(--ink)/0.03)]"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  // Connect newsletter service here.
-                }}
-              >
-                <label htmlFor="footerEmail" className="sr-only">
-                  Email address
-                </label>
-
-                <Mail
-                  size={17}
-                  strokeWidth={1.7}
-                  className="ml-2 shrink-0 text-muted"
-                  aria-hidden="true"
-                />
-
-                <input
-                  id="footerEmail"
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="Enter your email address"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className="min-w-0 flex-1 bg-transparent py-2 text-xs text-ink outline-none placeholder:text-muted/70 sm:text-sm"
-                />
-
-                <button
-                  type="submit"
-                  className="btn btn-ink shrink-0 !px-4 !py-2.5"
+            {staff ? (
+              <ClaimCard />
+            ) : (
+              <div className="w-full lg:ml-auto lg:max-w-[440px]">
+                <form
+                  className="flex min-w-0 items-center gap-2 rounded-2xl border border-ink/10 bg-white p-1.5 shadow-[0_4px_20px_rgb(var(--ink)/0.03)]"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    // Connect newsletter service here.
+                  }}
                 >
-                  Subscribe
-                </button>
-              </form>
+                  <label htmlFor="footerEmail" className="sr-only">
+                    Email address
+                  </label>
 
-              <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink/75">
-                Join our newsletter for research updates and exclusive offers.
-              </p>
-            </div>
+                  <Mail
+                    size={17}
+                    strokeWidth={1.7}
+                    className="ml-2 shrink-0 text-muted"
+                    aria-hidden="true"
+                  />
+
+                  <input
+                    id="footerEmail"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="Enter your email address"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    className="min-w-0 flex-1 bg-transparent py-2 text-xs text-ink outline-none placeholder:text-muted/70 sm:text-sm"
+                  />
+
+                  <button
+                    type="submit"
+                    className="btn btn-ink shrink-0 !px-4 !py-2.5"
+                  >
+                    Subscribe
+                  </button>
+                </form>
+
+                <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink/75">
+                  Join our newsletter for research updates and exclusive offers.
+                </p>
+              </div>
+            )}
           </section>
 
           {/* Main Footer */}
