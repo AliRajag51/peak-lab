@@ -13,6 +13,7 @@ import { accountReadApi } from "./commerce";
  *  wp_auth        The WordPress session minted by the bridge. WordPress stays
  *                 the authority and re-validates it on every account read.
  *  wp_name        Readable first name for the header. Display only.
+ *  pl_staff       Readable "1" for an administrator: shows the footer link. Display only; the page checks again.
  */
 
 export const TOKEN_COOKIE = "wc_cart_token";
@@ -20,6 +21,7 @@ export const CART_OWNER_COOKIE = "wc_cart_owner";
 export const CART_REVISION_COOKIE = "wc_cart_revision";
 export const AUTH_COOKIE = "wp_auth";
 export const NAME_COOKIE = "wp_name";
+export const STAFF_COOKIE = "pl_staff";
 
 const secure = process.env.NODE_ENV === "production";
 
@@ -162,9 +164,16 @@ export function setSessionCookies(response, result) {
   return true;
 }
 
+/** Shows or hides what only administrators see. Unknown (null) changes nothing. */
+export function setStaffCookie(response, administrator) {
+  if (administrator === null) return;
+  response.cookies.set(STAFF_COOKIE, administrator ? "1" : "", administrator ? nameCookieOptions : cleared(nameCookieOptions));
+}
+
 export function clearSessionCookies(response, { clearCart = true } = {}) {
   response.cookies.set(AUTH_COOKIE, "", cleared(authCookieOptions));
   response.cookies.set(NAME_COOKIE, "", cleared(nameCookieOptions));
+  response.cookies.set(STAFF_COOKIE, "", cleared(nameCookieOptions));
   // The former account's cart token must not stay with the next visitor.
   if (clearCart) clearCartCookies(response);
 }

@@ -20,7 +20,7 @@ export function useSearch() {
 }
 
 const CHANGE = "peak:navigate";
-const SERVER_PATHS = /^\/(checkout|api)(\/|\?|#|$)/;
+const SERVER_PATHS = /^\/(checkout|api|shipping-claims)(\/|\?|#|$)/;
 
 const toHash = (hash, behavior) => {
   const target = hash && document.getElementById(hash.slice(1));
@@ -82,7 +82,7 @@ export function usePath() {
       const link = event.target.closest?.("a[href^='/']");
       if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
       // Handled by the server, never by this router: /checkout hands off to the
-      // native WooCommerce checkout, /api/* are server routes.
+      // native WooCommerce checkout, /api/* are server routes, /shipping-claims opens the claims site.
       if (SERVER_PATHS.test(link.getAttribute("href"))) return;
       event.preventDefault();
       follow(link.getAttribute("href"));

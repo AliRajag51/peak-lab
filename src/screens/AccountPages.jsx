@@ -60,6 +60,7 @@ async function api(action, body) {
         }
   ).catch(() => null);
   const data = res ? await res.json().catch(() => ({})) : {};
+  window.dispatchEvent(new Event("peak:account")); // the footer shows or hides its administrators' link
   return { ok: !!res?.ok, ...data, error: res ? data.error : "Something went wrong. Please try again." };
 }
 

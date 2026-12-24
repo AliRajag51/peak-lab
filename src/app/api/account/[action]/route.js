@@ -11,7 +11,9 @@ import {
   isSessionUser,
   rebindCartOwner,
   setSessionCookies,
+  setStaffCookie,
 } from "@/lib/wp/session";
+import { isAdministrator } from "@/lib/wp/staff";
 import { getReferral, getRewards } from "@/lib/rewards/source";
 import { mediaUrl } from "@/lib/catalog/map";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
@@ -184,12 +186,13 @@ async function readMe() {
   }
   if (!isSessionUser(me?.user)) return json({ user: null, orders: [], addresses: null, mode });
 
-  const [orders, addresses] = await Promise.all([
+  const [orders, addresses, administrator] = await Promise.all([
     accountReadApi("/me/orders", { auth, limit: 20, page: 1 }).catch(() => null),
     accountReadApi("/me/addresses", { auth }).catch(() => null),
+    isAdministrator(auth),
   ]);
 
-  return json({
+  const res = json({
     mode,
     user: { ...me.user, phone: addresses?.billing?.phone || "" },
     orders: Array.isArray(orders?.orders) ? orders.orders.map(mapOrder) : [],
@@ -205,6 +208,8 @@ async function readMe() {
         }
       : null,
   });
+  setStaffCookie(res, administrator);
+  return res;
 }
 
 export async function GET(request, { params }) {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Mail,
   Phone,
@@ -77,8 +77,20 @@ const socials = [
   },
 ];
 
+// Only administrators see this for now (owner, 24 Dec 2026). The link goes by a cookie the account page sets;
+// /shipping-claims itself asks WordPress again (src/app/shipping-claims/route.js).
+const STAFF_LINK = ["Shipping claims", "/shipping-claims"];
+const isStaff = () => document.cookie.split("; ").includes("pl_staff=1");
+
 export default function Footer() {
   const [email, setEmail] = useState("");
+  const [staff, setStaff] = useState(false);
+  useEffect(() => {
+    const look = () => setStaff(isStaff());
+    look();
+    window.addEventListener("peak:account", look);
+    return () => window.removeEventListener("peak:account", look);
+  }, []);
 
   return (
     <footer className="bg-white px-3 pt-12 pb-3 sm:px-5 sm:pb-5">
@@ -268,6 +280,17 @@ export default function Footer() {
                       </a>
                     </li>
                   ))}
+                  {staff && title === "Support" && (
+                    <li>
+                      <a
+                        href={STAFF_LINK[1]}
+                        className="inline-block text-[15px] font-medium text-ink/90 transition-all duration-200 hover:translate-x-1 hover:text-blue"
+                      >
+                        {STAFF_LINK[0]}
+                      </a>{" "}
+                      <span className="whitespace-nowrap text-[12px] font-semibold text-muted">Admin only</span>
+                    </li>
+                  )}
                 </ul>
               </nav>
             ))}

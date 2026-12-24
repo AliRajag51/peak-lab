@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Headless Companion
  * Description: Read-only REST routes the headless storefront needs for COA batches and Rewards balances.
- * Version:     1.2.1
+ * Version:     1.2.2
  * Requires PHP: 8.0
  *
  * ---------------------------------------------------------------------------
@@ -33,6 +33,7 @@
  *  POST /me/membership/cancel { auth, id } -> the same answer, after the
  *                            plugin's own cancel_membership() (the same as the
  *                            Cancel button in My Account > Manage Membership)
+ *  POST /me/staff      { auth } -> { administrator }   (for what only administrators see on the storefront)
  *
  * Member prices in the storefront cart (R13): the theme gives a signed-in member
  * 20% off through plp_is_active_member(), which reads the logged-in user. The
@@ -211,12 +212,28 @@ add_action('rest_api_init', static function () {
         'permission_callback' => $permission,
     ));
 
+    register_rest_route('peaklab/v1', '/me/staff', array(
+        'methods'             => 'POST',
+        'callback'            => 'plhc_rest_my_staff',
+        'permission_callback' => $permission,
+    ));
+
     register_rest_route('peaklab/v1', '/referral-visit', array(
         'methods'             => 'POST',
         'callback'            => 'plhc_rest_referral_visit',
         'permission_callback' => $permission,
     ));
 });
+
+/** Whether the signed-in person is an administrator. Nothing else about their account is given out. */
+function plhc_rest_my_staff(WP_REST_Request $request)
+{
+    $user_id = NVM_Headless_Bridge::affiliate_user($request);
+    if (is_wp_error($user_id)) {
+        return $user_id;
+    }
+    return array('administrator' => user_can((int) $user_id, 'manage_options'));
+}
 
 /**
  * The signed-in customer's "Refer & Earn" tab, as the Peak Lab Credit plugin builds it

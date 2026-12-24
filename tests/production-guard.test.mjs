@@ -95,6 +95,7 @@ test("companion membership routes: only with ALLOW_LIVE_SESSIONS=on and COMPANIO
       blocked(() => call("anything-else"));
       call("me/rewards"); // Rewards balance in the account
       call("me/referral"); // Refer & Earn in the account
+      call("me/staff"); // the administrators' footer link
       blocked(() => assertAllowed(url("me/membership"), { kind: "companion", method: "GET", credentials: true }));
     } finally {
       delete process.env.COMPANION_INSTALLED;
