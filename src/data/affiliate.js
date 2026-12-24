@@ -15,5 +15,22 @@ export const AFFILIATE = {
   terms: "/affiliate-terms",
 };
 
-// The commission rate the programme page advertises (client copy).
-export const COMMISSION = 0.15;
+// Commission tiers the programme page advertises (client request, 2026-12-25).
+// ADVERTISED ONLY: AffiliatePress on WordPress calculates what affiliates are paid.
+// Set the same tiers up there before this goes live (R21 in
+// docs/production-requirements.md). Each rate applies to the sales inside its
+// tier, as in AffiliatePress: a higher rate never changes earlier sales.
+export const COMMISSION_TIERS = [
+  { from: 0, percent: 15, label: "$0\u2013$5,000" },
+  { from: 5000, percent: 20, label: "$5,000\u2013$20,000" },
+  { from: 20000, percent: 25, label: "$20,000+" },
+];
+
+export const commissionTier = (sales) =>
+  COMMISSION_TIERS.findLast((tier) => sales >= tier.from) || COMMISSION_TIERS[0];
+
+export const commissionFor = (sales) =>
+  COMMISSION_TIERS.reduce((total, { from, percent }, index) => {
+    const upTo = COMMISSION_TIERS[index + 1]?.from ?? Infinity;
+    return total + (Math.max(0, Math.min(sales, upTo) - from) * percent) / 100;
+  }, 0);

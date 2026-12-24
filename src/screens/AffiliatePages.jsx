@@ -12,7 +12,7 @@ import {
   UserRoundPlus,
   Wallet,
 } from "lucide-react";
-import { AFFILIATE, COMMISSION } from "../data/affiliate";
+import { AFFILIATE, COMMISSION_TIERS, commissionFor, commissionTier } from "../data/affiliate";
 import { EMAIL, Questions, Ridges } from "../components/PageKit";
 import { Field } from "./AccountPages";
 import { Quotes } from "./CompanyPages";
@@ -23,18 +23,32 @@ const dollars = (value) =>
 
 /* ---- the program page ---- */
 
+const MAX_SALES = 30000;
+
 function Calculator() {
   const [sales, setSales] = useState(2500);
+  const current = commissionTier(sales);
   return (
     <aside className="aff-calc" aria-labelledby="calc-heading">
-      <p className="flex items-baseline gap-3">
-        <strong className="aff-rate">15%</strong>
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+        <strong className="aff-rate whitespace-nowrap">15–25%</strong>
         <span className="leading-snug text-muted">lifetime commission on qualifying sales</span>
       </p>
+      <ul className="mt-5 text-[14.5px]" aria-label="Commission tiers">
+        {COMMISSION_TIERS.map((tier) => (
+          <li
+            key={tier.from}
+            className={`flex justify-between gap-3 py-1 ${tier === current ? "font-bold" : "text-muted"}`}
+          >
+            <span className="tnum">{tier.label} in referral sales</span>
+            <span className="tnum">{tier.percent}%</span>
+          </li>
+        ))}
+      </ul>
       <h2 id="calc-heading" className="mt-6 font-semibold">What could you earn?</h2>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <label htmlFor="aff-sales" className="text-[14.5px] text-muted">
-          Monthly referral sales
+          Referral sales
         </label>
         <strong className="tnum text-lg">{dollars(sales)}</strong>
       </div>
@@ -42,26 +56,27 @@ function Calculator() {
         id="aff-sales"
         type="range"
         min="0"
-        max="10000"
+        max={MAX_SALES}
         step="100"
         value={sales}
         onChange={(event) => setSales(Number(event.target.value))}
-        style={{ "--fill": `${sales / 100}%` }}
+        style={{ "--fill": `${(sales / MAX_SALES) * 100}%` }}
         className="calc mt-2"
       />
       <output htmlFor="aff-sales" className="aff-estimate">
-        <span>You'd earn each month</span>
-        <strong className="tnum">{dollars(sales * COMMISSION)}</strong>
+        <span>You'd earn</span>
+        <strong className="tnum">{dollars(commissionFor(sales))}</strong>
       </output>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
-        An illustration, not guaranteed earnings. Memberships are excluded.
+        An illustration, not guaranteed earnings. Each rate applies to the sales within its
+        tier. Memberships are excluded.
       </p>
     </aside>
   );
 }
 
 const REASONS = [
-  [Lifetime, "15% commission on every sale (lifetime)", "Earn 15% on qualifying purchases made through your referral link or code for as long as the referred customer remains a customer. No cap."],
+  [Lifetime, "15–25% commission on every sale (lifetime)", "Start at 15% and move up to 20% after $5,000 and 25% after $20,000 in referral sales. Earn on qualifying purchases made through your referral link or code for as long as the referred customer remains a customer. No cap."],
   [Wallet, "Monthly payouts", "Commissions are paid monthly. Track referrals, earnings, and payouts in your affiliate dashboard."],
   [Gift, "Give 10% off to your referrals (first order)", "Your referrals receive 10% off their first order through your link/code. Strong offer, easy to share."],
 ];
@@ -69,7 +84,7 @@ const REASONS = [
 const STEPS = [
   [UserRoundPlus, "Apply", "Register for free and get approved to start earning.", "Apply now", AFFILIATE.register],
   [Link2, "Get your link & code", "After you join, copy your unique referral link and discount code.", "Affiliate login", AFFILIATE.login],
-  [LayoutDashboard, "Share & get paid", "Send traffic to Peak Lab. Your referrals receive 10% off their first order, and you earn 15% lifetime commission on qualifying sales with monthly payouts.", "Open dashboard", AFFILIATE.area],
+  [LayoutDashboard, "Share & get paid", "Send traffic to Peak Lab. Your referrals receive 10% off their first order, and you earn 15–25% lifetime commission on qualifying sales with monthly payouts.", "Open dashboard", AFFILIATE.area],
 ];
 
 export function AffiliatesPage() {
@@ -79,10 +94,10 @@ export function AffiliatesPage() {
         <Ridges />
         <div className="wrap">
           <div>
-            <h1>Earn 15% on Every Sale — Join the Peak Lab Affiliate Program</h1>
+            <h1>Earn 15–25% on Every Sale — Join the Peak Lab Affiliate Program</h1>
             <p className="page-head-text">
               Share Peak Lab with researchers and labs. Your referrals get 10% off their
-              first order through your link/code. You earn a 15% commission for life on
+              first order through your link/code. You earn a 15–25% commission for life on
               qualifying sales, with monthly payouts. Free to join.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -106,7 +121,7 @@ export function AffiliatesPage() {
         <div className="max-w-[640px]">
           <h2 id="why-heading" className="h-section">Why Partner With Peak Lab</h2>
           <p className="mt-3 text-[16.5px] leading-relaxed text-muted">
-            Built for researchers who share. Refer with confidence—earn 15% lifetime
+            Built for researchers who share. Refer with confidence—earn 15–25% lifetime
             commission and get paid monthly.
           </p>
         </div>
@@ -198,11 +213,11 @@ export function AffiliatesPage() {
       <Questions
         title="Frequently Asked Questions"
         items={[
-          ["How much can I earn?", "You earn 15% commission on every qualifying purchase made through your referral link or code for as long as the referred customer remains a customer. There's no cap on earnings. Memberships are excluded."],
+          ["How much can I earn?", "Your rate depends on your referral sales: 15% on the first $5,000, 20% from $5,000 to $20,000, and 25% above $20,000. You earn commission on every qualifying purchase made through your referral link or code for as long as the referred customer remains a customer. There's no cap on earnings. Memberships are excluded."],
           ["When do I get paid?", "Commissions are paid monthly. Payout details and thresholds are in the affiliate dashboard and Terms & Conditions."],
           ["Who can join?", "Researchers, educators, labs, and content creators who can refer audiences interested in research-grade peptides are welcome to apply. Accounts are subject to approval."],
           ["What can I share?", "Use your unique referral link and/or discount code. Share via your site, email, or social. Keep all messaging compliant with our research-use-only positioning (no human consumption or therapeutic claims)."],
-          ["How long does commission last?", "15% commission lasts for life on qualifying purchases from your referred customers. Terms apply and memberships are excluded."],
+          ["How long does commission last?", "Commission lasts for life on qualifying purchases from your referred customers. Terms apply and memberships are excluded."],
           ["Can I promote on social media?", "Yes. We encourage you to share through your link/code and keep your messaging compliant with our research-use-only positioning. Avoid any claims intended for human consumption or therapeutic outcomes."],
         ]}
       />
@@ -212,7 +227,7 @@ export function AffiliatesPage() {
           <Ridges />
           <h2 id="start-heading">Start Earning Today</h2>
           <p>
-            Join free. Share your link. Earn 15% lifetime commission on qualifying sales
+            Join free. Share your link. Earn 15–25% lifetime commission on qualifying sales
             with monthly payouts.
           </p>
           <div className="flex flex-wrap gap-3">

@@ -334,3 +334,19 @@ happen on WordPress at each login if live has a persistent object cache; worth c
 - **To connect that Vercel project** (owner's account): `WOOCOMMERCE_URL=https://peaklabpeptides.com` shows live
   products and prices. Carts and accounts also need `NVM_BRIDGE_KEY` and `ALLOW_LIVE_SESSIONS=on`, which put real
   carts on the live store; leave those off on a preview. `TRACKING=dry` on previews (R17).
+
+## R21. Affiliate commission tiers (not changed, needs approval)
+
+The storefront's `/affiliates` page advertises 15% on $0-$5,000, 20% on $5,000-$20,000 and 25% above $20,000
+in referral sales (`COMMISSION_TIERS` in `src/data/affiliate.js`). AffiliatePress on WordPress calculates the
+actual commissions, and nothing was changed there. **Set the tiers up before deploying the page**, or affiliates
+will be promised rates they are not paid.
+
+- Needs AffiliatePress's "Tiered Commission Rate" add-on, "Sales Amount Based". No separate folder for it was
+  found in the live plugins directory (read-only listing, 2026-12-25); check that the licence plan includes it.
+- Higher rates apply only to referrals after a threshold is passed; earlier ones keep their rate. The page's
+  calculator splits sales the same way (an order that crosses a threshold may be paid slightly differently).
+- Owner to decide: does progress run for life (add-on default) or restart monthly ("Monthly Reset Tiered Rate")?
+  The page does not name a period until this is confirmed.
+- Per-affiliate or group rates already set may take priority: check them. Test on a staging copy first.
+- The WordPress site's own affiliate page, if it still says 15%, needs the same wording.
