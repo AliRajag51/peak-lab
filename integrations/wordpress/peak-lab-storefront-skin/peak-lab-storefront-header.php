@@ -677,7 +677,7 @@ body.pl-aff .ap-front-toast-notification.--ap-success p{color:#0a1024!important}
 /* the affiliate panel: cards like the storefront's account area */
 body.pl-aff .ap-welcome-container,body.pl-aff .ap-affiliate-panel-container,body.pl-aff .ap-affiliate-panel-sidebar{border-color:rgba(10,16,36,.1)!important;border-radius:18px!important}
 body.pl-aff .ap-box-card,body.pl-aff .ap-chart-data-card{border:1px solid rgba(10,16,36,.08)!important;border-radius:18px!important;background:#f5f7fb!important;box-shadow:none!important}
-body.pl-aff .ap-affiliate-menu-item-active,body.pl-aff .ap-affiliate-menu-item-active *{color:#005cc2!important}
+body.pl-aff .ap-affiliate-panel-sidebar .ap-affiliate-menu-item-active,body.pl-aff .ap-affiliate-panel-sidebar .ap-affiliate-menu-item-active *{color:#fff!important}
 body.pl-aff .ap-affiliate-panel .el-input__wrapper,body.pl-aff .ap-affiliate-panel .el-range-editor{border-radius:12px!important}
 body.pl-aff .ap-affiliate-panel .el-table th.el-table__cell{color:#545c72!important;font-weight:600!important}
 @media (min-width:640px){
