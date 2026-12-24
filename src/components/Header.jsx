@@ -10,6 +10,7 @@ const navigation = [
   { label: "Verify", href: "/verify" },
   { label: "Track", href: "/track-order" },
   { label: "Membership", href: "/membership" },
+  { label: "Affiliates", href: "/affiliates" },
   { label: "FAQ", href: "/faq" },
 ];
 
