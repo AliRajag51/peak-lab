@@ -29,7 +29,7 @@ export const shippingFor = (goods) =>
   goods >= (REWARDS.find((reward) => reward.key === "next-day")?.at ?? Infinity)
     ? "Free next business day"
     : goods >= FREE_SHIPPING
-      ? "Free 2-Day"
+      ? "Free 2-Day Air"
       : null;
 
 // How far along the meter is. Each step takes an equal share of the track,

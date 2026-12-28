@@ -98,7 +98,7 @@ export default function OrderSummary({
         <div className="flex justify-between gap-4 text-muted">
           <dt>Shipping</dt>
           <dd className={shipping ? "font-semibold text-blue-deep" : undefined}>
-            {shipping || "Not included yet"}
+            {shipping || "Calculated at checkout"}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-3">

@@ -29,6 +29,6 @@ test("order rewards at $200, $450 and $800", () => {
   const plugin = readFileSync(new URL("../integrations/wordpress/peak-lab-deals.php", import.meta.url), "utf8");
   assert.equal(Number(plugin.match(/GIFT_MIN\s*=\s*([\d.]+)/)[1]), REWARDS.find((r) => r.key === "bac").at);
   assert.equal(shippingFor(199.99), null);
-  assert.equal(shippingFor(200), "Free 2-Day");
+  assert.equal(shippingFor(200), "Free 2-Day Air");
   assert.equal(shippingFor(800), "Free next business day");
 });
