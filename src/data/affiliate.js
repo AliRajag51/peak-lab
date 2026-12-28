@@ -27,6 +27,11 @@ export const COMMISSION_TIERS = [
   { from: 20000, percent: 25, label: "$20,000+" },
 ];
 
+// The page says "Instant approval" (client request, 2026-12-29). True only while WordPress has
+// WooCommerce > Affiliate Program > Settings > "Approve new affiliates automatically" ticked.
+// Set this to false if it is not: every mention on the page then goes.
+export const INSTANT_APPROVAL = true;
+
 export const commissionTier = (sales) =>
   COMMISSION_TIERS.findLast((tier) => sales >= tier.from) || COMMISSION_TIERS[0];
 
