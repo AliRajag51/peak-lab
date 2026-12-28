@@ -531,8 +531,8 @@ body.nvm-skin{background:#fff!important;color:#0a1024;font-family:Inter,system-u
 .nvm-skin form.checkout label.checkbox .label,.nvm-skin form.checkout label.checkbox .optional{font-size:14px!important;color:#545c72}
 .nvm-skin form.checkout label.checkbox .optional{display:inline!important;position:static!important;top:auto!important;margin-left:4px;vertical-align:baseline!important;line-height:inherit!important;font-weight:400}
 .nvm-skin form.checkout #omnisend_newsletter_checkbox_field{margin-top:10px!important}
-/* the address search box (Google Places) drawn like the other fields */
-.nvm-skin .fmeaacoc-place-autocomplete{display:block;min-height:48px;border:1px solid rgba(10,16,36,.2);border-radius:12px;overflow:hidden;background:#fff;color-scheme:light}
+/* the address search box (Google Places) drawn like the other fields; never overflow:hidden, it hides the suggestions */
+.nvm-skin .fmeaacoc-place-autocomplete{display:block;min-height:48px;border:1px solid rgba(10,16,36,.2);border-radius:12px;overflow:visible;background:#fff;color-scheme:light}
 .nvm-skin #payment .place-order label.checkbox,.nvm-skin #payment .place-order .woocommerce-form__label-for-checkbox{display:block!important;position:relative;padding-left:30px!important;font-size:14px!important;line-height:1.5;color:#545c72!important;font-weight:400!important}
 .nvm-skin #payment .place-order input[type=checkbox]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:#005cc2}
 .nvm-skin #place_order{display:flex;align-items:center;justify-content:center;width:100%!important;height:52px!important;min-height:52px;margin:12px 0 0!important;float:none!important;border:1px solid #00a3df!important;border-radius:999px!important;background:linear-gradient(135deg,#00b5ed,#0095ce)!important;box-shadow:none;color:#fff!important;font-family:Inter,system-ui,sans-serif!important;font-size:15px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;transition:box-shadow .3s,background .3s}
