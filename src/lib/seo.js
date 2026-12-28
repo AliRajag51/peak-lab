@@ -1,5 +1,7 @@
 import "server-only";
 import { certificateAt } from "@/data/certificates";
+import { COMPARE_QUESTIONS } from "@/data/compare";
+import { dealQuestions } from "@/data/deals";
 
 /*
  * Server-side page metadata and structured data for the storefront.
@@ -14,6 +16,8 @@ export const SITE_NAME = "Peak Lab Peptides";
 export const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const STATIC = {
+  deals: ["Deals", "Every current Peak Lab Peptides offer on one page: sale prices, promo codes, volume pricing, free shipping levels, membership and rewards."],
+  compare: ["Compare Research Peptides", "Compare research peptides side by side: lot purity, molecular weight, vial size, storage, price per mg and the Certificate of Analysis for each lot."],
   shop: ["Shop Research Peptides", "Third-party tested research peptides, blends and atomizers from Peak Lab Peptides. For research use only."],
   coa: ["Certificates of Analysis", "Every Peak Lab batch tested by an independent third-party laboratory. Certificates published as issued."],
   verify: ["Verify Your Batch", "Enter your batch number or order details to view the certificate of analysis for your vial."],
@@ -113,9 +117,28 @@ export function metadataFor(slug, catalog) {
   return { title: `Page not found | ${SITE_NAME}`, robots: { index: false } };
 }
 
-/** schema.org Product + BreadcrumbList for a product path, or null. */
+// A page with its own questions: BreadcrumbList and FAQPage, word for word what the page shows.
+const pageWithQuestions = (page, questions) => [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: STATIC[page][0], item: `${SITE_URL}/${page}` },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+  },
+];
+
+/** schema.org data for a path: products, and the Deals and Compare pages. Otherwise null. */
 export function structuredDataFor(slug, catalog) {
   const [page, id] = parts(slug);
+  if (page === "deals" && !id) return pageWithQuestions(page, dealQuestions(Date.now()));
+  if (page === "compare" && !id) return pageWithQuestions(page, COMPARE_QUESTIONS);
   if (page !== "product" || !id) return null;
   const product = findProduct(catalog, id);
   if (!product) return null;

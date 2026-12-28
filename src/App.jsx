@@ -19,6 +19,8 @@ import PolicyPage, { POLICIES } from "./screens/PolicyPage";
 import FaqPage from "./screens/FaqPage";
 import ClaimsPage from "./screens/ClaimsPage";
 import WelcomePage from "./screens/WelcomePage";
+import DealsPage from "./screens/DealsPage";
+import ComparePage from "./screens/ComparePage";
 import SiteScripts from "./components/SiteScripts";
 import { BlogIndex, BlogPost, PostOrNotFound } from "./screens/BlogPages";
 import {
@@ -103,6 +105,8 @@ function Home() {
 }
 
 const PAGES = {
+  deals: ["Deals", DealsPage],
+  compare: ["Compare Research Peptides", ComparePage],
   coa: ["Certificates of analysis", CoaPage],
   verify: ["Verify your batch", VerifyPage],
   about: ["About us", AboutPage],

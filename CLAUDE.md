@@ -533,6 +533,7 @@ Visual checks: headless Chrome at `C:/Program Files/Google/Chrome/Application/ch
   tested (waiting for the owner's email). Production traffic: public GETs + one guest cart session
   (emptied); Novamira read-only: wpcode/list-snippets (0 active), 3 list-directory. Nothing written to
   WordPress. `npm test` 49/49, build OK without env vars.
+- 2026-12-29 — `/deals` and `/compare` built from the client's design files (branch `deals-compare`, not pushed): `src/screens/DealsPage.jsx`, `ComparePage.jsx`, `src/data/deals.js`, `compare.js`, `src/styles/`. Prices, stock and lots are live; chemical identity (CAS, formula, weight) is the client's own list. WINTER20's end is `PROMO.ends` in `src/data/promos.js`: the Deals page drops the code by itself, the announcement bar does not. "Follow for 5% off" is not built.
 
 ## 13. Known issues / open questions / remaining tasks
 

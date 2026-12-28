@@ -5,7 +5,7 @@ import { getPosts } from "@/lib/wp/posts";
 
 /* Public storefront pages, products (WooCommerce catalogue) and COA records. */
 const PAGES = [
-  "", "shop", "coa", "verify", "about", "peak-lab-standard", "contact", "wholesale", "affiliates",
+  "", "shop", "deals", "compare", "coa", "verify", "about", "peak-lab-standard", "contact", "wholesale", "affiliates",
   "membership", "rewards", "reviews", "faq", "track-order", "terms", "privacy", "disclaimer", "refunds",
   "shipping", "guarantee", "quality", "blog",
 ];
