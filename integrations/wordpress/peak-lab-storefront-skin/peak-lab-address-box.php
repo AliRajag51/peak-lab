@@ -51,7 +51,16 @@ add_action(
 			// a picked suggestion: the plugin fills every field itself
 			document.addEventListener('gmp-select', function (e) {
 				var el = box(e);
-				if (el) { used.set(el, 'picked'); }
+				if (!el) { return; }
+				used.set(el, 'picked');
+				if (!window.jQuery) { return; }
+				// it fills them silently, then refreshes the order: take away the errors those fields had
+				window.jQuery(document.body).off('.plbox').one('update_checkout.plbox updated_checkout.plbox', function () {
+					setTimeout(function () {
+						window.jQuery(el).closest('form').find('.address-field.woocommerce-invalid').find('input, select')
+							.filter(function () { return this.value; }).trigger('validate');
+					}, 0);
+				});
 			}, true);
 			// the last word before the order is sent
 			document.addEventListener('click', function (e) {
