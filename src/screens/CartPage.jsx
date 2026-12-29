@@ -7,6 +7,7 @@ import OrderSummary from "../components/OrderSummary";
 import PromoCode from "../components/PromoCode";
 import CartLoading from "../components/CartLoading";
 import { trackViewCart } from "../lib/tracking";
+import { ChosenGifts, GiftStrip } from "../components/GiftTiers";
 import { CheckoutButton, Stepper } from "../components/ProductBits";
 
 export function EmptyCart() {
@@ -38,6 +39,8 @@ export default function CartPage() {
     <div className="wrap cart-page pb-16 pt-8 md:pb-24">
       <h1 className="h-section mb-7">Your cart</h1>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+        <div>
+        <GiftStrip className="mb-5" />
         <ul className="divide-y divide-ink/10 border-y border-ink/10">
           {lines.map(({ key, product, variant, shown: quantity, pending: updating, removing, total, full, tier, next }) => (
             <li key={key} aria-busy={updating || undefined} inert={removing || undefined} className={`flex gap-4 py-5 transition-opacity sm:gap-5${removing ? " opacity-50" : ""}`}>
@@ -110,6 +113,7 @@ export default function CartPage() {
               </div>
             </li>
           ))}
+          <ChosenGifts page />
           {gift && (
             <li className="flex items-center gap-4 py-5 sm:gap-5">
               <img src={gift.image} alt="" className="size-24 shrink-0 rounded-2xl bg-soft object-cover sm:size-28" />
@@ -121,6 +125,7 @@ export default function CartPage() {
             </li>
           )}
         </ul>
+        </div>
         <OrderSummary lines={lines} subtotal={subtotal} saved={saved} goods={goods} memberSaved={memberSaved} codes={codes}>
           <PromoCode className="mt-5" />
           <CheckoutButton className="btn btn-ink mt-4 min-h-[48px] w-full" />

@@ -14,7 +14,7 @@ const Context = createContext(null);
 
 const QUANTITY_PAUSE_MS = 400;
 
-const EMPTY = { items: [], itemCount: 0, subtotal: 0, discount: 0, shipping: null, tax: 0, total: 0, fees: [], coupons: [], needsShipping: true, currency: 'USD' };
+const EMPTY = { items: [], itemCount: 0, subtotal: 0, discount: 0, shipping: null, tax: 0, total: 0, fees: [], coupons: [], giftTiers: null, chosenGifts: [], needsShipping: true, currency: 'USD' };
 
 async function cartRequest(body) {
   const res = await fetch('/api/cart', body
@@ -44,6 +44,8 @@ export function SiteProvider({ children }) {
   const markAdding = useCallback((ids) => { addingRef.current = ids; setAdding(ids); }, []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The free gifts window: "cart", or "checkout" when Checkout was pressed with gifts still to choose.
+  const [giftsFor, setGiftsFor] = useState(null);
   const [quickView, setQuickView] = useState(null);
   const [toast, setToast] = useState(null);
   // Only the browser knows whether this visitor passed the age gate, so the server's page has it open. It is
@@ -248,6 +250,7 @@ export function SiteProvider({ children }) {
   const remove = useCallback((key) => setQuantity(key, 0), [setQuantity]);
   const clearCart = useCallback(() => send({ action: 'clear' }), [send]);
   const applyCoupon = useCallback((code) => send({ action: 'apply-coupon', code }), [send]);
+  const chooseGifts = useCallback((level, ids) => send({ action: 'gifts', level, ids }), [send]);
   const removeCoupon = useCallback((code) => send({ action: 'remove-coupon', code }), [send]);
 
   const count = cart.itemCount + incoming.reduce((sum, item) => sum + item.quantity, 0);
@@ -263,9 +266,9 @@ export function SiteProvider({ children }) {
 
   const value = useMemo(() => ({
     cart, count, ready, known, pending: pending > 0, adding, incoming, settling, failures, busyKeys, edits, cartError, refresh,
-    add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
+    add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, chooseGifts, giftsFor, setGiftsFor,
     drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, gateKnown, setGateOpen,
-  }), [cart, count, ready, known, pending, adding, incoming, settling, failures, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen, gateKnown]);
+  }), [cart, count, ready, known, pending, adding, incoming, settling, failures, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, chooseGifts, giftsFor, drawerOpen, menuOpen, quickView, toast, gateOpen, gateKnown]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

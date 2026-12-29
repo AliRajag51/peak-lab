@@ -47,6 +47,7 @@ import FinalCta from "./components/FinalCta";
 import Footer from "./components/Footer";
 import MiniCart from "./components/MiniCart";
 import CartDrawer from "./components/CartDrawer";
+import { GiftDialog } from "./components/GiftTiers";
 import MobileMenu from "./components/MobileMenu";
 import QuickView from "./components/QuickView";
 import Toast from "./components/Toast";
@@ -186,6 +187,7 @@ export default function App() {
       <Footer />
       {!/^\/(cart|checkout)/.test(path) && <MiniCart />}
       <CartDrawer />
+      <GiftDialog />
       <MobileMenu />
       <QuickView />
       <Toast />

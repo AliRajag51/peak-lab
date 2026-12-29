@@ -211,6 +211,14 @@ export async function POST(request) {
       }
     }
 
+    if (action === "gifts") {
+      // The gifts wanted at one level, all of them (the Gift Tiers plugin checks what the order has earned).
+      if (!token) return refusal("Your cart has expired.", 409, null, auth, empty());
+      const ids = Array.isArray(payload.ids) ? payload.ids.map(Number).filter(Number.isSafeInteger).slice(0, 20) : [];
+      const data = { level: Math.floor(Number(payload.level)) || 0, ids };
+      return await answer(await cartApi("/cart/extensions", { method: "POST", body: { namespace: "gift-tiers", data }, token }), held);
+    }
+
     if (action === "apply-coupon" || action === "remove-coupon") {
       const code = String(payload.code || "").trim().slice(0, 60);
       if (!code) return NextResponse.json({ error: "Enter a code." }, { status: 400 });

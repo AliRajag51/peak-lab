@@ -11,6 +11,7 @@ import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
 import { BusyLabel } from "./Busy";
+import { ChosenGifts, GiftStrip } from "./GiftTiers";
 
 /* Offers the 3-Month Membership with what it would save on this cart. The 20% is not given on bulk lines,
    so only lines without a bulk deal count. */
@@ -229,6 +230,7 @@ export default function CartDrawer() {
         >
           {lines.length || arrivals ? (
             <>
+            <GiftStrip className="mb-3" />
             <ul className="space-y-3">
               {lines.map(
                 ({ key, quantity, shown, pending: updating, removing, product, variant, total, full, tier, next }) => (
@@ -355,6 +357,7 @@ export default function CartDrawer() {
                 )
               )}
               {arriving.map((item) => <ArrivingLine key={`arriving-${item.id}`} {...item} />)}
+              <ChosenGifts />
               {gift && (
                 <li className="flex items-center gap-3 rounded-2xl border border-dashed border-blue/30 bg-blue/[0.04] p-2.5">
                   <span className="relative size-[64px] shrink-0 overflow-hidden rounded-xl bg-[#E2E3EE]">

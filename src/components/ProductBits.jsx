@@ -4,6 +4,7 @@ import { money, checkoutAvailable } from "../data/products";
 import { TIERS, VOLUME_TIERS, lineTotal, savePercent, tierFor } from "../data/pricing";
 import { BusyLabel, useLeaving } from "./Busy";
 import { useSite } from "../SiteContext";
+import { giftState } from "../lib/gift-tiers";
 
 export function SaleBadge({ variant, className = "" }) {
   const percent = savePercent(variant);
@@ -110,15 +111,21 @@ export function CheckoutButton({ className }) {
   const [leaving, setLeaving] = useLeaving();
   // Pressed while the cart is still being saved: checkout opens by itself once WooCommerce has everything. If
   // something was refused, the shopper stays and reads why.
-  const { settling, failures } = useSite();
+  const { settling, failures, cart, setGiftsFor } = useSite();
+  // Gifts the order has earned and nobody chose: ask first (GiftTiers.jsx goes on to checkout from there).
+  const giftsOpen = (giftState(cart.giftTiers)?.open || 0) > 0;
   const waiting = useRef(null);
   useEffect(() => {
     if (waiting.current === null || settling) return;
     const refused = failures !== waiting.current;
     waiting.current = null;
     if (refused) setLeaving(false);
+    else if (giftsOpen) {
+      setLeaving(false);
+      setGiftsFor("checkout");
+    }
     else window.location.assign("/checkout");
-  }, [settling, failures, setLeaving]);
+  }, [settling, failures, setLeaving, giftsOpen, setGiftsFor]);
   const open = (event) => {
     // A new tab leaves this page where it is.
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -126,6 +133,10 @@ export function CheckoutButton({ className }) {
     if (settling) {
       event.preventDefault();
       waiting.current = failures;
+    } else if (giftsOpen) {
+      event.preventDefault();
+      setGiftsFor("checkout");
+      return;
     }
     setLeaving(true);
   };

@@ -41,6 +41,26 @@ const isGift = (item, minor) =>
   (toMajor(item.prices?.regular_price, minor) ?? 0) > 0 &&
   !(toMajor(item.totals?.line_subtotal, minor) > 0);
 
+/* The Gift Tiers plugin: the gifts an order can choose from, by level. Null where the offer is off. */
+const TIERS = "gift-tiers";
+const giftLevel = (item) => Number(item.extensions?.[TIERS]?.level) || 0;
+
+function giftTiers(cart) {
+  const data = cart.extensions?.[TIERS];
+  if (!data?.active || !Array.isArray(data.levels)) return null;
+  return {
+    spend: Number(data.spend) || 0,
+    levels: data.levels.map((level) => ({
+      min: Number(level.min),
+      pick: Number(level.pick),
+      reached: Boolean(level.reached),
+      earned: Boolean(level.earned),
+      chosen: (level.chosen || []).map(Number),
+      gifts: (level.gifts || []).map((gift) => ({ ...gift, image: mediaUrl(gift.image, 384) })),
+    })),
+  };
+}
+
 export const EMPTY_CART = Object.freeze({
   items: [],
   itemCount: 0,
@@ -51,6 +71,8 @@ export const EMPTY_CART = Object.freeze({
   total: 0,
   fees: [],
   coupons: [],
+  giftTiers: null,
+  chosenGifts: [],
   needsShipping: true,
   currency: "USD",
 });
@@ -62,7 +84,9 @@ export function normalizeCart(cart) {
   const minor = Number.isInteger(totals.currency_minor_unit) ? totals.currency_minor_unit : 2;
   const amount = (value) => toMajor(value, minor);
 
-  const items = (cart.items || []).map((item) => {
+  // Gifts chosen from a level are kept apart: they are no product lines, and may be the same product as one.
+  const all = cart.items || [];
+  const items = all.filter((item) => !giftLevel(item)).map((item) => {
     const itemMinor = Number.isInteger(item.prices?.currency_minor_unit) ? item.prices.currency_minor_unit : minor;
     const unitPrice = toMajor(item.prices?.price, itemMinor);
     const regular = toMajor(item.prices?.regular_price, itemMinor);
@@ -117,6 +141,15 @@ export function normalizeCart(cart) {
       code: coupon.code,
       type: coupon.discount_type || "percent",
       discount: toMajor(coupon.totals?.total_discount, minor) ?? 0,
+    })),
+    giftTiers: giftTiers(cart),
+    chosenGifts: all.filter(giftLevel).map((item) => ({
+      key: item.key,
+      id: item.id,
+      level: giftLevel(item),
+      name: decodeText(item.name),
+      size: variantLabel(item),
+      image: mediaUrl(item.images?.[0]?.thumbnail || item.images?.[0]?.src || null, 384),
     })),
     needsShipping: cart.needs_shipping !== false,
     currency: totals.currency_code || "USD",
