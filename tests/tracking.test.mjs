@@ -11,7 +11,9 @@ import {
   headScript,
   originalImage,
   pageContent,
+  setTrackCatalog,
   signedIn,
+  trackAddToCartFull,
   trackingMode,
 } from "../src/lib/tracking.js";
 
@@ -81,4 +83,27 @@ test("GTM4WP's customer details come from the account in WooCommerce's fields", 
   const empty = await pageContent(null);
   assert.equal(empty.customerTotalOrders, 0);
   assert.equal(empty.customerBillingEmail, "");
+});
+
+test("an add to cart sends the event the GA4 and Google Ads tags wait for", () => {
+  globalThis.window = { dataLayer: [] };
+  try {
+    setTrackCatalog([
+      { slug: "a", name: "Vial A", wcId: 10, wcCategoryNames: ["All Products", "Peptides"], sizes: [{ variationId: 11, size: "5 mg", price: 40.1, sku: "A5", inStock: true }] },
+      { slug: "b", name: "Water", wcId: 20, wcCategoryNames: [], sizes: [{ size: "3 ml", price: 14.4, inStock: true }] },
+    ]);
+    trackAddToCartFull(11, 3);
+    trackAddToCartFull(20, 1);
+    trackAddToCartFull(99, 1); // not in the catalogue
+    trackAddToCartFull(11, 0);
+    assert.deepEqual(window.dataLayer, [
+      { ecommerce: null },
+      { event: "add_to_cart_full", ecommerce: { currency: "USD", value: 120.3, items: [{ item_id: "11", item_name: "Vial A", item_category: "Peptides", item_variant: "5 mg", sku: "A5", price: 40.1, quantity: 3 }] } },
+      { ecommerce: null },
+      { event: "add_to_cart_full", ecommerce: { currency: "USD", value: 14.4, items: [{ item_id: "20", item_name: "Water", sku: "20", price: 14.4, quantity: 1 }] } },
+    ]);
+  } finally {
+    setTrackCatalog([]);
+    delete globalThis.window;
+  }
 });

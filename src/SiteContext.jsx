@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { findProduct, memberships } from './data/products';
-import { trackAddToCart, trackRemoveFromCart } from './lib/tracking';
+import { trackAddToCart, trackAddToCartFull, trackRemoveFromCart } from './lib/tracking';
 
 /*
  * Site UI state plus the cart, which mirrors WooCommerce (Voltera's
@@ -156,6 +156,7 @@ export function SiteProvider({ children }) {
       const result = await send({ action: 'add', id, quantity });
       if (result.ok) {
         trackAddToCart(id, quantity, result.cart);
+        trackAddToCartFull(id, quantity);
         setToast({ product, size: variant?.size, quantity });
       }
       return Boolean(result.ok);

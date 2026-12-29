@@ -519,6 +519,22 @@ export function trackAddToCart(id, quantity, cart) {
   });
 }
 
+/**
+ * The event the GA4 and Google Ads add-to-cart tags in the container wait for.
+ * On WordPress a script in the container makes it when the WooCommerce product
+ * form is submitted; the storefront has no such form, so it is sent here, in the
+ * same shape. Only for an add, as there: not when a quantity is raised in the cart.
+ */
+export function trackAddToCartFull(id, quantity) {
+  const found = bySize.get(id);
+  if (!found || !(quantity >= 1)) return;
+  const { item_id, item_name, item_category, item_variant, sku, price } = gtm4wpItem(found.product, found.size);
+  const item = { item_id, item_name, item_category, item_variant, sku, price, quantity };
+  for (const key of Object.keys(item)) if (item[key] === undefined || item[key] === "") delete item[key];
+  push({ ecommerce: null });
+  push({ event: "add_to_cart_full", ecommerce: { currency: "USD", value: round(price * quantity), items: [item] } });
+}
+
 /** Removed from the cart, or its quantity lowered. */
 export function trackRemoveFromCart(id, quantity, cart) {
   const found = bySize.get(id);

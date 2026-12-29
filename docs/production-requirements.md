@@ -255,6 +255,7 @@ shapes, to the same accounts (`src/lib/tracking.js`, `src/components/SiteScripts
 | Google Tag Manager via Stape's loader (GTM Server Side 2.3.12) | GTM-PRTXSTGK on bhs.peaklabpeptides.com; GA4 G-6TR1KE48K4 inside | every page, GA4 page_view on in-app page changes |
 | GTM4WP 2.1.2 data layer | same container | login_state, dataLayer_content (customer details when signed in), view_item_list, select_item, view_item, add_to_cart, remove_from_cart, view_cart |
 | Stape copies ("_stape") | same | ecomm_pagetype on every page, view_item/select_item/view_item_list/add_to_cart/remove_from_cart/view_cart_stape with cart_state |
+| add_to_cart_full | same | made on WordPress by a container script from the product form; sent by the storefront on every add (GA4 and Google Ads add-to-cart tags listen to it) |
 | Google for WooCommerce 3.11.1 | Google Ads AW-17759277697 | EU consent default, page_view (cart page with its items), add_to_cart |
 | Meta pixel (Insert Headers and Footers) | 1471222031536383 | PageView on every page |
 | X Pixel 0.4.3 | rnh44 | page view, content view tw-rnh44-rnm2r, add to cart tw-rnh44-rnm2p |
