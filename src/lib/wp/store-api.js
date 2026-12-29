@@ -74,13 +74,15 @@ async function readErrorDetail(res) {
  * Call the Store API. Reads retry once on a network failure or 5xx; writes are
  * never replayed. Only token-less product reads may be cached.
  */
-export async function storeApi(path, { method = "GET", body, token, revalidate, tags, retry = true } = {}) {
+export async function storeApi(path, { method = "GET", body, token, newCart = false, revalidate, tags, retry = true } = {}) {
   const url = `${base()}/wp-json/wc/store/v1${path}`;
   assertAllowed(url, { kind: "store", method, token });
 
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers["Cart-Token"] = token;
+  // A first add: WordPress starts the cart in the same request (Storefront Skin, peak-lab-fast-checkout.php).
+  else if (newCart) headers["X-PL-New-Cart"] = "1";
 
   const cacheable = /^\/products(?:[/?]|$)/.test(path) && method === "GET" && !token && revalidate !== undefined;
   const cachePolicy = cacheable

@@ -16,11 +16,14 @@ import {
   CHECKOUT_STATE_COOKIE,
   checkoutStateCookieOptions,
   checkoutStateHash,
+  SHARED_STATE_COOKIE,
+  sharedStateCookieOptions,
   newCheckoutState,
   cartReturnBinding,
 } from "@/lib/wp/checkout-handoff";
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
 import { safePath } from "@/lib/wp/safe-path";
+import { AFFILIATE_COOKIE, decodeAffiliate } from "@/lib/referral";
 
 /*
  * Checkout handoff (NVM Headless Core v2 protocol), ported from Voltera.
@@ -33,8 +36,9 @@ import { safePath } from "@/lib/wp/safe-path";
  *
  * This route trades the visitor's Cart-Token and WordPress session for a
  * single-use code at NVM Headless Core (/handoff-code), then sends the browser
- * to WooCommerce. WordPress bounces back once through /api/checkout-confirm
- * (proving it is the same browser) and only then opens checkout. After the
+ * to WooCommerce. WordPress checks that it is the same browser with a cookie
+ * both addresses read (sharedStateCookieOptions), or, where it cannot, bounces
+ * back once through /api/checkout-confirm, and only then opens checkout. After the
  * order, WooCommerce shows its own thank-you page; the cart comes back through
  * /api/cart/adopt.
  *
@@ -136,6 +140,11 @@ export async function GET(request) {
 
   if (returnTo) target.searchParams.set("return_to", returnTo);
 
+  // Straight to checkout: the affiliate goes along here, as /api/checkout-confirm does on the long way.
+  const shared = sharedStateCookieOptions(requestUrl.hostname, backend.url);
+  const affiliate = shared && decodeAffiliate(jar.get(AFFILIATE_COOKIE)?.value);
+  if (affiliate) for (const [key, value] of Object.entries(affiliate)) target.searchParams.set(key, value);
+
   const response = NextResponse.redirect(target, 302);
   setCartToken(response, token, auth);
   response.cookies.set(CART_REVISION_COOKIE, revision, {
@@ -146,6 +155,7 @@ export async function GET(request) {
     maxAge: 60 * 60 * 24 * 2,
   });
   response.cookies.set(CHECKOUT_STATE_COOKIE, checkoutState, checkoutStateCookieOptions);
+  if (shared) response.cookies.set(SHARED_STATE_COOKIE, checkoutState, shared);
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
   return response;

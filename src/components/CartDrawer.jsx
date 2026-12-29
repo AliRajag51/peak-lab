@@ -10,7 +10,7 @@ import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import { MEMBER_DISCOUNT } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
-import { BusyLabel, Spinner } from "./Busy";
+import { BusyLabel } from "./Busy";
 
 /* Offers the 3-Month Membership with what it would save on this cart. The 20% is not given on bulk lines,
    so only lines without a bulk deal count. */
@@ -96,6 +96,29 @@ function Upsell({ product, onAdd, row, busy }) {
   );
 }
 
+/* A product on its way into the cart, there the moment it is picked. WooCommerce's own line takes its place. */
+function ArrivingLine({ product, variant, quantity }) {
+  return (
+    <li aria-busy="true" className="flex items-center gap-3 rounded-2xl border border-blue/20 bg-white p-2.5">
+      <span className="size-[88px] shrink-0 overflow-hidden rounded-xl bg-[#E2E3EE] sm:size-[100px]">
+        <img src={variant?.image || product.image} alt="" className="h-full w-full object-cover" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-display text-[15px] font-bold leading-snug tracking-tight text-ink">{product.name}</h3>
+        <p className="mt-1">
+          <span className="rounded-md border border-blue/15 bg-blue/5 px-2 py-0.5 text-[11px] font-semibold text-blue-deep">
+            {variant?.size}
+          </span>
+        </p>
+        <p role="status" className="mt-3.5 flex items-center gap-2 text-[13px] font-semibold text-muted">
+          <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-blue/25 border-t-blue" />
+          Adding{quantity > 1 ? ` ${quantity}` : ""}…
+        </p>
+      </div>
+    </li>
+  );
+}
+
 export default function CartDrawer() {
   const { cart, count, known, add, change, remove, drawerOpen, setDrawerOpen, pending, adding } = useSite();
   // A friend's $25 (src/lib/referral.js), which WooCommerce takes off once the cart reaches $125.
@@ -107,7 +130,14 @@ export default function CartDrawer() {
     if (drawerOpen) closeRef.current?.focus();
   }, [drawerOpen]);
 
-  const { lines, subtotal, saved, goods, membership, memberSaved, gift, isMember } = useCartLines();
+  const { lines, subtotal, saved, goods, membership, memberSaved, gift, isMember, arriving } = useCartLines();
+
+  // A new product joins at the end of the list: bring it into view.
+  const listRef = useRef(null);
+  const arrivals = arriving.length;
+  useEffect(() => {
+    if (arrivals && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [arrivals]);
 
   const unlocked = goods >= FREE_SHIPPING;
 
@@ -194,15 +224,10 @@ export default function CartDrawer() {
         {/* Cart Products */}
         <div
           id="lines"
+          ref={listRef}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
         >
-          {/* Another item on its way to WooCommerce, above the ones already here */}
-          {lines.length > 0 && adding.length > 0 && (
-            <p role="status" className="mb-3 flex items-center justify-center gap-2.5 rounded-xl bg-blue/5 px-3 py-2.5 text-[14px] font-semibold text-blue-deep">
-              <Spinner /> Adding to your cart…
-            </p>
-          )}
-          {lines.length ? (
+          {lines.length || arrivals ? (
             <>
             <ul className="space-y-3">
               {lines.map(
@@ -329,6 +354,7 @@ export default function CartDrawer() {
                   </li>
                 )
               )}
+              {arriving.map((item) => <ArrivingLine key={`arriving-${item.id}`} {...item} />)}
               {gift && (
                 <li className="flex items-center gap-3 rounded-2xl border border-dashed border-blue/30 bg-blue/[0.04] p-2.5">
                   <span className="relative size-[64px] shrink-0 overflow-hidden rounded-xl bg-[#E2E3EE]">
@@ -396,7 +422,7 @@ export default function CartDrawer() {
         )}
 
         {/* Cart Footer */}
-        {lines.length > 0 && (
+        {(lines.length > 0 || arrivals > 0) && (
           <div className="shrink-0 border-t border-ink/10 bg-white p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium text-muted">Subtotal</span>
@@ -405,7 +431,7 @@ export default function CartDrawer() {
                 id="subtotal"
                 className="font-display text-2xl font-bold tracking-tight text-ink tnum"
               >
-                {money(subtotal)}
+                {arrivals ? <span className="text-[15px] font-semibold text-muted">Updating…</span> : money(subtotal)}
               </span>
             </div>
 

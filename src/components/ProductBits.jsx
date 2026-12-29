@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { BadgeCheck, Minus, Plus, Tag } from "lucide-react";
 import { money, checkoutAvailable } from "../data/products";
 import { TIERS, VOLUME_TIERS, lineTotal, savePercent, tierFor } from "../data/pricing";
 import { BusyLabel, useLeaving } from "./Busy";
+import { useSite } from "../SiteContext";
 
 export function SaleBadge({ variant, className = "" }) {
   const percent = savePercent(variant);
@@ -107,11 +108,26 @@ export function VolumePicker({ product, variant, quantity, onChange }) {
  */
 export function CheckoutButton({ className }) {
   const [leaving, setLeaving] = useLeaving();
+  // Pressed while the cart is still being saved: checkout opens by itself once WooCommerce has everything. If
+  // something was refused, the shopper stays and reads why.
+  const { settling, failures } = useSite();
+  const waiting = useRef(null);
+  useEffect(() => {
+    if (waiting.current === null || settling) return;
+    const refused = failures !== waiting.current;
+    waiting.current = null;
+    if (refused) setLeaving(false);
+    else window.location.assign("/checkout");
+  }, [settling, failures, setLeaving]);
   const open = (event) => {
     // A new tab leaves this page where it is.
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (leaving) event.preventDefault();
-    else setLeaving(true);
+    if (leaving) return event.preventDefault();
+    if (settling) {
+      event.preventDefault();
+      waiting.current = failures;
+    }
+    setLeaving(true);
   };
   if (checkoutAvailable) {
     return (

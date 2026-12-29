@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { findProduct, memberships } from './data/products';
+import { comingFor } from './lib/incoming';
 import { trackAddToCart, trackAddToCartFull, trackRemoveFromCart } from './lib/tracking';
 
 /*
@@ -55,8 +56,14 @@ export function SiteProvider({ children }) {
     } catch { /* storage is blocked: the gate stays */ }
     setGateKnown(true);
   }, []);
-  // Answers can arrive out of order; only the newest one is applied.
-  const sequence = useRef(0);
+  // Selections on their way to WooCommerce, shown in the cart at once as "Adding…", without a price (src/useCartLines.js).
+  const [incoming, setIncoming] = useState([]);
+  const incomingRef = useRef([]);
+  const markIncoming = useCallback((list) => { incomingRef.current = list; setIncoming(list); }, []);
+  // Changes go to WooCommerce one after another: two quick first adds would otherwise start two carts.
+  const queue = useRef(Promise.resolve());
+  const writes = useRef({ open: 0, started: 0, reread: false });
+  const [failures, setFailures] = useState(0);
   // Quantities the shopper set that WooCommerce has not answered yet (0 = removing), shown at once, as on
   // StrikePoint. Quick clicks on + and - become one request after a short pause.
   const [edits, setEdits] = useState({});
@@ -78,8 +85,9 @@ export function SiteProvider({ children }) {
     if (editsRef.current[key] === quantity) setEdit(key, undefined);
   }, [setEdit]);
 
-  const apply = useCallback((result, seq) => {
-    if (result.cart && seq === sequence.current) {
+  const apply = useCallback((result) => {
+    if (result.cart) {
+      cartRef.current = result.cart;
       setCart(result.cart);
       setKnown(true);
     }
@@ -94,9 +102,13 @@ export function SiteProvider({ children }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const seq = ++sequence.current;
+    // While a change is on its way its own answer carries the newer cart, so a read never overwrites it.
+    if (writes.current.open) { writes.current.reread = true; return; }
+    const { started } = writes.current;
     try {
-      apply(await cartRequest(), seq);
+      const result = await cartRequest();
+      if (writes.current.started === started) apply(result);
+      else if (writes.current.open) writes.current.reread = true;
     } catch {
       setCartError('Your cart is temporarily unavailable.');
     } finally {
@@ -113,19 +125,37 @@ export function SiteProvider({ children }) {
     return () => document.removeEventListener('visibilitychange', onFocus);
   }, [refresh]);
 
-  const send = useCallback(async (body, keys = []) => {
-    const seq = ++sequence.current;
+  // onStart runs when this change's turn comes, onAnswer right before its cart is shown.
+  const send = useCallback(async (body, keys = [], { onStart, onAnswer } = {}) => {
+    writes.current.open += 1;
+    writes.current.started += 1;
+    const turn = queue.current;
+    let done;
+    queue.current = new Promise((resolve) => { done = resolve; });
     setPending((n) => n + 1);
     if (keys.length) setBusyKeys((prev) => new Set([...prev, ...keys]));
+    let result;
     try {
-      return apply(await cartRequest(body), seq);
+      await turn;
+      onStart?.();
+      result = await cartRequest(body);
     } catch {
-      return apply({ ok: false, error: 'The store did not answer. Your cart was not changed — please try again.' }, seq);
+      result = { ok: false, error: 'The store did not answer. Your cart was not changed — please try again.' };
+    }
+    try {
+      onAnswer?.();
+      if (!result.ok) setFailures((n) => n + 1);
+      // Without a cart in the answer nobody knows what is in it now: read it once the changes are through.
+      if (!result.cart) writes.current.reread = true;
+      return apply(result);
     } finally {
+      done();
+      writes.current.open -= 1;
       setPending((n) => n - 1);
+      if (!writes.current.open && writes.current.reread) { writes.current.reread = false; refresh(); }
       if (keys.length) setBusyKeys((prev) => { const next = new Set(prev); keys.forEach((k) => next.delete(k)); return next; });
     }
-  }, [apply]);
+  }, [apply, refresh]);
 
   const add = useCallback(async (productId, size, quantity = 1) => {
     const product = findProduct(productId);
@@ -141,19 +171,27 @@ export function SiteProvider({ children }) {
     // Under the name the button used too: the membership page's differ from the catalogue's.
     const mark = [product.id, productId];
     markAdding([...addingRef.current, ...mark]);
+    // A new quantity of this same item that is still in its short pause goes first, or it would undo this add.
+    const same = cartRef.current.items.find((item) => item.id === id && !item.free);
+    if (same) timers.current[same.key]?.run();
+    const coming = { id, product, variant, quantity: product.single ? 1 : quantity };
+    const arrived = () => markIncoming(incomingRef.current.filter((item) => item !== coming));
     try {
       if (product.single) {
         // One membership per order: a new plan replaces the other.
         const slugs = new Set(memberships.map((m) => m.id));
         const current = cart.items.filter((item) => slugs.has(item.slug));
         if (current.some((item) => item.id === id)) return false;
+        markIncoming([...incomingRef.current, coming]);
         for (const item of current) {
           const removed = await send({ action: 'remove', key: item.key }, [item.key]);
           if (removed.ok) trackRemoveFromCart(item.id, item.quantity, removed.cart);
         }
         quantity = 1;
+      } else {
+        markIncoming([...incomingRef.current, coming]);
       }
-      const result = await send({ action: 'add', id, quantity });
+      const result = await send({ action: 'add', id, quantity }, [], { onAnswer: arrived });
       if (result.ok) {
         trackAddToCart(id, quantity, result.cart);
         trackAddToCartFull(id, quantity);
@@ -161,12 +199,14 @@ export function SiteProvider({ children }) {
       }
       return Boolean(result.ok);
     } finally {
+      arrived();
       markAdding(addingRef.current.filter((item) => !mark.includes(item)));
     }
-  }, [cart.items, send, markAdding]);
+  }, [cart.items, send, markAdding, markIncoming]);
 
   const setQuantity = useCallback((key, quantity) => {
-    clearTimeout(timers.current[key]);
+    clearTimeout(timers.current[key]?.timer);
+    delete timers.current[key];
     if (quantity <= 0) {
       setEdit(key, 0);
       const line = lineOf(key);
@@ -179,9 +219,11 @@ export function SiteProvider({ children }) {
     }
     setEdit(key, quantity);
     return new Promise((resolve) => {
-      timers.current[key] = setTimeout(() => {
-        const line = lineOf(key);
-        send({ action: 'update', key, quantity }, [key])
+      const run = () => {
+        clearTimeout(timers.current[key]?.timer);
+        delete timers.current[key];
+        let line;
+        send({ action: 'update', key, quantity }, [key], { onStart: () => { line = lineOf(key); } })
           .then((result) => {
             if (result.ok && line) {
               if (quantity > line.quantity) trackAddToCart(line.id, quantity - line.quantity, result.cart);
@@ -191,14 +233,15 @@ export function SiteProvider({ children }) {
           })
           .finally(() => settle(key, quantity))
           .then(resolve);
-      }, QUANTITY_PAUSE_MS);
+      };
+      timers.current[key] = { run, timer: setTimeout(run, QUANTITY_PAUSE_MS) };
     });
   }, [send, setEdit, settle]);
 
   const change = useCallback((key, delta) => {
     const line = cart.items.find((item) => item.key === key);
     if (!line) return;
-    const now = editsRef.current[key] ?? line.quantity;
+    const now = editsRef.current[key] ?? line.quantity + comingFor(incomingRef.current, line);
     return setQuantity(key, now + delta);
   }, [cart.items, setQuantity]);
 
@@ -207,7 +250,9 @@ export function SiteProvider({ children }) {
   const applyCoupon = useCallback((code) => send({ action: 'apply-coupon', code }), [send]);
   const removeCoupon = useCallback((code) => send({ action: 'remove-coupon', code }), [send]);
 
-  const count = cart.itemCount;
+  const count = cart.itemCount + incoming.reduce((sum, item) => sum + item.quantity, 0);
+  // Something is still on its way to WooCommerce: Checkout waits for it (src/components/ProductBits.jsx).
+  const settling = pending > 0 || Object.keys(edits).length > 0;
 
   useEffect(() => { document.body.style.overflow = (gateOpen && gateKnown) || drawerOpen || menuOpen || quickView ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [gateOpen, gateKnown, drawerOpen, menuOpen, quickView]);
   useEffect(() => {
@@ -217,10 +262,10 @@ export function SiteProvider({ children }) {
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), toast.error ? 4200 : 2400); return () => clearTimeout(timer); }, [toast]);
 
   const value = useMemo(() => ({
-    cart, count, ready, known, pending: pending > 0, adding, busyKeys, edits, cartError, refresh,
+    cart, count, ready, known, pending: pending > 0, adding, incoming, settling, failures, busyKeys, edits, cartError, refresh,
     add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon,
     drawerOpen, setDrawerOpen, menuOpen, setMenuOpen, quickView, setQuickView, toast, setToast, gateOpen, gateKnown, setGateOpen,
-  }), [cart, count, ready, known, pending, adding, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen, gateKnown]);
+  }), [cart, count, ready, known, pending, adding, incoming, settling, failures, busyKeys, edits, cartError, refresh, add, change, setQuantity, remove, clearCart, applyCoupon, removeCoupon, drawerOpen, menuOpen, quickView, toast, gateOpen, gateKnown]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useSite = () => useContext(Context);

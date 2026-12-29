@@ -172,6 +172,13 @@ export async function POST(request) {
           .catch(() => null);
       }
       if (!token) {
+        try {
+          // One request: WordPress starts the cart and adds to it (X-PL-New-Cart).
+          return await answer(await cartApi("/cart/add-item", { method: "POST", body: { id, quantity }, newCart: true }), held);
+        } catch (error) {
+          // Refused for want of a cart token, so nothing was added: a WordPress without our plugin. The cart first, then.
+          if (error.status !== 401 && error.code !== "woocommerce_rest_missing_nonce") throw error;
+        }
         const started = await cartApi("/cart", { retry: false });
         token = started.token;
       }

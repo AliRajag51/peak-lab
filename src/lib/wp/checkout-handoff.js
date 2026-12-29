@@ -9,6 +9,24 @@ export const checkoutStateCookieOptions = {
   maxAge: 120,
 };
 
+/*
+ * The same secret where WordPress can read it too, so it can check the browser itself instead of sending it back to
+ * www once more (Storefront Skin 1.0.5, peak-lab-fast-checkout.php): two WordPress starts fewer per checkout. Only when
+ * this site is the www of the store's own address; anywhere else null, and the hand-off goes through
+ * /api/checkout-confirm.
+ */
+export const SHARED_STATE_COOKIE = 'pl_checkout_state';
+export function sharedStateCookieOptions(hostname, backendUrl) {
+  let store;
+  try {
+    store = new URL(backendUrl).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (String(hostname || '').toLowerCase() !== `www.${store}`) return null;
+  return { httpOnly: true, secure: true, sameSite: 'lax', path: '/', domain: `.${store}`, maxAge: 120 };
+}
+
 export const clearedCheckoutStateCookie = {
   ...checkoutStateCookieOptions,
   maxAge: 0,

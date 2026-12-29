@@ -3,6 +3,7 @@ import { findProduct } from "./data/products";
 import { nextTier, tierFor, hasVolume } from "./data/pricing";
 import { priceLine } from "./data/line-price";
 import { codesOnCart } from "./data/codes";
+import { comingFor, newArrivals } from "./lib/incoming";
 
 /*
  * The cart as priced lines, in the shape the approved drawer, cart page and
@@ -13,12 +14,13 @@ import { codesOnCart } from "./data/codes";
  *   total   what WooCommerce charges for the line, before codes and the member 20%
  *   full    the price of one × quantity, before the bulk deal
  *   gift    the $0 line WooCommerce added: the free BAC water from $450 (Peak Lab Deals)
+ *   arriving  products on their way into the cart: a name and a picture, never a price
  *   memberSaved  the 20% WooCommerce takes off for members (membership in the
  *           cart, or an active member), shown as its own row. Line prices are
  *           shown before it.
  */
 export default function useCartLines() {
-  const { cart, edits = {} } = useSite();
+  const { cart, edits = {}, incoming = [] } = useSite();
 
   const lines = [];
   let gift = null;
@@ -72,10 +74,11 @@ export default function useCartLines() {
     memberTotal += line.memberSaved;
     // A change WooCommerce has not answered yet: the new quantity shows at once, the price waits.
     const wanted = edits[item.key];
+    const coming = comingFor(incoming, item);
     lines.push({
       key: item.key,
-      shown: wanted && wanted > 0 ? wanted : item.quantity,
-      pending: wanted !== undefined && wanted !== item.quantity,
+      shown: wanted && wanted > 0 ? wanted : item.quantity + coming,
+      pending: coming > 0 || (wanted !== undefined && wanted !== item.quantity),
       removing: wanted === 0,
       product,
       variant,
@@ -106,5 +109,5 @@ export default function useCartLines() {
   // WooCommerce priced the cart as a member's without a membership in it: a signed-in member.
   const isMember = !membership && memberTotal > 0;
 
-  return { lines, goods, membership, memberSaved, subtotal, saved, gift, codes, isMember };
+  return { lines, goods, membership, memberSaved, subtotal, saved, gift, codes, isMember, arriving: newArrivals(incoming, cart.items) };
 }
