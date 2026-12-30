@@ -9,20 +9,22 @@ const count = (n) => ["", "one", "two", "three", "four", "five", "six"][n] ?? St
 
 // The gifts, once per visit.
 let kept = null;
+const isStaff = () => document.cookie.split("; ").includes("pl_staff=1");
 
-/* Sent with the home page by the server; asked for when the visitor comes from another page. */
+/* Sent with the home page by the server; asked for when the visitor comes from another page, and by an administrator
+   while the offer is for administrators only (null for everyone else). */
 function useGifts() {
   const sent = useContext(Place).content?.gifts;
   const [gifts, setGifts] = useState(sent || kept);
   useEffect(() => {
     if (sent) kept = sent;
-    if (kept) return undefined;
+    if (kept || (sent === null && !isStaff())) return undefined;
     let alive = true;
     fetch("/api/gifts")
       .then((r) => (r.ok ? r.json() : {}))
       .then((data) => {
-        kept = data.gifts || null;
-        if (alive) setGifts(kept);
+        if (!data.staff) kept = data.gifts || null;
+        if (alive) setGifts(data.gifts || null);
       })
       .catch(() => {});
     return () => {
