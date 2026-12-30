@@ -5,7 +5,7 @@ const ROUTE = "M30 96 C 92 24, 160 128, 226 76 S 330 34, 392 62";
 
 /*
  * The claim button in the footer: a parcel travels its route and the shield at the end takes it in.
- * Administrators only for now (owner, 24 Dec 2026); /shipping-claims opens the claims site.
+ * For every customer since 30 Dec 2026; /shipping-claims opens the claims site.
  */
 export default function ClaimCard() {
   return (
@@ -34,7 +34,6 @@ export default function ClaimCard() {
       </svg>
 
       <span className="claim-card-text">
-        <span className="claim-card-tag">Admin only</span>
         <span className="claim-card-title">Lost, damaged or stolen?</span>
         <span className="claim-card-sub">Tell us what happened to your delivery.</span>
       </span>
