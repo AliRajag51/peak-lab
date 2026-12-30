@@ -1,5 +1,5 @@
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
-import { nvmPathAliases, oldLinkRedirects } from "./src/old-links.js";
+import { movedProducts, nvmPathAliases, oldLinkRedirects } from "./src/old-links.js";
 import { REPLACED_SLUGS } from "./src/data/merchandising.js";
 
 /** @type {import("next").NextConfig} */
@@ -54,7 +54,7 @@ const config = {
   // with OLD_LINKS=on, for the approved cutover. NVM's default path names are
   // always aliased. Redirects here only affect this Next.js app, never WordPress.
   async redirects() {
-    return [...siteRedirects(), ...(process.env.OLD_LINKS === "on" ? oldLinkRedirects() : []), ...nvmPathAliases()];
+    return [...siteRedirects(), ...movedProducts(), ...(process.env.OLD_LINKS === "on" ? oldLinkRedirects() : []), ...nvmPathAliases()];
   },
 };
 
