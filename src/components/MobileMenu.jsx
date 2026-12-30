@@ -14,6 +14,7 @@ import { useSite } from '../SiteContext';
 // The main pages get big rows; the help and account pages sit in a compact grid.
 const MAIN = [
   { href: '/shop', label: 'Shop', note: 'Every vial and atomizer' },
+  { href: '/pricing', label: 'Pricing', note: 'Prices and bulk discounts' },
   { href: '/membership', label: 'Membership', note: '20% off every order' },
   { href: '/coa', label: 'COAs', note: 'Lot-specific lab results' },
   { href: '/verify', label: 'Verify', note: 'Look up your batch or order' },

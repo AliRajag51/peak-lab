@@ -16,6 +16,7 @@ const footerLinks = [
     title: "Explore",
     links: [
       ["Shop all", "/shop"],
+      ["Pricing", "/pricing"],
       ["View COAs", "/coa"],
       ["Verify a batch", "/verify"],
       ["Membership", "/membership"],

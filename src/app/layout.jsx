@@ -1,4 +1,5 @@
 import "../styles.css";
+import "../styles/pricing.css";
 import { headScript, trackingMode } from "@/lib/tracking";
 import { FIRST_PAINT } from "@/lib/first-paint";
 import { HOME_TITLE } from "@/data/site";

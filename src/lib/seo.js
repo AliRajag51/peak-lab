@@ -15,6 +15,7 @@ export const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replac
 
 const STATIC = {
   shop: ["Shop Research Peptides", "Third-party tested research peptides, blends and atomizers from Peak Lab Peptides. For research use only."],
+  pricing: ["Prices, Volume Pricing and Membership", "Prices for Peak Lab Peptides research vials, blends and lab supplies, with volume pricing, membership pricing, shipping and payment details. Research use only, 21 and older."],
   coa: ["Certificates of Analysis", "Every Peak Lab batch tested by an independent third-party laboratory. Certificates published as issued."],
   verify: ["Verify Your Batch", "Enter your batch number or order details to view the certificate of analysis for your vial."],
   about: ["About Us", null],

@@ -17,6 +17,7 @@ import { CoaPage, CoaDetailPage, VerifyPage } from "./screens/CoaPages";
 import { certificateAt } from "./data/certificates";
 import PolicyPage, { POLICIES } from "./screens/PolicyPage";
 import FaqPage from "./screens/FaqPage";
+import PricingPage from "./screens/PricingPage";
 import ClaimsPage from "./screens/ClaimsPage";
 import WelcomePage from "./screens/WelcomePage";
 import SiteScripts from "./components/SiteScripts";
@@ -106,6 +107,7 @@ function Home() {
 }
 
 const PAGES = {
+  pricing: ["Prices, Volume Pricing and Membership", PricingPage],
   coa: ["Certificates of analysis", CoaPage],
   verify: ["Verify your batch", VerifyPage],
   about: ["About us", AboutPage],
