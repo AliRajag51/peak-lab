@@ -144,7 +144,7 @@ export const HELP_CENTRE = [
       {
         q: "Which carrier will deliver my order?",
         a: [
-          "We ship with USPS and UPS depending on destination and service. Available services may include 2-Day Air, Overnight, 3-Day and 5-Day Ground.",
+          "We ship with USPS and UPS depending on destination and service. Available services may include 2-Day Air, Overnight and 5-Day Ground.",
         ],
       },
       {
