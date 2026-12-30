@@ -74,7 +74,7 @@ const PUBLIC_PAGES = new Set([
 
 // Store API cart: the cart itself and its documented sub-routes.
 const STORE_CART =
-  /^\/wp-json\/wc\/store\/v1\/cart(?:\/(?:add-item|update-item|remove-item|apply-coupon|remove-coupon|select-shipping-rate|update-customer|items(?:\/[a-z0-9]+)?|coupons(?:\/[A-Za-z0-9_-]+)?))?\/?$/;
+  /^\/wp-json\/wc\/store\/v1\/cart(?:\/(?:add-item|update-item|remove-item|apply-coupon|remove-coupon|extensions|select-shipping-rate|update-customer|items(?:\/[a-z0-9]+)?|coupons(?:\/[A-Za-z0-9_-]+)?))?\/?$/;
 
 // NVM Headless Core routes the storefront may call on production (owner list).
 export const LIVE_BRIDGE_ROUTES = new Set([

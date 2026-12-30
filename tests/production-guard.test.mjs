@@ -50,7 +50,7 @@ test("without ALLOW_LIVE_SESSIONS=on, NVM bridge and companion routes are refuse
 test("with ALLOW_LIVE_SESSIONS=on: Store API cart routes are allowed, checkout and batch never", () => {
   withLiveSessions(() => {
     assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart`, { kind: "store", token: "t" });
-    for (const route of ["add-item", "update-item", "remove-item", "apply-coupon", "remove-coupon", "select-shipping-rate", "update-customer"]) {
+    for (const route of ["add-item", "update-item", "remove-item", "apply-coupon", "remove-coupon", "extensions", "select-shipping-rate", "update-customer"]) {
       assertAllowed(`${LIVE}/wp-json/wc/store/v1/cart/${route}`, { kind: "store", method: "POST", token: "t" });
     }
     blocked(() => assertAllowed(`${LIVE}/wp-json/wc/store/v1/checkout`, { kind: "store", method: "POST", token: "t" }));
