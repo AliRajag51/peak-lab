@@ -72,6 +72,18 @@ const SIGN_IN_ALIASES = [
   { source: "/lost-password", destination: "/account/lost-password" },
 ];
 
+/*
+ * Products that got their earlier address back in WooCommerce, because Google ranks it: the address used in between
+ * leads there for good. Always on. [address in between, address now]
+ */
+const PRODUCTS_MOVED = [
+  ["mt-2-melanotan-2-10mg-research-atomizer", "mt-2-melanotan-2-10mg-spray"], // 31 Dec 2026
+];
+
+export function movedProducts() {
+  return PRODUCTS_MOVED.map(([from, to]) => ({ source: `/product/${from}`, destination: `/product/${to}`, permanent: true }));
+}
+
 export function nvmPathAliases() {
   return [
     ...NVM_PATH_ALIASES.map(([source, destination]) => ({ source, destination, permanent: false })),
