@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   Mail,
   Phone,
@@ -42,6 +42,7 @@ const footerLinks = [
       ["FAQ", "/faq"],
       ["Track order", "/track-order"],
       ["Shipping information", "/shipping"],
+      ["Shipping claims", "/shipping-claims"],
       ["Refund policy", "/refunds"],
       ["Terms and conditions", "/terms"],
       ["Privacy policy", "/privacy"],
@@ -78,21 +79,7 @@ const socials = [
   },
 ];
 
-// Only administrators see this link, and the claim button in place of the newsletter box, for now (owner, 24 Dec 2026). The link goes by a cookie the account page sets;
-// /shipping-claims itself asks WordPress again (src/app/shipping-claims/route.js).
-const STAFF_LINK = ["Shipping claims", "/shipping-claims"];
-const isStaff = () => document.cookie.split("; ").includes("pl_staff=1");
-
 export default function Footer() {
-  const [email, setEmail] = useState("");
-  const [staff, setStaff] = useState(false);
-  useEffect(() => {
-    const look = () => setStaff(isStaff());
-    look();
-    window.addEventListener("peak:account", look);
-    return () => window.removeEventListener("peak:account", look);
-  }, []);
-
   return (
     <footer className="bg-white px-3 pt-12 pb-3 sm:px-5 sm:pb-5">
       <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[24px] border border-blue/10 bg-[linear-gradient(125deg,#f5fafc_0%,#e5f2fa_35%,#f4f9fc_65%,#f1f4fa_100%)] sm:rounded-[32px]">
@@ -119,7 +106,7 @@ export default function Footer() {
 
         {/* Footer Container */}
         <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-          {/* Newsletter */}
+          {/* Shipping claims (the newsletter form that stood here never sent anything; it is in git before 30 Dec 2026) */}
           <section
             aria-labelledby="footer-newsletter"
             className="grid items-center gap-6 py-10 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-16"
@@ -132,53 +119,7 @@ export default function Footer() {
               <span className="block text-blue">research standards?</span>
             </h2>
 
-            {staff ? (
-              <ClaimCard />
-            ) : (
-              <div className="w-full lg:ml-auto lg:max-w-[440px]">
-                <form
-                  className="flex min-w-0 items-center gap-2 rounded-2xl border border-ink/10 bg-white p-1.5 shadow-[0_4px_20px_rgb(var(--ink)/0.03)]"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    // Connect newsletter service here.
-                  }}
-                >
-                  <label htmlFor="footerEmail" className="sr-only">
-                    Email address
-                  </label>
-
-                  <Mail
-                    size={17}
-                    strokeWidth={1.7}
-                    className="ml-2 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-
-                  <input
-                    id="footerEmail"
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    placeholder="Enter your email address"
-                    required
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    className="min-w-0 flex-1 bg-transparent py-2 text-xs text-ink outline-none placeholder:text-muted/70 sm:text-sm"
-                  />
-
-                  <button
-                    type="submit"
-                    className="btn btn-ink shrink-0 !px-4 !py-2.5"
-                  >
-                    Subscribe
-                  </button>
-                </form>
-
-                <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink/75">
-                  Join our newsletter for research updates and exclusive offers.
-                </p>
-              </div>
-            )}
+            <ClaimCard />
           </section>
 
           {/* Main Footer */}
@@ -285,17 +226,6 @@ export default function Footer() {
                       </a>
                     </li>
                   ))}
-                  {staff && title === "Support" && (
-                    <li>
-                      <a
-                        href={STAFF_LINK[1]}
-                        className="inline-block text-[15px] font-medium text-ink/90 transition-all duration-200 hover:translate-x-1 hover:text-blue"
-                      >
-                        {STAFF_LINK[0]}
-                      </a>{" "}
-                      <span className="whitespace-nowrap text-[12px] font-semibold text-muted">Admin only</span>
-                    </li>
-                  )}
                 </ul>
               </nav>
             ))}
