@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Deals
  * Description: Bulk pricing for vials (3 = 15% off, 5 = 1 free, 10+ = 40% off) charged by WooCommerce itself, and no percentage code on top of bulk pricing.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Requires Plugins: woocommerce
  *
  * Installed on the live store on 22 Dec 2026 on the owner's word, after testing on the staging copy (production change
@@ -16,9 +16,9 @@
  *  - Devin, 22 Dec 2026: "Don't let codes stack with bulk pricing, the same for Peak Lab when that launches." A
  *    percentage or per-item code such as WINTER20 skips every line with bulk pricing, 10-vial kits included, and still
  *    works on the rest. Fixed-amount codes (credit a customer was given) are left alone.
- *  - The 20% member discount does not apply to bulk pricing (user and Devin, 22 Dec 2026): on a bulk line a member
- *    pays the bulk price only, like everyone else. A 10-vial kit is already bulk priced, so a member pays the kit price
- *    (the theme's 20% is taken back on kit and bulk lines). The 20% still applies to lines without a bulk deal.
+ *  - Members get an extra 10% off the bulk price, from 3 vials up (client, 31 Dec 2026; until then a member paid the
+ *    bulk price like everyone else). It takes the place of the theme's 20%, which still applies to lines without a
+ *    bulk deal. A 10-vial kit is already bulk priced: a member pays the kit price.
  *
  *  - A free 10 mL bacteriostatic water comes with $450 or more of products (30 mL until 30 Dec 2026): added to the cart as a
  *    $0 line, taken away when the cart drops below. The amount counts after bulk pricing and before codes and the member
@@ -38,7 +38,7 @@ final class Peak_Lab_Deals {
 		5  => array( 0.0, 1 ),
 		10 => array( 0.40, 0 ),
 	);
-	const MEMBER_OFF = 0.20;
+	const MEMBER_BULK_OFF = 0.10;
 
 	const GIFT_MIN  = 450.0;
 	const GIFT_SLUG = 'bacteriostatic-water';
@@ -82,10 +82,10 @@ final class Peak_Lab_Deals {
 		return 'kit' === $kind || $off || $free;
 	}
 
-	/** One unit's price in a line of $qty: the discount, then the free units spread over the line, rounded once. */
-	public static function unit_price( $base, $kind, $qty ) {
+	/** One unit's price in a line of $qty: the discount, the free units spread over the line, a member's 10%, rounded once. */
+	public static function unit_price( $base, $kind, $qty, $member = false ) {
 		list( $off, $free ) = self::tier( $kind, $qty );
-		return $off || $free ? round( $base * ( 1 - $off ) * ( $qty - $free ) / $qty, 2 ) : $base;
+		return $off || $free ? round( $base * ( 1 - $off ) * ( $qty - $free ) / $qty * ( $member ? 1 - self::MEMBER_BULK_OFF : 1 ), 2 ) : $base;
 	}
 
 	/** "10 vials, 40% off". Empty without a deal. */
@@ -187,8 +187,8 @@ final class Peak_Lab_Deals {
 				$item['data']->set_price( $base ); // the kit price is the bulk price: no member 20% on top
 				continue;
 			}
-			// Bulk price only: the member 20% is not applied on a bulk line.
-			$item['data']->set_price( self::unit_price( $base, $kind, $qty ) );
+			// From the store's own price: the theme's 20% is not in it, a member's 10% off the bulk price is.
+			$item['data']->set_price( self::unit_price( $base, $kind, $qty, $member ) );
 		}
 		self::gift( $cart, round( $goods, 2 ), $gift );
 	}

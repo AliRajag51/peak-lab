@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { priceLine } from "../src/data/line-price.js";
-import { TIERS } from "../src/data/pricing.js";
+import { TIERS, lineTotal } from "../src/data/pricing.js";
 
 const vial = { category: "glps", sizes: [{}] };
 const line = (quantity, unit, extra = {}) =>
@@ -16,7 +16,7 @@ test("the cart shows what WooCommerce charges on every deal", () => {
     const unit = Math.round(((62.71 * (1 - tier.percent / 100) * (tier.min - tier.free)) / tier.min) * 100) / 100;
     assert.equal(line(tier.min, unit).total, Math.round(unit * tier.min * 100) / 100, tier.label);
     assert.equal(line(tier.min, unit).unit, 62.71, tier.label);
-    // A member has the same bulk price, without the 20%.
+    // Charged the bulk price only: no member discount is shown, whoever is buying.
     if (tier.min > 1) assert.equal(line(tier.min, unit, { withMembership: true }).memberSaved, 0, tier.label);
   }
 });
@@ -32,4 +32,17 @@ test("a member's 20% on a line without a deal has its own row", () => {
   const member = line(1, 50.17);
   assert.equal(member.total, 62.71);
   assert.ok(Math.abs(member.memberSaved - 12.54) < 0.011);
+});
+
+test("a member's extra 10% off the bulk price has its own row, and the two add up to WooCommerce's amount", () => {
+  for (let quantity = 3; quantity <= 20; quantity++) {
+    const charged = lineTotal(vial, 62.71, quantity, true);
+    const shown = line(quantity, charged / quantity);
+    assert.equal(shown.unit, 62.71);
+    assert.equal(shown.total, lineTotal(vial, 62.71, quantity));
+    assert.equal(shown.memberBulk, true);
+    assert.ok(Math.abs(shown.total - shown.memberSaved - charged) < 0.005);
+    // Never worse than the 20% on one vial, but for the rounding of a cent.
+    assert.ok(charged / quantity <= 62.71 * 0.8 + 0.01, `${quantity} vials`);
+  }
 });

@@ -47,7 +47,7 @@ export function priceRows(find) {
 
 /**
  * What a number of vials of one size costs, the way WooCommerce charges it (Peak Lab Deals): bulk pricing from 3
- * vials, and a member's 20% only on lines without it.
+ * vials, and for a member 10% off the bulk price, or 20% off 1 or 2 vials.
  */
 export function vialQuote(row, quantity) {
   const total = lineTotal(row.product, row.price, quantity);
@@ -58,6 +58,6 @@ export function vialQuote(row, quantity) {
     total,
     each: cents(total / quantity),
     saved: cents(row.price * quantity - total),
-    member: bulk ? null : { each: row.member, total: cents(row.member * quantity) },
+    member: { each: cents(lineTotal(row.product, row.price, quantity, true) / quantity), total: lineTotal(row.product, row.price, quantity, true) },
   };
 }

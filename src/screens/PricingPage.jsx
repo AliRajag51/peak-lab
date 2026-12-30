@@ -64,7 +64,7 @@ function Hero({ rows }) {
               <div className="pp-layer"><span className="pp-li"><Icon name="tag" /></span><span><b>1 vial</b><small>regular price</small></span><span className="pp-v">{money(sample.price)}</span></div>
               <div className="pp-layer"><span className="pp-li"><Icon name="layers" /></span><span><b>3 vials</b><small>{TIERS[1].saving}</small></span><span className="pp-v pp-v2">{money(three.each)}</span></div>
               <div className="pp-layer pp-l3"><span className="pp-li"><Icon name="star" /></span><span><b>Member price</b><small>20% off 1 or 2 vials</small></span><span className="pp-v">{money(sample.member)}</span></div>
-              <p className="pp-fine">Member and volume pricing don't combine: from 3 vials of the same size, everyone pays the volume price.</p>
+              <p className="pp-fine">Members also get an extra 10% off the volume price, from 3 vials of the same size.</p>
             </div>
           )}
         </div>
@@ -135,7 +135,7 @@ function Ways({ planFrom }) {
           <h3>Member price</h3>
           <span className="pp-fit">20% off every order</span>
           <p>
-            You can use your discount on sale items and with promo codes. Bulk-priced vials stay at the bulk price.
+            You can use your discount on sale items and with promo codes. On bulk orders you get an extra 10% off the bulk price.
             {planFrom != null && ` Plans start at ${whole(planFrom)} for 3 months.`}
           </p>
           <a className="pp-more" href="#membership">See membership pricing <Icon name="arrow" /></a>
@@ -283,9 +283,7 @@ function Volume({ rows }) {
             </p>
             <span className="pp-vmem">
               <Icon name="star" />
-              {quote.member
-                ? <span>Members pay <b>{money(quote.member.total)}</b> ({money(quote.member.each)} each)</span>
-                : <span>Members pay the same bulk price. The 20% isn't added on top.</span>}
+              <span>Members pay <b>{money(quote.member.total)}</b> ({money(quote.member.each)} each){quote.bulk && ": an extra 10% off"}</span>
             </span>
             {next && <span className="pp-nx"><Icon name="arrow" /><span>With {next.min} vials, you pay {money(vialQuote(row, next.min).each)} each.</span></span>}
           </div>
@@ -340,7 +338,7 @@ function Plans() {
         ))}
       </div>
       <div className="pp-mfoot">
-        <p>Cancel a 3-month or yearly plan at any time from your account. The 20% doesn't apply to bulk-priced vials or memberships.</p>
+        <p>Cancel a 3-month or yearly plan at any time from your account. Bulk-priced vials get an extra 10% off instead of 20%. Memberships aren't discounted.</p>
         <p className="pp-mfn" id="mem-fn">*Average member discount per order in 2026 was $132.11. Your savings depend on your order size.</p>
       </div>
     </section>
@@ -404,7 +402,7 @@ function Questions() {
   const list = [
     ["Does the price include shipping?", <>No. Standard shipping costs {whole(DELIVERY.standard)} on orders under {free}. 2-Day Air is free if you spend {free} or more.</>],
     ["Do I need a code for a bulk discount?", "No. Add 3 or more vials of the same size to your cart to get the discount."],
-    ["Can members use volume pricing too?", "Yes, but the two don't combine. From 3 vials of the same size you pay the volume price, and the 20% member discount applies to everything else in your order. Member pricing applies automatically when you're logged in to your account."],
+    ["Can members use volume pricing too?", "Yes. From 3 vials of the same size, members get an extra 10% off the volume price. The 20% member discount applies to everything else in your order. Member pricing applies automatically when you're logged in to your account."],
     ["How do I check the COA for the batch I receive?", <>Look for the lot number on your label. Match it to the number on the <a href="/coa">lab report</a>, also called a certificate of analysis (COA). You can also <a href="/verify">look up your batch</a> online.</>],
     ["Can I cancel an order after I pay?", "Yes, if the order hasn't shipped yet. All sales are final once an order ships, except for shipments that arrive damaged, defective, or incorrect."],
   ];

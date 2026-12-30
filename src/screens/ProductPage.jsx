@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FileCheck, ShieldCheck, Truck } from "lucide-react";
 import { useSite } from "../SiteContext";
-import { products, bestsellers, money, memberPrice } from "../data/products";
+import { products, bestsellers, money } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
 import { FREE_SHIPPING } from "../data/rewards";
 import { canBuy, hasPrice } from "../data/stock";
@@ -81,7 +81,7 @@ function Product({ product }) {
             {variant.price > 0 && (
               <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[14.5px] text-muted">
                 <span>
-                  Member Price: <strong className="tnum text-blue-deep">{money(memberPrice(variant.price))}</strong>
+                  Member Price: <strong className="tnum text-blue-deep">{money(lineTotal(product, variant.price, quantity, true) / quantity)}</strong>
                 </span>
                 <a href="/membership" className="text-[13px] font-semibold text-blue-deep underline underline-offset-4">
                   Become a member →

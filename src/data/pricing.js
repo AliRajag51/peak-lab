@@ -14,6 +14,8 @@ export const VOLUME_TIERS = TIERS.length > 1;
 
 // Members pay this much less. WooCommerce already takes it off (see member.js).
 export const MEMBER_DISCOUNT = 0.2;
+// On a bulk line members get this much off the bulk price instead (Peak Lab Deals 1.2.0, client, 31 Dec 2026).
+export const MEMBER_BULK_DISCOUNT = 0.1;
 
 export const tierFor = (quantity) =>
   TIERS.findLast((tier) => quantity >= tier.min) || TIERS[0];
@@ -23,12 +25,12 @@ export const hasVolume = (product) =>
   product.category !== "sprays" && product.volume !== false;
 
 // Each unit is rounded to the cent before multiplying, the way WooCommerce charges.
-export const lineTotal = (product, unit, quantity) => {
+export const lineTotal = (product, unit, quantity, member = false) => {
   const tier = hasVolume(product) ? tierFor(quantity) : TIERS[0];
-  const each =
-    Math.round(
-      ((unit * (1 - tier.percent / 100) * (quantity - tier.free)) / quantity) * 100
-    ) / 100;
+  const off = !member ? 0 : tier.min > 1 ? MEMBER_BULK_DISCOUNT : MEMBER_DISCOUNT;
+  const exact = ((unit * (1 - tier.percent / 100) * (quantity - tier.free)) / quantity) * (1 - off) * 100;
+  // Half a cent goes up, as in PHP: 12.325 is 12.33, though the computer holds it as 12.32499….
+  const each = Math.round(Number(exact.toFixed(6))) / 100;
   return Math.round(each * quantity * 100) / 100;
 };
 

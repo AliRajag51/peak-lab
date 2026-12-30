@@ -67,7 +67,7 @@ export default function OrderSummary({
         )}
         {memberSaved > 0 && (
           <div className="flex justify-between gap-4 font-semibold text-blue-deep">
-            <dt>Member discount (20%)</dt>
+            <dt>Member discount{lines.some((line) => line.memberBulk) ? "" : " (20%)"}</dt>
             <dd className="tnum">−{money(memberSaved)}</dd>
           </div>
         )}

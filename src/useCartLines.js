@@ -15,7 +15,7 @@ import { comingFor, newArrivals } from "./lib/incoming";
  *   full    the price of one × quantity, before the bulk deal
  *   gift    the $0 line WooCommerce added: the free BAC water from $450 (Peak Lab Deals)
  *   arriving  products on their way into the cart: a name and a picture, never a price
- *   memberSaved  the 20% WooCommerce takes off for members (membership in the
+ *   memberSaved  the 20% (10% on bulk lines) WooCommerce takes off for members (membership in the
  *           cart, or an active member), shown as its own row. Line prices are
  *           shown before it.
  */
@@ -85,6 +85,7 @@ export default function useCartLines() {
       quantity: item.quantity,
       total,
       full,
+      memberBulk: line.memberBulk === true,
       tier: volume ? tierFor(item.quantity) : null,
       next: volume ? nextTier(product, item.quantity) : null,
       // What WooCommerce's codes took off this line (see src/data/codes.js).

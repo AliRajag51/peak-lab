@@ -7,20 +7,22 @@ import useCartLines from "../useCartLines";
 import PromoCode from "./PromoCode";
 import CartLoading from "./CartLoading";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
-import { MEMBER_DISCOUNT } from "../data/pricing";
+import { lineTotal } from "../data/pricing";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
 import { BusyLabel } from "./Busy";
 import { ChosenGifts, GiftStrip } from "./GiftTiers";
 
-/* Offers the 3-Month Membership with what it would save on this cart. The 20% is not given on bulk lines,
-   so only lines without a bulk deal count. */
+/* Offers the 3-Month Membership with what it would save on this cart. 20% on single vials,
+   10% off the bulk price on bulk lines, as WooCommerce charges members. */
 function MemberUpsell({ lines, onAdd, adding }) {
   const plan = memberships.find((item) => item.id === "monthly-membership") || memberships[0];
   if (!plan) return null;
   const cost = plan.sizes[0].price;
+  const onBulk = (line) => line.tier?.min > 1;
   const saving =
-    Math.round(lines.reduce((sum, line) => sum + (line.total < line.full - 0.004 ? 0 : line.full * MEMBER_DISCOUNT), 0) * 100) / 100;
+    Math.round(lines.reduce((sum, line) => sum + Math.max(0, line.total - lineTotal(line.product, line.variant.price, line.quantity, true)), 0) * 100) / 100;
+  const allBulk = lines.every(onBulk);
   if (saving <= 0) return null;
   const busy = adding.includes(plan.id);
   return (
@@ -29,7 +31,7 @@ function MemberUpsell({ lines, onAdd, adding }) {
       <div className="min-w-0 flex-1">
         <p className="member-upsell-eyebrow">
           <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
-          Members save 20%
+          {allBulk ? "Members save an extra 10%" : "Members save 20%"}
         </p>
         <p className="member-upsell-title">
           Save <span className="tnum">{money(saving)}</span> more on this order
@@ -37,7 +39,7 @@ function MemberUpsell({ lines, onAdd, adding }) {
         <p className="member-upsell-note">
           {saving >= cost
             ? "The membership pays for itself today."
-            : `Add the ${plan.name} for ${money(cost)}. 20% off every order.`}
+            : `Add the ${plan.name} for ${money(cost)}. 20% off, and 10% off bulk prices.`}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <button type="button" className="member-upsell-add" onClick={() => onAdd(plan)} disabled={busy} aria-busy={busy || undefined}>
