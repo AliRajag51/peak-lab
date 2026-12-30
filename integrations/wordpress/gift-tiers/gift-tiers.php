@@ -5,11 +5,11 @@
  * Version: 1.0.0
  * Requires Plugins: woocommerce
  *
- * Asked for by the client team on 30 Dec 2026, for Peak Lab and StrikePoint: $250 = choose 1, $500 = choose 2,
- * $750 = choose 3, each level with its own list. Built the way Voltera's gift ladder is.
+ * Asked for by the client team on 30 Dec 2026, for Peak Lab and StrikePoint: one gift from the list of each level
+ * reached, at $250, $500, $750 and $1,000 (Devin's lists). Built the way Voltera's gift ladder is.
  *
  *  - What counts is what the shopper pays for goods after every discount and code; shipping and memberships do not.
- *  - An order is at one level: the highest it reaches. "Levels add up" in the settings changes that.
+ *  - Levels add up: $500 gives the gift of $250 too. Without that tick only the highest level reached counts.
  *  - A gift is an ordinary $0 cart line, so stock, packing slips and emails work by themselves. It leaves the cart when
  *    the order drops below its level. Its quantity is fixed at one, codes do not see it, and the shop's own deals
  *    (bulk pricing, the free bacteriostatic water) neither count nor price it.
@@ -34,11 +34,12 @@ final class Gift_Tiers {
 	public static function defaults() {
 		return array(
 			'audience' => 'off',
-			'adds_up'  => 'no',
+			'adds_up'  => 'yes',
 			'tiers'    => array(
 				array( 'min' => 250, 'pick' => 1, 'gifts' => array() ),
-				array( 'min' => 500, 'pick' => 2, 'gifts' => array() ),
-				array( 'min' => 750, 'pick' => 3, 'gifts' => array() ),
+				array( 'min' => 500, 'pick' => 1, 'gifts' => array() ),
+				array( 'min' => 750, 'pick' => 1, 'gifts' => array() ),
+				array( 'min' => 1000, 'pick' => 1, 'gifts' => array() ),
 			),
 		);
 	}
@@ -66,11 +67,11 @@ final class Gift_Tiers {
 		return $id && user_can( $id, 'manage_options' );
 	}
 
-	/** A gift that can be sent now: a single product or size, on sale and in stock. */
+	/** A gift the shop sells now, a single product or size. A stock count below zero is fine: both shops go on selling those. */
 	private static function available( $id ) {
 		$product = wc_get_product( $id );
 		if ( ! $product || ! $product->is_type( array( 'simple', 'variation' ) ) || 'publish' !== $product->get_status()
-			|| ! $product->is_purchasable() || ! $product->is_in_stock() || $product->is_on_backorder( 1 ) ) {
+			|| ! $product->is_purchasable() || ! $product->is_in_stock() ) {
 			return null;
 		}
 		return $product;
@@ -165,6 +166,8 @@ final class Gift_Tiers {
 				// A copy, so a paid line of the same product keeps its price.
 				$cart->cart_contents[ $key ]['data'] = clone $item['data'];
 				$cart->cart_contents[ $key ]['data']->set_price( 0 );
+				// not "savings" either: the checkout adds up regular prices
+				$cart->cart_contents[ $key ]['data']->set_regular_price( 0 );
 			}
 		}
 	}

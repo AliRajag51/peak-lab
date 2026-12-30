@@ -11,6 +11,7 @@ export function giftState(tiers) {
   const next = levels.find((level) => !level.reached) || null;
   return {
     levels,
+    addsUp: Boolean(tiers.addsUp),
     earned,
     // gifts the order gives, and how many of them are still to choose
     allowed: earned.reduce((sum, level) => sum + level.pick, 0),

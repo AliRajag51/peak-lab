@@ -19,7 +19,7 @@ export function GiftStrip({ className = "" }) {
   const { cart, setGiftsFor } = useSite();
   const state = giftState(cart.giftTiers);
   if (!state) return null;
-  const { open, allowed, next, toNext } = state;
+  const { open, allowed, next, toNext, addsUp } = state;
   return (
     <button
       type="button"
@@ -37,7 +37,7 @@ export function GiftStrip({ className = "" }) {
         </strong>
         {next ? (
           <span className={open ? "text-white/85" : "text-muted"}>
-            {money(toNext)} more to choose {allowed ? next.pick : giftCount(next.pick)}
+            {money(toNext)} more to choose {!allowed ? giftCount(next.pick) : addsUp ? `${next.pick} more` : next.pick}
           </span>
         ) : (
           <span className={open ? "text-white/85" : "text-muted"}>You have the highest level</span>
@@ -113,9 +113,9 @@ function GiftCard({ gift, chosen, locked, full, onPick }) {
 function GiftWindow({ state, forCheckout, onClose }) {
   const { chooseGifts } = useSite();
   const dialog = useRef(null);
-  const { levels, earned } = state;
+  const { levels, earned, addsUp } = state;
   const top = earned.at(-1);
-  const [shown, setShown] = useState((top || levels.find((level) => !level.reached) || levels[0]).min);
+  const [shown, setShown] = useState((earned.find((level) => level.chosen.length < level.pick) || top || levels.find((level) => !level.reached) || levels[0]).min);
   const [picks, setPicks] = useState(() => Object.fromEntries(earned.map((level) => [level.min, level.chosen])));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -140,6 +140,8 @@ function GiftWindow({ state, forCheckout, onClose }) {
   const chosen = earned.reduce((sum, item) => sum + (picks[item.min] || []).length, 0);
   const changed = earned.filter((item) => !sameGifts(picks[item.min] || [], item.chosen));
   const full = picked.length >= level.pick && level.pick > 1;
+  // with a gift from each level: this one is chosen, on to the next that is not
+  const onward = picked.length >= level.pick ? earned.find((item) => item !== level && (picks[item.min] || []).length < item.pick) : undefined;
 
   const leave = () => {
     setBusy(true);
@@ -176,7 +178,7 @@ function GiftWindow({ state, forCheckout, onClose }) {
               {top ? "Choose your free gifts" : "Free gifts with your order"}
             </h2>
             <p className="mt-1 text-[14px] text-muted">
-              {top ? "They go in the box with your order." : `Spend ${money(state.toNext)} more to choose your first one.`}
+              {top ? (addsUp && earned.length > 1 ? "One list for each amount your order has reached." : "They go in the box with your order.") : `Spend ${money(state.toNext)} more to choose your first one.`}
             </p>
           </div>
           <button type="button" aria-label="Close" disabled={busy} onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/10 hover:border-blue hover:bg-blue hover:text-white">
@@ -191,15 +193,20 @@ function GiftWindow({ state, forCheckout, onClose }) {
               type="button"
               aria-pressed={item.min === level.min}
               onClick={() => setShown(item.min)}
-              className={`rounded-2xl border-2 px-2.5 py-2.5 text-left transition-colors sm:px-4 ${
+              className={`relative rounded-2xl border-2 px-2.5 py-2.5 text-left transition-colors sm:px-4 ${
                 item.min === level.min ? "border-blue-deep bg-soft" : "border-ink/10 hover:border-blue/40"
               }`}
             >
               <span className="flex items-center gap-1.5 text-[16px] font-bold tnum sm:text-[18px]">
                 {whole(item.min)}
-                {item.reached ? <Check size={15} strokeWidth={3} className="text-blue-deep" aria-label="reached" /> : <Lock size={13} strokeWidth={2.2} className="text-muted" aria-label="not reached yet" />}
+                {/* on a phone the four amounts fill the row: the mark sits on the corner */}
+                <span className="max-sm:absolute max-sm:-right-1.5 max-sm:-top-1.5 max-sm:grid max-sm:size-5 max-sm:place-items-center max-sm:rounded-full max-sm:bg-white max-sm:ring-1 max-sm:ring-ink/15">
+                  {item.reached ? <Check strokeWidth={3} className="size-3 text-blue-deep sm:size-[15px]" aria-label="reached" /> : <Lock strokeWidth={2.2} className="size-3 text-muted sm:size-[13px]" aria-label="not reached yet" />}
+                </span>
               </span>
-              <span className="block text-[12.5px] text-muted sm:text-[13px]">Choose {item.pick}</span>
+              <span className={`block text-[12.5px] sm:text-[13px] ${item.earned && (picks[item.min] || []).length ? "font-semibold text-blue-deep" : "text-muted"}`}>
+                {item.earned && (picks[item.min] || []).length ? `${picks[item.min].length} chosen` : `Choose ${item.pick}`}
+              </span>
             </button>
           ))}
         </div>
@@ -212,7 +219,7 @@ function GiftWindow({ state, forCheckout, onClose }) {
               : `Spend ${money(level.min - state.spend)} more to choose ${level.pick} of these.`}
         </p>
 
-        <ul className="mt-3 grid min-h-0 flex-1 auto-rows-max grid-cols-2 gap-3 overflow-y-auto overscroll-contain px-5 pb-5 sm:grid-cols-4 sm:px-7">
+        <ul key={level.min} className="mt-3 grid min-h-0 flex-1 auto-rows-max grid-cols-2 gap-3 overflow-y-auto overscroll-contain px-5 pb-5 sm:grid-cols-4 sm:px-7">
           {level.gifts.map((gift) => (
             <GiftCard
               key={gift.id}
@@ -235,7 +242,11 @@ function GiftWindow({ state, forCheckout, onClose }) {
             ) : (
               <button type="button" className="btn btn-line" disabled={busy} onClick={onClose}>{top ? "Not now" : "Keep shopping"}</button>
             )}
-            {top && (
+            {onward ? (
+              <button type="button" className="btn btn-ink" disabled={busy} onClick={() => setShown(onward.min)}>
+                Next: your {whole(onward.min)} gift
+              </button>
+            ) : top && (
               <button type="button" className="btn btn-ink disabled:opacity-40" disabled={busy || (forCheckout ? !chosen : !changed.length)} aria-busy={busy || undefined} onClick={save}>
                 <BusyLabel busy={busy} text={forCheckout ? "Opening checkout" : "Saving"}>
                   {!chosen ? (forCheckout ? "Choose a gift" : "Save without gifts") : `Add ${giftCount(chosen)}${forCheckout ? " and check out" : ""}`}

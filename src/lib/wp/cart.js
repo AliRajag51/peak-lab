@@ -50,6 +50,7 @@ function giftTiers(cart) {
   if (!data?.active || !Array.isArray(data.levels)) return null;
   return {
     spend: Number(data.spend) || 0,
+    addsUp: Boolean(data.adds_up),
     levels: data.levels.map((level) => ({
       min: Number(level.min),
       pick: Number(level.pick),
