@@ -25,6 +25,7 @@ test("kits, atomizers and memberships get no volume pricing", () => {
 
 test("order rewards at $200, $450 and $800", () => {
   assert.deepEqual(REWARDS.map((reward) => reward.at), [200, 450, 800]);
+  assert.equal(REWARDS[1].label, "Free 10 mL BAC"); // the size Peak Lab Deals adds in WooCommerce
   // The amount WooCommerce adds the free water at is the one the meter shows.
   const plugin = readFileSync(new URL("../integrations/wordpress/peak-lab-deals.php", import.meta.url), "utf8");
   assert.equal(Number(plugin.match(/GIFT_MIN\s*=\s*([\d.]+)/)[1]), REWARDS.find((r) => r.key === "bac").at);

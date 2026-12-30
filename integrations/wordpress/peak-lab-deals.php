@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Deals
  * Description: Bulk pricing for vials (3 = 15% off, 5 = 1 free, 10+ = 40% off) charged by WooCommerce itself, and no percentage code on top of bulk pricing.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires Plugins: woocommerce
  *
  * Installed on the live store on 22 Dec 2026 on the owner's word, after testing on the staging copy (production change
@@ -20,7 +20,7 @@
  *    pays the bulk price only, like everyone else. A 10-vial kit is already bulk priced, so a member pays the kit price
  *    (the theme's 20% is taken back on kit and bulk lines). The 20% still applies to lines without a bulk deal.
  *
- *  - A free 30 mL bacteriostatic water comes with $450 or more of products (Devin, 23 Dec 2026): added to the cart as a
+ *  - A free 10 mL bacteriostatic water comes with $450 or more of products (30 mL until 30 Dec 2026): added to the cart as a
  *    $0 line, taken away when the cart drops below. The amount counts after bulk pricing and before codes and the member
  *    20%, without memberships: the number the storefront's cart shows. As StrikePoint Deals does.
  *
@@ -102,7 +102,7 @@ final class Peak_Lab_Deals {
 			|| ( function_exists( 'plhc_cart_customer_is_member' ) && plhc_cart_customer_is_member() );
 	}
 
-	/** The free water: the 30 mL size of the BAC water, while it is sold and in stock. */
+	/** The free water: the 10 mL size of the BAC water, while it is sold and in stock. */
 	private static function gift_variation() {
 		$post = get_page_by_path( self::GIFT_SLUG, OBJECT, 'product' );
 		$prod = $post && 'publish' === $post->post_status ? wc_get_product( $post->ID ) : null;
@@ -111,7 +111,7 @@ final class Peak_Lab_Deals {
 		}
 		foreach ( $prod->get_children() as $vid ) {
 			$v = wc_get_product( $vid );
-			if ( $v && $v->is_in_stock() && preg_match( '/^30\s*ml$/i', trim( (string) current( $v->get_attributes() ) ) ) ) {
+			if ( $v && $v->is_in_stock() && preg_match( '/^10\s*ml$/i', trim( (string) current( $v->get_attributes() ) ) ) ) {
 				return $v;
 			}
 		}

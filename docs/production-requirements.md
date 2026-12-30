@@ -72,7 +72,7 @@ must match what WooCommerce actually charges:
 |---|---|---|---|
 | Volume tiers: 3 = 15% off, 5 = 1 free, 10+ = 40% off | `src/data/pricing.js` | No quantity-discount plugin listed. 10-vial kits are **separate products**, e.g. GLP-3 5 mg kit **$560** (= $56/vial) vs UI "10+ vials 40% off, $37.63 each". | Owner to confirm the real rule; likely show kit products instead of computed tiers. |
 | Promo `CYBER5378`, $53.78 off over $180 | `src/data/promos.js` | Unknown (coupons not readable without admin). | Use WooCommerce coupon validation via Store API in the real cart. |
-| Free shipping ≥ $200, free 30 ml BAC ≥ $450, next-day ≥ $800 | `src/data/rewards.js` | Unknown (shipping zones not read). | Confirm; display WooCommerce's shipping rates. |
+| Free shipping ≥ $200, free 10 ml BAC ≥ $450, next-day ≥ $800 | `src/data/rewards.js` | Unknown (shipping zones not read). | Confirm; display WooCommerce's shipping rates. |
 | Member discount 20% | `src/data/member.js` | Read 2026-12-22: Woodmart `functions.php` (`plp_*`) charges it for active members and carts holding a membership. | Done; see R13 for signed-in members. |
 | Order rewards copy vs Peak Lab Rewards points | `src/data/rewards.js` | Points: 100 = $1, min 1,000, 90-day expiry, 5% Zelle / 2% other. | Align copy with the real points programme. |
 

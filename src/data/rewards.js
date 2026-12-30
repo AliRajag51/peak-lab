@@ -5,7 +5,7 @@
 // the same). The $800 step is STOREFRONT ONLY: WooCommerce does not have it yet.
 export let REWARDS = [
   { at: 200, key: "shipping", title: "free 2-Day shipping", label: "Free shipping" },
-  { at: 450, key: "bac", title: "a free 30 mL BAC water", label: "Free 30 mL BAC" },
+  { at: 450, key: "bac", title: "a free 10 mL BAC water", label: "Free 10 mL BAC" },
   { at: 800, key: "next-day", title: "free next business day shipping", label: "Free next-day" },
 ];
 
