@@ -3,6 +3,7 @@ import { getStorefrontCatalog } from "@/lib/wp/catalog";
 import { checkoutHandoffAvailable } from "@/lib/wp/backend";
 import { getPost, getPosts, knownPostSlugs } from "@/lib/wp/posts";
 import { getPolicy } from "@/lib/wp/pages";
+import { getGiftTiers } from "@/lib/wp/gifts";
 import { blogMetadataFor, blogStructuredDataFor, metadataFor, structuredDataFor } from "@/lib/seo";
 import Storefront from "../Storefront";
 
@@ -33,6 +34,10 @@ const asJsonLd = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 // The WordPress text a page shows, so it is in the HTML too. Without it the page reads it in the browser, as before.
 async function contentFor([page, id]) {
   try {
+    if (!page) {
+      const gifts = await getGiftTiers();
+      return gifts && { gifts };
+    }
     if (page === "blog") {
       const posts = await getPosts();
       const post = /^[a-z0-9-]{1,120}$/.test(id || "") ? await getPost(id) : null;

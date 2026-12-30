@@ -31,3 +31,12 @@ export function toggleGift(level, picked, id) {
 export const sameGifts = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
 
 export const giftCount = (n) => `${n} free ${n === 1 ? "gift" : "gifts"}`;
+
+/** What an order of each amount gives: how many gifts, and the most they are worth. */
+export function giftOffer({ levels, addsUp }) {
+  const worth = (level) => [...level.gifts].sort((a, b) => b.price - a.price).slice(0, level.pick).reduce((sum, gift) => sum + gift.price, 0);
+  return levels.map((level, n) => {
+    const given = addsUp ? levels.slice(0, n + 1) : [level];
+    return { ...level, count: given.reduce((sum, l) => sum + l.pick, 0), worth: given.reduce((sum, l) => sum + worth(l), 0) };
+  });
+}

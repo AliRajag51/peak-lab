@@ -45,7 +45,7 @@ const isGift = (item, minor) =>
 const TIERS = "gift-tiers";
 const giftLevel = (item) => Number(item.extensions?.[TIERS]?.level) || 0;
 
-function giftTiers(cart) {
+export function giftTiers(cart) {
   const data = cart.extensions?.[TIERS];
   if (!data?.active || !Array.isArray(data.levels)) return null;
   return {

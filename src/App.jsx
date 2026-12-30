@@ -34,6 +34,7 @@ import AgeGate from "./components/AgeGate";
 import Announcement from "./components/Announcement";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
+import GiftBand from "./components/GiftBand";
 import Shop from "./components/Shop";
 import BulkSavings from "./components/BulkSavings";
 import NewArrivals from "./components/NewArrivals";
@@ -56,6 +57,7 @@ function Home() {
   return (
     <>
         <Hero />
+        <GiftBand />
         <Shop />
         <BulkSavings />
         {/* <CompoundF,eature /> */}
