@@ -124,7 +124,7 @@ export function structuredDataFor(slug, catalog) {
   const url = `${SITE_URL}/product/${product.slug || product.id}`;
   const image = product.imageLarge || product.image;
   const offers = (product.sizes || [])
-    .filter((size) => Number.isFinite(size.price))
+    .filter((size) => size.price > 0) // a size not priced yet is not an offer of $0
     .map((size) => ({
       "@type": "Offer",
       name: size.size,

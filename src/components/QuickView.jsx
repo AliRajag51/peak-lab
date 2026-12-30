@@ -3,6 +3,7 @@ import { X, Minus, Plus } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { products, money, memberPrice } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal } from "../data/pricing";
+import { canBuy, hasPrice } from "../data/stock";
 import { CoaLink, SaleBadge, VolumePicker, WasPrice } from "./ProductBits";
 
 export default function QuickView() {
@@ -30,6 +31,8 @@ export default function QuickView() {
   }, [quickView?.id]);
 
   const variant = product.sizes[sizeIndex] || product.sizes[0];
+
+  const buyable = canBuy(variant);
 
   const totalPrice = lineTotal(product, variant.price, quantity);
 
@@ -150,7 +153,7 @@ export default function QuickView() {
             </div>
           </div>
 
-          {hasVolume(product) && VOLUME_TIERS && (
+          {buyable && hasVolume(product) && VOLUME_TIERS && (
             <div className="mt-4">
               <VolumePicker product={product} variant={variant} quantity={quantity} onChange={setQuantity} />
             </div>
@@ -168,13 +171,13 @@ export default function QuickView() {
                   className="tnum font-display text-[24px] font-bold leading-tight tracking-tight text-ink md:text-[28px]"
                 >
                   <span key={`${sizeIndex}-${quantity}`} className="price-swap">
-                    {money(totalPrice)}
+                    {hasPrice(variant) ? money(totalPrice) : "Out of stock"}
                   </span>
                 </span>
                 {quantity === 1 && <WasPrice variant={variant} className="ml-2 text-[15px]" />}
               </div>
               {/* Quantity */}
-              <div className="shrink-0">
+              <div className="shrink-0" hidden={!buyable}>
                 <div
                   className="inline-flex items-center rounded-full border border-ink/10 bg-white p-0.5"
                   role="group"
@@ -213,12 +216,13 @@ export default function QuickView() {
               <button
                 type="button"
                 className="btn btn-ink w-full"
+                disabled={!buyable}
                 onClick={() => {
                   add(product.id, variant.size, quantity);
                   close();
                 }}
               >
-                Add to cart
+                {buyable ? "Add to cart" : "Out of stock"}
               </button>
 
               <a href={product.url} className="btn btn-line w-full">

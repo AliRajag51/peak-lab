@@ -4,6 +4,7 @@ import { useSite } from "../SiteContext";
 import { products, bestsellers, money, memberPrice } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
 import { FREE_SHIPPING } from "../data/rewards";
+import { canBuy, hasPrice } from "../data/stock";
 import useDispatchClock from "../useDispatchClock";
 import { useSearch } from "../router";
 import ProductCard from "../components/ProductCard";
@@ -39,10 +40,11 @@ function Product({ product }) {
   const variant = product.sizes[sizeIndex];
   // The product view, and each size chosen, for the tracking tags (as WordPress's product page sends them).
   useEffect(() => trackViewItem(variant.variationId || product.wcId, cart), [variant]); // eslint-disable-line react-hooks/exhaustive-deps
-  const volume = hasVolume(product);
+  const buyable = canBuy(variant);
+  const volume = buyable && hasVolume(product);
   const total = lineTotal(product, variant.price, quantity);
   const saving = variant.price * quantity - total;
-  const next = nextTier(product, quantity);
+  const next = buyable ? nextTier(product, quantity) : null;
   const showKit = quantity >= 10 && variant.kit;
   const related = bestsellers.filter((item) => item.id !== product.id).slice(0, 4);
 
@@ -72,7 +74,7 @@ function Product({ product }) {
             {/* product.description is hidden for now (Devin, 23 Dec 2026): the WordPress texts are not in one style yet. */}
 
             <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-display tnum text-[32px] font-bold tracking-tight">{money(variant.price)}</span>
+              <span className="font-display tnum text-[32px] font-bold tracking-tight">{hasPrice(variant) ? money(variant.price) : "Out of stock"}</span>
               <WasPrice variant={variant} className="text-lg" />
               {volume && <span className="text-[14px] text-muted">per vial</span>}
             </p>
@@ -114,24 +116,28 @@ function Product({ product }) {
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Stepper label="Quantity" quantity={quantity} onChange={setQuantity} />
+              {buyable && <Stepper label="Quantity" quantity={quantity} onChange={setQuantity} />}
               <button
                 type="button"
                 className="btn btn-ink min-h-[48px] flex-1 basis-[220px]"
                 onClick={() => add(product.id, variant.size, quantity)}
-                disabled={adding.includes(product.id)}
+                disabled={!buyable || adding.includes(product.id)}
                 aria-busy={adding.includes(product.id) || undefined}
               >
                 <BusyLabel busy={adding.includes(product.id)} text="Adding to cart">
-                  <span>
-                    Add to cart · <span className="tnum">{money(total)}</span>
-                  </span>
+                  {buyable ? (
+                    <span>
+                      Add to cart · <span className="tnum">{money(total)}</span>
+                    </span>
+                  ) : (
+                    "Out of stock"
+                  )}
                 </BusyLabel>
               </button>
             </div>
 
             <p className="mt-3 min-h-[1.5em] text-[14px] text-muted" aria-live="polite">
-              {saving > 0.004 && (
+              {buyable && saving > 0.004 && (
                 <strong className="text-blue-deep">You save {money(saving)}. </strong>
               )}
               {next && `Add ${next.min - quantity} more for ${next.saving}.`}

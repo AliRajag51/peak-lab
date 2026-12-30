@@ -3,6 +3,7 @@ import { Eye, Check } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
 import { hasVolume, lineTotal } from "../data/pricing";
+import { canBuy, hasPrice } from "../data/stock";
 import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
 import { BusyLabel } from "./Busy";
 
@@ -16,6 +17,7 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
   const [added, setAdded] = useState(false);
 
   const variant = product.sizes[sizeIndex];
+  const buyable = canBuy(variant);
   const more = product.sizes.length - SHOWN;
 
   const busy = adding.includes(product.id);
@@ -116,7 +118,7 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
           {/* Price & Add to Cart */}
           <div className="mt-auto pt-3">
             <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2 border-t border-ink/[0.07] pt-2.5">
-              {pack > 1 ? (
+              {pack > 1 && buyable ? (
                 <>
                   <span className="tnum text-[18px] font-bold tracking-tight text-ink sm:text-xl" data-price>
                     <span key={`${sizeIndex}-${pack}`} className="price-swap">
@@ -135,11 +137,11 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
                     data-price
                   >
                     <span key={sizeIndex} className="price-swap">
-                      {money(variant.price)}
+                      {hasPrice(variant) ? money(variant.price) : "Out of stock"}
                     </span>
                   </span>
                   <WasPrice variant={variant} className="text-[13px]" />
-                  {hasVolume(product) && (
+                  {buyable && hasVolume(product) && (
                     <a href={`${product.url}?qty=10`} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
                       Buy 10+, save 40%
                     </a>
@@ -153,9 +155,9 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
                 type="button"
                 className={`btn w-full ${added ? "btn-line" : "btn-ink"}`}
                 onClick={addToCart}
-                disabled={busy}
+                disabled={busy || !buyable}
                 aria-busy={busy || undefined}
-                aria-label={pack > 1 ? `Add ${pack} ${product.name} to cart` : `Add ${product.name} to cart`}
+                aria-label={!buyable ? `${product.name} ${variant.size} is out of stock` : pack > 1 ? `Add ${pack} ${product.name} to cart` : `Add ${product.name} to cart`}
               >
                 {busy ? (
                   <BusyLabel busy text="Adding" />
@@ -164,6 +166,8 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
                     <Check size={14} strokeWidth={2.5} />
                     Added
                   </>
+                ) : !buyable ? (
+                  "Out of stock"
                 ) : pack > 1 ? (
                   `Add ${pack} to Cart`
                 ) : (

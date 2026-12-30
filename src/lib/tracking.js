@@ -117,7 +117,11 @@ const fixed = (n) => round(n).toFixed(2);
 const names = (product) => product.wcCategoryNames || [];
 /** GTM4WP reports the product's main category; "All Products" holds everything, so it is skipped. */
 const mainCategory = (product) => names(product).find((c) => c !== "All Products") ?? names(product)[0] ?? "";
-const lowest = (product) => product.sizes.reduce((a, b) => (b.price < a.price ? b : a), product.sizes[0]);
+// A size entered at $0 (not priced yet) is not the lowest price.
+const lowest = (product) => {
+  const priced = product.sizes.filter((size) => size.price > 0);
+  return (priced.length ? priced : product.sizes).reduce((a, b) => (b.price < a.price ? b : a));
+};
 const absolute = (url) => (typeof window === "undefined" || /^https?:/.test(url) ? url : new URL(url, window.location.origin).href);
 
 /** The WordPress file behind a storefront image (served through /_next/image). */
