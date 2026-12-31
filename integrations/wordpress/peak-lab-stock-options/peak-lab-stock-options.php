@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Peak Lab Stock Options
- * Description: One choice per product or size: out of stock, out of stock and in testing, or out of stock with backorders allowed. Keeps the "Notify me" list and emails people once when their size is back. See WooCommerce > Notify me list.
- * Version: 1.1.0
+ * Description: One choice per product or size: out of stock, out of stock and in testing, or out of stock with backorders allowed. Keeps the "Notify me" list and emails people once when their size is back. See WooCommerce > Backordered products and WooCommerce > Notify me list.
+ * Version: 1.2.0
  * Requires Plugins: woocommerce
  * Requires PHP: 8.0
  *
@@ -14,7 +14,9 @@
  *    checkout follow it as well. The stock count and the saved WooCommerce settings are never changed.
  *  - A choice on the product counts for all its sizes. A size with its own choice keeps that one.
  *  - "Backorders allowed" can carry a day it is expected to ship again (Devin, 31 Dec 2026). The day belongs to the
- *    choice: a size with its own choice has its own day. It is not shown any more once that day has passed.
+ *    choice: a size with its own choice has its own day. The day after, the choice counts as Automatic, and the next
+ *    five minute check takes it away.
+ *  - WooCommerce > Backordered products lists them with their day and a button that sets one back to Automatic.
  *
  * What the website reads: the Store API's stock_availability. Its class says "pl-in-testing" for a product in testing,
  * "pl-notify" where people can ask for the email, and "pl-ships-2027-01-15" for the expected day. No route or field of WooCommerce is changed.
@@ -38,6 +40,7 @@ final class Peak_Lab_Stock_Options {
 	const DATE      = '_pl_stock_date'; // 2027-01-15
 	const CHOICES   = array( 'out', 'testing', 'backorder' );
 	const PAGE      = 'pl-notify-list';
+	const LIST      = 'pl-backordered';
 	const DB        = 'pl_stock_options_db';
 	const DUE       = 'pl_restock_due'; // size => when the next people may be told
 	const CHECK     = 'pl_restock_check';
@@ -72,6 +75,7 @@ final class Peak_Lab_Stock_Options {
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
 		add_action( 'admin_init', array( self::class, 'install' ) );
 		add_action( 'admin_menu', array( self::class, 'menu' ), 81 );
+		add_action( 'admin_post_' . self::LIST, array( self::class, 'back_in_stock' ) );
 		add_action( 'action_scheduler_before_process_queue', array( self::class, 'ensure_check' ), 10, 0 );
 		add_action( self::CHECK, array( self::class, 'check' ), 10, 0 );
 		add_filter( 'wp_privacy_personal_data_exporters', array( self::class, 'exporters' ) );
@@ -98,14 +102,20 @@ final class Peak_Lab_Stock_Options {
 		return is_string( $date ) && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $d ) && checkdate( (int) $d[2], (int) $d[3], (int) $d[1] ) ? $date : '';
 	}
 
-	/** The day a size on backorder is expected to ship again, from the place its choice comes from. '' when none is given or it has passed. */
+	/** A choice as it counts today: a backorder is over the day after its day. */
+	private static function current( $choice, $date ) {
+		$choice = self::clean( $choice );
+		$date   = self::clean_date( $date );
+		return 'backorder' === $choice && '' !== $date && $date < wp_date( 'Y-m-d' ) ? '' : $choice;
+	}
+
+	/** The day a size on backorder is expected to ship again, from the place its choice comes from. '' when none is given. */
 	public static function ships( $product ) {
 		if ( 'backorder' !== self::choice( $product ) ) {
 			return '';
 		}
-		$own  = 'backorder' === self::clean( $product->get_meta( self::META ) );
-		$date = self::clean_date( $own ? $product->get_meta( self::DATE ) : get_post_meta( $product->get_parent_id(), self::DATE, true ) );
-		return $date >= wp_date( 'Y-m-d' ) ? $date : '';
+		$own = 'backorder' === self::current( $product->get_meta( self::META ), $product->get_meta( self::DATE ) );
+		return self::clean_date( $own ? $product->get_meta( self::DATE ) : get_post_meta( $product->get_parent_id(), self::DATE, true ) );
 	}
 
 	private static function readable( $date ) {
@@ -124,11 +134,12 @@ final class Peak_Lab_Stock_Options {
 		if ( ! $product instanceof WC_Product ) {
 			return '';
 		}
-		$own = self::clean( $product->get_meta( self::META ) );
+		$own = self::current( $product->get_meta( self::META ), $product->get_meta( self::DATE ) );
 		if ( '' !== $own || ! $product->is_type( 'variation' ) ) {
 			return $own;
 		}
-		return self::clean( get_post_meta( $product->get_parent_id(), self::META, true ) );
+		$parent = $product->get_parent_id();
+		return self::current( get_post_meta( $parent, self::META, true ), get_post_meta( $parent, self::DATE, true ) );
 	}
 
 	public static function stock_status( $status, $product ) {
@@ -221,7 +232,7 @@ final class Peak_Lab_Stock_Options {
 				'value'         => self::clean_date( $date ),
 				'wrapper_class' => trim( $wrapper . ' pl-stock-date' . ( 'backorder' === $choice ? '' : ' pl-off' ) ),
 				'desc_tip'      => true,
-				'description'   => 'Optional. Customers see "expected to ship around" this day. It goes away by itself once the day has passed.',
+				'description'   => 'Optional. Customers see "expected to ship around" this day. The day after, this product goes back to Automatic by itself.',
 			)
 		);
 	}
@@ -268,6 +279,7 @@ final class Peak_Lab_Stock_Options {
 	private static function keep( $product, $choice, $date = '' ) {
 		$choice = self::clean( $choice );
 		$date   = 'backorder' === $choice ? self::clean_date( $date ) : '';
+		$date   = $date < wp_date( 'Y-m-d' ) ? '' : $date; // A day that is already over is a slip, not a wish to end it.
 		if ( '' === $date ) {
 			$product->delete_meta_data( self::DATE );
 		} else {
@@ -397,8 +409,28 @@ final class Peak_Lab_Stock_Options {
 		return max( 0, (int) $product->get_stock_quantity() - (int) wc_get_held_stock_quantity( $product ) );
 	}
 
+	/** Products and sizes with their own "backorders allowed". */
+	private static function backordered() {
+		global $wpdb;
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND m.meta_value = 'backorder' AND p.post_type IN ('product','product_variation') AND p.post_status <> 'trash'", self::META ) );
+		return array_filter( array_map( 'wc_get_product', array_unique( $ids ) ) );
+	}
+
+	/** Back to Automatic. Only our own two fields are touched. */
+	private static function release( $product ) {
+		$product->delete_meta_data( self::META );
+		$product->delete_meta_data( self::DATE );
+		$product->save_meta_data();
+		wc_delete_product_transients( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() );
+	}
+
 	public static function check() {
 		global $wpdb;
+		foreach ( self::backordered() as $product ) {
+			if ( '' === self::current( 'backorder', $product->get_meta( self::DATE ) ) ) {
+				self::release( $product );
+			}
+		}
 		$table = self::table();
 		$items = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT item_id FROM {$table} WHERE status = 'waiting'" ) );
 		$old   = (array) get_option( self::DUE, array() );
@@ -494,10 +526,65 @@ final class Peak_Lab_Stock_Options {
 		return (bool) $mailer->send( $to, $name . ' is back in stock', $mailer->wrap_message( 'Back in stock', $body ) );
 	}
 
-	/* ------------------------------------------------------------ the page */
+	/* ----------------------------------------------------------- the pages */
 
 	public static function menu() {
+		add_submenu_page( 'woocommerce', 'Backordered products', 'Backordered products', 'manage_woocommerce', self::LIST, array( self::class, 'backorder_screen' ) );
 		add_submenu_page( 'woocommerce', 'Notify me list', 'Notify me list', 'manage_woocommerce', self::PAGE, array( self::class, 'screen' ) );
+	}
+
+	/** A name for the list: the size, or that the choice counts for all sizes. */
+	private static function row_name( $product ) {
+		return self::name( $product ) . ( $product->is_type( 'variable' ) ? ' (all sizes)' : '' );
+	}
+
+	public static function backorder_screen() {
+		$today = wp_date( 'Y-m-d' );
+		$rows  = array();
+		foreach ( self::backordered() as $product ) {
+			$date   = self::clean_date( $product->get_meta( self::DATE ) );
+			$rows[] = array( '' === $date ? '9999' : $date, self::row_name( $product ), $date, $product );
+		}
+		usort( $rows, static function ( $a, $b ) {
+			return array( $a[0], $a[1] ) <=> array( $b[0], $b[1] );
+		} );
+		echo '<div class="wrap"><h1>Backordered products</h1>';
+		$done = isset( $_GET['done'] ) ? wc_get_product( absint( $_GET['done'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification -- Only shows a message.
+		if ( $done ) {
+			$words = array( 'in' => 'It is on sale as usual.', 'backorder' => 'It is still on backorder, because of its product or its WooCommerce stock settings.', 'out' => 'Its stock settings say it is out of stock.', 'testing' => 'Its product is set to in testing.' );
+			$state = self::state( $done );
+			echo '<div class="notice notice-' . ( 'in' === $state ? 'success' : 'warning' ) . '"><p><strong>' . esc_html( self::row_name( $done ) ) . '</strong> is back to Automatic. ' . esc_html( $words[ $state ] ) . '</p></div>';
+		}
+		echo '<p>Products and sizes with the website stock option "Out of stock, backorders allowed". The day after the estimated ship date, they go back to Automatic by themselves. If new stock is late, please move the date before then.</p>';
+		if ( ! $rows ) {
+			echo '<p>Nothing is set to backorder.</p></div>';
+			return;
+		}
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Product</th><th>Estimated ship date</th><th>Reset to default</th></tr></thead><tbody>';
+		foreach ( $rows as list( , $name, $date, $product ) ) {
+			$edit = get_edit_post_link( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() );
+			$day  = '' === $date ? 'No date' : self::readable( $date ) . ( $date === $today ? ' (today)' : ( $date < $today ? ' (passed)' : '' ) );
+			echo '<tr><td><a href="' . esc_url( (string) $edit ) . '">' . esc_html( $name ) . '</a></td><td>' . esc_html( $day ) . '</td><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			echo '<input type="hidden" name="action" value="' . esc_attr( self::LIST ) . '"><input type="hidden" name="item" value="' . (int) $product->get_id() . '">';
+			wp_nonce_field( self::LIST . $product->get_id(), '_wpnonce', false );
+			echo '<button class="button" aria-label="' . esc_attr( $name . ' is back in stock' ) . '">Back in stock</button></form></td></tr>';
+		}
+		echo '</tbody></table></div>';
+	}
+
+	/** The button of the list. */
+	public static function back_in_stock() {
+		$id = absint( $_POST['item'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification -- Checked below.
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( 'Not allowed.', '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( self::LIST . $id );
+		$product = wc_get_product( $id );
+		if ( $product && 'backorder' === self::clean( $product->get_meta( self::META ) ) ) {
+			self::release( $product );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::LIST . '&done=' . $id ) );
+		exit;
 	}
 
 	public static function screen() {
