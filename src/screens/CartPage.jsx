@@ -58,7 +58,7 @@ export default function CartPage() {
                       {product.name}
                     </a>
                     <p className="mt-0.5 text-[13.5px] text-muted">
-                      {variant.size} · {money(variant.price)}
+                      {variant.size} · {money(variant.price)}{backorder && " · On backorder"}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">

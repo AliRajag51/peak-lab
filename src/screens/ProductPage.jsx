@@ -4,7 +4,7 @@ import { useSite } from "../SiteContext";
 import { products, bestsellers, money } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
 import { FREE_SHIPPING } from "../data/rewards";
-import { canBuy, hasPrice } from "../data/stock";
+import { canBuy, hasPrice, NOTIFY_ID, openingSize, sizeNamed, stockState } from "../data/stock";
 import useDispatchClock from "../useDispatchClock";
 import { useSearch } from "../router";
 import ProductCard from "../components/ProductCard";
@@ -12,6 +12,7 @@ import ProductRecord from "../components/ProductRecord";
 import NotFound from "./NotFound";
 import { trackViewItem } from "../lib/tracking";
 import { CoaLink, SaleBadge, Stepper, VolumePicker, WasPrice } from "../components/ProductBits";
+import { NotifyMe, StockBadges, StockNote } from "../components/StockBits";
 import { BusyLabel } from "../components/Busy";
 
 function ShipsLine() {
@@ -29,9 +30,13 @@ function ShipsLine() {
 
 function Product({ product }) {
   const { add, adding, cart } = useSite();
-  const [sizeIndex, setSizeIndex] = useState(0);
-  // A bulk card links here with ?qty=3, 5 or 10 to open on that deal.
   const search = useSearch();
+  // "Notify me" links and emails name their size (?size=10mg). Otherwise the first size that can be bought.
+  const [sizeIndex, setSizeIndex] = useState(() => {
+    const named = sizeNamed(product.sizes, search.get("size"));
+    return named < 0 ? openingSize(product.sizes) : named;
+  });
+  // A bulk card links here with ?qty=3, 5 or 10 to open on that deal.
   const [quantity, setQuantity] = useState(() => {
     const qty = Number(search.get("qty"));
     return [3, 5, 10].includes(qty) ? qty : 1;
@@ -41,6 +46,7 @@ function Product({ product }) {
   // The product view, and each size chosen, for the tracking tags (as WordPress's product page sends them).
   useEffect(() => trackViewItem(variant.variationId || product.wcId, cart), [variant]); // eslint-disable-line react-hooks/exhaustive-deps
   const buyable = canBuy(variant);
+  const state = stockState(variant);
   const volume = buyable && hasVolume(product);
   const total = lineTotal(product, variant.price, quantity);
   const saving = variant.price * quantity - total;
@@ -62,10 +68,13 @@ function Product({ product }) {
             <img
               src={showKit ? variant.kit : variant.image || product.image}
               alt={showKit ? `Ten ${product.name} ${variant.size} vials` : `${product.name} ${variant.size}`}
-              className="h-full w-full object-cover"
+              className={`h-full w-full object-cover${buyable ? "" : " opacity-55"}`}
             />
-            <SaleBadge variant={variant} className="absolute left-4 top-4" />
-            <CoaLink product={product} className="absolute bottom-4 left-4" />
+            <span className="absolute left-4 top-4 flex flex-col items-start gap-1.5">
+              {buyable && <SaleBadge variant={variant} />}
+              <StockBadges size={variant} />
+            </span>
+            {state !== "testing" && <CoaLink product={product} className="absolute bottom-4 left-4" />}
           </figure>
 
           <div className="min-w-0">
@@ -73,9 +82,11 @@ function Product({ product }) {
             <p className="mt-2 font-semibold text-blue-deep">{product.className}</p>
             {/* product.description is hidden for now (Devin, 23 Dec 2026): the WordPress texts are not in one style yet. */}
 
+            <StockNote size={variant} />
+
             <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-display tnum text-[32px] font-bold tracking-tight">{hasPrice(variant) ? money(variant.price) : "Out of stock"}</span>
-              <WasPrice variant={variant} className="text-lg" />
+              <span className={`font-display tnum text-[32px] font-bold tracking-tight${buyable || !hasPrice(variant) ? "" : " text-muted line-through"}`}>{hasPrice(variant) ? money(variant.price) : "Out of stock"}</span>
+              {buyable && <WasPrice variant={variant} className="text-lg" />}
               {volume && <span className="text-[14px] text-muted">per vial</span>}
             </p>
             {variant.price > 0 && (
@@ -143,11 +154,14 @@ function Product({ product }) {
               {next && `Add ${next.min - quantity} more for ${next.saving}.`}
             </p>
 
+            <NotifyMe key={variant.size} product={product} size={variant} />
+
             <ul className="mt-6 space-y-3 border-t border-ink/10 pt-6 text-[14.5px]">
               <li className="flex gap-3">
                 <Truck size={19} className="mt-0.5 shrink-0 text-blue-deep" aria-hidden="true" />
                 <span>
-                  <ShipsLine /> Same-day shipping before 6pm ET, Monday to Friday. Free over {money(FREE_SHIPPING)}.
+                  {!state && <ShipsLine />}{" "}
+                  {state === "backorder" ? "Ships as soon as new stock arrives." : "Same-day shipping before 6pm ET, Monday to Friday."} Free over {money(FREE_SHIPPING)}.
                 </span>
               </li>
               {product.coa && (<li className="flex gap-3">

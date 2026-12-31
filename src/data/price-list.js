@@ -1,5 +1,6 @@
 import { memberPrice } from "./member.js";
 import { TIERS, lineTotal, tierFor } from "./pricing.js";
+import { stockState } from "./stock.js";
 
 /*
  * The products on /pricing, in the order and under the names of the client's design (blends are named by their
@@ -39,6 +40,7 @@ export function priceRows(find) {
         label: sizeText?.[size.size] || `${size.size} ${category === "Supplies" ? "bottle" : "vial"}`,
         image: size.image || product.image,
         inStock: size.inStock !== false,
+        stock: stockState(size),
         price: size.price,
         member: memberPrice(size.price),
       }));

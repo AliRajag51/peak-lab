@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X, Minus, Plus } from "lucide-react";
+import { Bell, X, Minus, Plus } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { products, money, memberPrice } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal } from "../data/pricing";
-import { canBuy, hasPrice } from "../data/stock";
+import { canBuy, hasPrice, notifyHref, stockState } from "../data/stock";
 import { CoaLink, SaleBadge, VolumePicker, WasPrice } from "./ProductBits";
+import { StockBadges, StockNote } from "./StockBits";
 
 export default function QuickView() {
   const { quickView, setQuickView, add } = useSite();
@@ -75,11 +76,14 @@ export default function QuickView() {
             id="qvImg"
             src={variant.image || product.image}
             alt={`${product.name} vial, Peak Lab Peptides`}
-            className="absolute inset-0 h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover${buyable ? "" : " opacity-45"}`}
           />
 
-          <SaleBadge variant={variant} className="absolute left-2.5 top-2.5" />
-          <CoaLink product={product} className="absolute bottom-2.5 left-2.5" />
+          <span className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
+            {buyable && <SaleBadge variant={variant} />}
+            <StockBadges size={variant} />
+          </span>
+          {stockState(variant) !== "testing" && <CoaLink product={product} className="absolute bottom-2.5 left-2.5" />}
         </figure>
 
         {/* Product Information */}
@@ -153,6 +157,8 @@ export default function QuickView() {
             </div>
           </div>
 
+          <StockNote size={variant} />
+
           {buyable && hasVolume(product) && VOLUME_TIERS && (
             <div className="mt-4">
               <VolumePicker product={product} variant={variant} quantity={quantity} onChange={setQuantity} />
@@ -170,11 +176,11 @@ export default function QuickView() {
                   id="qvPrice"
                   className="tnum font-display text-[24px] font-bold leading-tight tracking-tight text-ink md:text-[28px]"
                 >
-                  <span key={`${sizeIndex}-${quantity}`} className="price-swap">
+                  <span key={`${sizeIndex}-${quantity}`} className={`price-swap${buyable || !hasPrice(variant) ? "" : " text-muted line-through"}`}>
                     {hasPrice(variant) ? money(totalPrice) : "Out of stock"}
                   </span>
                 </span>
-                {quantity === 1 && <WasPrice variant={variant} className="ml-2 text-[15px]" />}
+                {buyable && quantity === 1 && <WasPrice variant={variant} className="ml-2 text-[15px]" />}
               </div>
               {/* Quantity */}
               <div className="shrink-0" hidden={!buyable}>
@@ -213,6 +219,12 @@ export default function QuickView() {
 
             {/* Action Buttons */}
             <div className="mt-3 grid grid-cols-2 gap-2">
+              {!buyable && variant.notify ? (
+                <a href={notifyHref(product, variant)} className="btn btn-ink w-full" onClick={close}>
+                  <Bell size={14} strokeWidth={2.2} aria-hidden="true" />
+                  Notify me
+                </a>
+              ) : (
               <button
                 type="button"
                 className="btn btn-ink w-full"
@@ -224,6 +236,7 @@ export default function QuickView() {
               >
                 {buyable ? "Add to cart" : "Out of stock"}
               </button>
+              )}
 
               <a href={product.url} className="btn btn-line w-full">
                 Full details

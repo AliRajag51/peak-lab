@@ -86,6 +86,7 @@ export default function useCartLines() {
       total,
       full,
       memberBulk: line.memberBulk === true,
+      backorder: item.backorder === true,
       tier: volume ? tierFor(item.quantity) : null,
       next: volume ? nextTier(product, item.quantity) : null,
       // What WooCommerce's codes took off this line (see src/data/codes.js).

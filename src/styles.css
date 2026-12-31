@@ -4191,6 +4191,129 @@ html:not(:has(.sale-bar)) {
   line-height: 1.2;
   color: #fff;
 }
+/* Out of stock, in testing, on backorder (Devin, 31 Dec 2026) */
+.stock-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #a3170f;
+  box-shadow: 0 1px 4px rgb(var(--ink) / 0.12);
+}
+.stock-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.stock-badge.is-testing {
+  background: rgb(var(--ink));
+  color: #fff;
+}
+.stock-badge.is-testing::before {
+  display: none;
+}
+.stock-badge.is-backorder {
+  color: rgb(var(--blue-deep));
+}
+.stock-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  border: 1px solid rgb(var(--blue) / 0.25);
+  border-radius: 16px;
+  background: rgb(var(--blue) / 0.06);
+  padding: 14px 16px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.stock-note strong {
+  display: block;
+}
+.stock-note span {
+  color: rgb(var(--ink) / 0.75);
+}
+.notify-box {
+  scroll-margin-top: 120px;
+  margin-top: 20px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  border-radius: 20px;
+  background: rgb(var(--ink) / 0.02);
+  padding: 18px;
+}
+.notify-box h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.notify-box form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.notify-box input[type="email"] {
+  min-width: 0;
+  height: 48px;
+  flex: 1 1 200px;
+  border: 1px solid rgb(var(--ink) / 0.2);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 18px;
+  font-size: 16px;
+}
+.notify-box input[aria-invalid="true"] {
+  border-color: #c8211b;
+}
+.notify-box .btn {
+  min-height: 48px;
+  flex: 0 1 auto;
+}
+.notify-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.notify-help,
+.notify-error {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.65);
+}
+.notify-error {
+  font-weight: 600;
+  color: #a3170f;
+}
+.notify-done {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14.5px;
+}
+.notify-done svg {
+  flex: none;
+  margin-top: 3px;
+  color: #15803d;
+}
+.notify-done span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .coa-link {
   display: inline-flex;
   align-items: center;

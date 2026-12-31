@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import { Check, Plus, ShoppingBag } from "lucide-react";
+import { Bell, Check, Plus, ShoppingBag } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { SaleBadge, WasPrice } from "./ProductBits";
 import { newArrivals, money } from "../data/products";
+import { canBuy, hasPrice, notifyHref, openingSize } from "../data/stock";
+import { StockBadges } from "./StockBits";
 import { BusyLabel } from "./Busy";
 
 /* One card in the moving row. Hovering the row pauses it, and the hovered
@@ -10,7 +12,8 @@ import { BusyLabel } from "./Busy";
 function ArrivalCard({ product, hidden }) {
   const { add, adding } = useSite();
   const [added, setAdded] = useState(false);
-  const first = product.sizes[0];
+  const first = product.sizes[openingSize(product.sizes)];
+  const buyable = canBuy(first);
   const many = product.sizes.length > 1;
 
   const busy = adding.includes(product.id);
@@ -32,12 +35,21 @@ function ArrivalCard({ product, hidden }) {
               alt={hidden ? "" : `${product.name}, Peak Lab Peptides`}
               loading="lazy"
               draggable="false"
-              className="arrival-img"
+              className={`arrival-img${buyable ? "" : " opacity-45"}`}
             />
           </a>
           <span className="arrival-new">New</span>
-          <SaleBadge variant={first} className="absolute right-2.5 top-2.5" />
+          {buyable && <SaleBadge variant={first} className="absolute right-2.5 top-2.5" />}
+          <StockBadges size={first} className="absolute right-2.5 top-2.5 items-end" />
 
+          {!buyable ? (
+            first.notify && (
+              <a href={notifyHref(product, first)} tabIndex={hidden ? -1 : undefined} className="arrival-add" aria-label={`Notify me when ${product.name} ${first.size} is back in stock`}>
+                <Bell size={15} strokeWidth={2.2} aria-hidden="true" />
+                <span>Notify me</span>
+              </a>
+            )
+          ) : (
           <button
             type="button"
             onClick={addToCart}
@@ -61,6 +73,7 @@ function ArrivalCard({ product, hidden }) {
               </>
             )}
           </button>
+          )}
         </figure>
 
         <div className="px-1 pb-1 pt-3">
@@ -72,7 +85,7 @@ function ArrivalCard({ product, hidden }) {
           <p className="mt-1.5 flex items-baseline gap-1.5 text-ink">
             {many && <span className="text-[12px] text-muted">From</span>}
             <span className="tnum text-[16px] font-bold tracking-tight sm:text-[17px]">
-              {money(first.price)}
+              {hasPrice(first) ? money(first.price) : "Out of stock"}
             </span>
             <WasPrice variant={first} className="text-[12.5px]" />
             <span className="text-[12px] text-muted">· {first.size}</span>

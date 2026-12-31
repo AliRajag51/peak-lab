@@ -116,6 +116,8 @@ export function normalizeCart(cart) {
       wasTotal,
       // A gift WooCommerce prices at $0, not a line a code or credit happens to cover in full.
       free: isGift(item, itemMinor),
+      // WooCommerce tells the shopper about a backorder only where the store asks it to.
+      ...(item.show_backorder_badge === true ? { backorder: true } : {}),
       maxStock: Number.isFinite(maximum) && maximum > 0 && maximum < 9999 ? maximum : null,
       editable: item.quantity_limits?.editable !== false,
     };

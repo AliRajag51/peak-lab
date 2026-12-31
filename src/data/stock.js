@@ -4,3 +4,23 @@
  */
 export const canBuy = (size) => size?.inStock !== false && size?.price > 0;
 export const hasPrice = (size) => size?.price > 0;
+
+/*
+ * Devin's three options (31 Dec 2026), chosen in WordPress with the plugin Peak Lab Stock Options:
+ *   "out"        out of stock, no backorders
+ *   "testing"    out of stock, in testing, no backorders
+ *   "backorder"  out of stock, but it can be ordered
+ * null: on sale as usual.
+ */
+export const stockState = (size) => (canBuy(size) ? size.stock || null : size?.stock === "testing" ? "testing" : "out");
+
+/** The size a card or page opens on: the first one that can be bought. */
+export const openingSize = (sizes) => Math.max(0, sizes.findIndex(canBuy));
+
+const plain = (text) => String(text || "").toLowerCase().replace(/\s+/g, "");
+/** The size named in a link (?size=10mg), or -1. */
+export const sizeNamed = (sizes, name) => (name ? sizes.findIndex((size) => plain(size.size) === plain(name)) : -1);
+
+export const NOTIFY_ID = "notify-me";
+/** The product page, open on this size, with the "Notify me" box in view. */
+export const notifyHref = (product, size) => `${product.url}?size=${encodeURIComponent(plain(size.size))}#${NOTIFY_ID}`;

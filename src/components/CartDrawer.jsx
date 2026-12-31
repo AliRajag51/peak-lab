@@ -8,6 +8,7 @@ import PromoCode from "./PromoCode";
 import CartLoading from "./CartLoading";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import { lineTotal } from "../data/pricing";
+import { canBuy, openingSize } from "../data/stock";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
 import { BusyLabel } from "./Busy";
@@ -61,7 +62,7 @@ function MemberUpsell({ lines, onAdd, adding }) {
 
 /* Small product card used for the "Often sold with" suggestions. */
 function Upsell({ product, onAdd, row, busy }) {
-  const first = product.sizes[0];
+  const first = product.sizes[openingSize(product.sizes)];
   const addButton = (
     <button
       type="button"
@@ -147,9 +148,9 @@ export default function CartDrawer() {
   // Four suggestions the shopper does not already have, bestsellers first.
   const inCart = new Set(lines.map((line) => line.product.id));
   const upsells = [...new Set([...bestsellers, ...products])]
-    .filter((product) => !inCart.has(product.id) && product.sizes[0].price != null)
+    .filter((product) => !inCart.has(product.id) && product.sizes.some(canBuy))
     .slice(0, 4);
-  const addUpsell = (product) => add(product.id, product.sizes[0].size);
+  const addUpsell = (product) => add(product.id, product.sizes[openingSize(product.sizes)].size);
 
   return (
     <>
@@ -235,7 +236,7 @@ export default function CartDrawer() {
             <GiftStrip className="mb-3" />
             <ul className="space-y-3">
               {lines.map(
-                ({ key, quantity, shown, pending: updating, removing, product, variant, total, full, tier, next }) => (
+                ({ key, quantity, shown, pending: updating, removing, product, variant, total, full, tier, next, backorder }) => (
                   <li
                     key={key}
                     aria-busy={updating || undefined}
@@ -279,7 +280,7 @@ export default function CartDrawer() {
                       {/* Variant & Unit Price */}
                       <div className="mt-1 flex flex-wrap items-center gap-2">
                         <span className="rounded-md border border-blue/15 bg-blue/5 px-2 py-0.5 text-[11px] font-semibold text-blue-deep">
-                          {variant.size}
+                          {variant.size}{backorder && " · On backorder"}
                         </span>
 
                         <span className="text-xs text-muted tnum">

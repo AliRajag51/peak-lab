@@ -122,6 +122,21 @@ A sale that only lowers the count sends nothing. It is sent after the visitor's 
 - NVM Headless Core's older sender (`NVM_REVALIDATE_SECRET`) stays off; it misses edits made in the classic editor.
 - Rollback: deactivate the plugin.
 
+## R9b. Stock options and the "Notify me" list (Devin, 31 Dec 2026)
+
+Our plugin **Peak Lab Stock Options** (`integrations/wordpress/peak-lab-stock-options`) adds one choice to every product
+and size, "Website stock option": Automatic; out of stock; out of stock, in testing; out of stock, backorders allowed.
+
+- It answers WooCommerce's own stock questions, so the cart and checkout follow it. Stock counts are not changed.
+- The storefront reads it from the Store API (`stock_availability.class`: `pl-in-testing`, `pl-notify`), see
+  `src/lib/catalog/map.js` and `src/data/stock.js`. Without the plugin there is no "Notify me" anywhere.
+- WooCommerce's "Allow" backorders stays silent, as in WooCommerce: many sizes use it and are sold as usual. "Allow,
+  but notify customer" shows the backorder note.
+- "Notify me": `/api/notify` -> `POST /peaklab/v1/restock` (key check of NVM Headless Core) -> its own table. One email
+  through WooCommerce's mailer about 10 to 15 minutes after the size can be bought again. List: WooCommerce > Notify me list.
+- **Status:** tested on staging; live install waits for the owner's word.
+- Rollback: deactivate the plugin.
+
 ## R10. Store API response time on production (observed 2026-12-21)
 
 One anonymous `GET /wp-json/wc/store/v1/products?per_page=1&_fields=id` took **13 s**; the full

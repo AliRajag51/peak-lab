@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Storefront Updates
  * Description: Tells the website at once when something it shows changes here: products, prices, pictures, stock, certificates, posts, pages, the sale banner. See WooCommerce > Website updates.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires Plugins: woocommerce
  *
  * Built the way NextGen Peptides does it (Nextgen Commerce, modules/revalidation.php). The same file runs on Peak Lab
@@ -38,7 +38,7 @@ final class Storefront_Updates {
 	/** Product details the website shows. WordPress reports these only when the value really changes. */
 	const PRODUCT_META = array(
 		'_price', '_regular_price', '_sale_price', '_sku', '_stock_status', '_backorders', '_thumbnail_id',
-		'_product_image_gallery', '_product_attributes', '_default_attributes',
+		'_product_image_gallery', '_product_attributes', '_default_attributes', '_pl_stock_option',
 	);
 	const POST_FIELDS  = array( 'post_title', 'post_content', 'post_excerpt', 'post_name', 'post_status', 'post_parent', 'menu_order' );
 

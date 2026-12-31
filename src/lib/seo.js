@@ -131,7 +131,7 @@ export function structuredDataFor(slug, catalog) {
       ...(size.sku ? { sku: size.sku } : {}),
       price: size.price.toFixed(2),
       priceCurrency: "USD",
-      availability: size.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      availability: `https://schema.org/${size.inStock === false ? "OutOfStock" : size.stock === "backorder" ? "BackOrder" : "InStock"}`,
       url,
     }));
 

@@ -199,7 +199,7 @@ function PriceList({ rows, onCoa }) {
                       <span><span className="pp-pn">{row.name}<Icon name="arrow" className="pp-pa" /></span><small>{row.category}</small></span>
                     </a>
                   </th>
-                  <td className="pp-c-size" data-label="Size"><span className="pp-size">{row.label}</span>{!row.inStock && <span className="pp-out">Out of stock</span>}</td>
+                  <td className="pp-c-size" data-label="Size"><span className="pp-size">{row.label}</span>{row.stock && <span className="pp-out">{{ testing: "Out of stock, in testing", backorder: "Available on backorder" }[row.stock] || "Out of stock"}</span>}</td>
                   <td className="pp-c-pr" data-label="Regular price"><span className="pp-pr">{money(row.price)}</span></td>
                   <td className="pp-c-mem" data-label="Member price">
                     <span className="pp-mp"><Icon name="star" />{money(row.member)}</span>

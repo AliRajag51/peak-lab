@@ -130,9 +130,18 @@ function variationLabel(variation) {
 }
 
 function stockOf(entity) {
-  const inStock = entity.is_in_stock !== false || entity.is_on_backorder === true;
+  // WooCommerce refuses what is not in stock; a size on backorder counts as in stock there.
+  const inStock = entity.is_in_stock !== false;
+  const { text = "", class: marks = "" } = entity.stock_availability || {};
+  // The marks of the plugin Peak Lab Stock Options. Backorder: only where WooCommerce says so to the shopper. A size set
+  // to "Allow" without notifying is sold as usual, and many are.
+  const stock = !inStock
+    ? /\bpl-in-testing\b/.test(marks) ? "testing" : "out"
+    : text && /\bavailable-on-backorder\b/.test(marks) ? "backorder" : null;
   return {
     inStock,
+    ...(stock ? { stock } : {}),
+    ...(!inStock && /\bpl-notify\b/.test(marks) ? { notify: true } : {}),
     purchasable: inStock && entity.is_purchasable !== false,
     lowStock: Number.isFinite(Number(entity.low_stock_remaining)) ? Number(entity.low_stock_remaining) : null,
   };

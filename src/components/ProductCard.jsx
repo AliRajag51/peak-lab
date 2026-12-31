@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Eye, Check } from "lucide-react";
+import { Bell, Eye, Check } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
 import { hasVolume, lineTotal } from "../data/pricing";
-import { canBuy, hasPrice } from "../data/stock";
+import { canBuy, hasPrice, notifyHref, openingSize, stockState } from "../data/stock";
 import { CoaLink, SaleBadge, WasPrice } from "./ProductBits";
+import { StockBadges } from "./StockBits";
 import { BusyLabel } from "./Busy";
 
 // Products with many sizes show the first few; the product page has them all.
@@ -13,7 +14,7 @@ const SHOWN = 4;
 // pack: the home page volume deal (3, 5 or 10 picked there) adds that many and shows the price for them.
 export default function ProductCard({ product, index = 0, still = false, pack = 0 }) {
   const { add, adding, setQuickView } = useSite();
-  const [sizeIndex, setSizeIndex] = useState(0);
+  const [sizeIndex, setSizeIndex] = useState(() => openingSize(product.sizes));
   const [added, setAdded] = useState(false);
 
   const variant = product.sizes[sizeIndex];
@@ -50,12 +51,16 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
               src={variant.image || product.image}
               alt={`${product.name}, Peak Lab Peptides`}
               loading="lazy"
-              className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
+              className={`h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.035]${buyable ? "" : " opacity-45"}`}
             />
           </a>
 
-          <SaleBadge variant={variant} className="absolute left-2 top-2 z-20 sm:left-3 sm:top-3" />
-          <CoaLink product={product} className="absolute bottom-2 left-2 z-20 sm:bottom-3 sm:left-3" />
+          <span className="absolute left-2 top-2 z-20 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
+            {buyable && <SaleBadge variant={variant} />}
+            <StockBadges size={variant} short />
+          </span>
+          {/* In testing: this batch has no certificate yet */}
+          {stockState(variant) !== "testing" && <CoaLink product={product} className="absolute bottom-2 left-2 z-20 sm:bottom-3 sm:left-3" />}
 
           {/* Quick View */}
           <button
@@ -133,14 +138,14 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
               ) : (
                 <>
                   <span
-                    className="tnum text-[18px] font-bold tracking-tight text-ink sm:text-xl"
+                    className={`tnum text-[18px] font-bold tracking-tight sm:text-xl ${buyable || !hasPrice(variant) ? "text-ink" : "text-muted"}`}
                     data-price
                   >
-                    <span key={sizeIndex} className="price-swap">
+                    <span key={sizeIndex} className={`price-swap${buyable || !hasPrice(variant) ? "" : " line-through"}`}>
                       {hasPrice(variant) ? money(variant.price) : "Out of stock"}
                     </span>
                   </span>
-                  <WasPrice variant={variant} className="text-[13px]" />
+                  {buyable && <WasPrice variant={variant} className="text-[13px]" />}
                   {buyable && hasVolume(product) && (
                     <a href={`${product.url}?qty=10`} className="mt-1 w-full text-[12px] font-semibold text-blue-deep hover:underline">
                       Buy 10+, save 40%
@@ -151,6 +156,12 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
             </div>
 
             {/* Global Button */}
+            {!buyable && variant.notify ? (
+              <a href={notifyHref(product, variant)} className="btn btn-line w-full" aria-label={`Notify me when ${product.name} ${variant.size} is back in stock`}>
+                <Bell size={14} strokeWidth={2.2} aria-hidden="true" />
+                Notify me
+              </a>
+            ) : (
               <button
                 type="button"
                 className={`btn w-full ${added ? "btn-line" : "btn-ink"}`}
@@ -174,6 +185,7 @@ export default function ProductCard({ product, index = 0, still = false, pack = 
                   "Add to Cart"
                 )}
               </button>
+            )}
           </div>
         </div>
       </article>
