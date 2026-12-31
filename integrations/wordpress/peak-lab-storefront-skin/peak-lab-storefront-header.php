@@ -203,11 +203,26 @@ if (!function_exists('pl_head_sale_upto')) {
 }
 
 if (!function_exists('pl_head_promo')) {
+	/** The coupon behind the announcement: does it work now, and when does it end (null: no end date). */
+	function pl_head_promo_coupon($code) {
+		$id = '' !== $code && function_exists('wc_get_coupon_id_by_code') ? wc_get_coupon_id_by_code($code) : 0;
+		if (!$id || 'publish' !== get_post_status($id)) {
+			return array('active' => false, 'ends' => null);
+		}
+		$coupon  = new WC_Coupon($id);
+		$expires = $coupon->get_date_expires();
+		return array(
+			'active' => !$expires || $expires->getTimestamp() > time(),
+			'ends'   => $expires ? gmdate('Y-m-d\TH:i:s\Z', $expires->getTimestamp()) : null,
+		);
+	}
+
 	/**
 	 * The announcement (the storefront's src/data/promos.js, from the live store's own header text). Shown only while
-	 * the coupon exists in WooCommerce, so a removed code is never advertised. Filter pl_head_promo to change it.
+	 * the coupon works in WooCommerce, so an ended or removed code is never advertised. Filter pl_head_promo to change
+	 * it. $ended: also when it is over, for the storefront's question below.
 	 */
-	function pl_head_promo() {
+	function pl_head_promo($ended = false) {
 		$promo = (array) apply_filters(
 			'pl_head_promo',
 			array(
@@ -217,7 +232,7 @@ if (!function_exists('pl_head_promo')) {
 			)
 		);
 		$code = isset($promo['code']) ? (string) $promo['code'] : '';
-		if ('' === $code || !function_exists('wc_get_coupon_id_by_code') || !wc_get_coupon_id_by_code($code)) {
+		if (!$ended && !pl_head_promo_coupon($code)['active']) {
 			return null;
 		}
 		return array(
@@ -227,6 +242,29 @@ if (!function_exists('pl_head_promo')) {
 		);
 	}
 }
+
+/**
+ * GET /wp-json/peaklab/v1/promo: the advertised code, whether it works now and when it ends. The storefront hides its
+ * announcement by it. Public: the code is printed on every page.
+ */
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'peaklab/v1',
+			'/promo',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'callback'            => function () {
+					nocache_headers();
+					$code = pl_head_promo(true)['code'];
+					return array('code' => $code) + pl_head_promo_coupon($code);
+				},
+			)
+		);
+	}
+);
 
 if (!function_exists('pl_head_icon')) {
 	/** The storefront's lucide icons, as inline SVG. */

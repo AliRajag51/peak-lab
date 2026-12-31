@@ -4,6 +4,7 @@ import { checkoutHandoffAvailable } from "@/lib/wp/backend";
 import { getPost, getPosts, knownPostSlugs } from "@/lib/wp/posts";
 import { getPolicy } from "@/lib/wp/pages";
 import { getGiftTiers } from "@/lib/wp/gifts";
+import { getPromoEnds } from "@/lib/wp/promo";
 import { blogMetadataFor, blogStructuredDataFor, metadataFor, structuredDataFor } from "@/lib/seo";
 import Storefront from "../Storefront";
 
@@ -73,8 +74,9 @@ export default async function CatchAll({ params, searchParams }) {
   const place = {
     path: `/${(slug || []).join("/")}`,
     search: queryOf(await searchParams),
-    now: Date.now(),
     content: await contentFor(parts),
+    promoEnds: await getPromoEnds(),
+    now: Date.now(),
   };
   return (
     <>

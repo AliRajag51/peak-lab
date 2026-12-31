@@ -115,6 +115,10 @@ test("a non-production site is not restricted", () => {
 });
 
 test("the public COA page is the only page that may be read, anonymously", () => {
+  // the end of the advertised sale code
+  assertAllowed(`${LIVE}/wp-json/peaklab/v1/promo`, { kind: "page" });
+  blocked(() => assertAllowed(`${LIVE}/wp-json/peaklab/v1/promo?code=x`, { kind: "page" }));
+  blocked(() => assertAllowed(`${LIVE}/wp-json/peaklab/v1/promo`, { kind: "page", method: "POST" }));
   assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "page" });
   blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/?x=1`, { kind: "page" }));
   blocked(() => assertAllowed(`${LIVE}/certificate-of-analysis/`, { kind: "page", method: "POST" }));

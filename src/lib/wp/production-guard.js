@@ -11,6 +11,7 @@
  *    - GET /wp-json/wc/store/v1/products…      catalogue
  *    - GET /certificate-of-analysis/           COA library page
  *    - GET /wp-json/nvm/v1/shipping-rule       free-shipping threshold
+ *    - GET /wp-json/peaklab/v1/promo           when the advertised sale code ends
  *    - GET /wp-json/wp/v2/pages?slug=…         published page text
  *
  *  Only with ALLOW_LIVE_SESSIONS=on (owner accepts real customer accounts and
@@ -70,6 +71,8 @@ const PUBLIC_PAGES = new Set([
   "/certificate-of-analysis/",
   // NVM Headless Core's public free-shipping rule (GET, no key, cached by WordPress).
   "/wp-json/nvm/v1/shipping-rule",
+  // When the advertised sale code ends (Peak Lab Storefront Skin; GET, no key).
+  "/wp-json/peaklab/v1/promo",
 ]);
 
 // Store API cart: the cart itself and its documented sub-routes.

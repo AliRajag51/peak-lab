@@ -3544,6 +3544,10 @@ input[type="range"].calc-dark::-webkit-slider-thumb {
     --ann-h: var(--ann-h-mobile);
   }
 }
+/* No sale: the bar is gone, and so is the room kept for it */
+html:not(:has(.sale-bar)) {
+  --ann-h: 0px;
+}
 .sale-mobile {
   display: flex;
   height: 100%;

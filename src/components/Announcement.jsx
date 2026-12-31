@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Copy, Check, Zap } from "lucide-react";
 
 import { PROMO, rememberCopied } from "../data/promos";
 import { saleUpTo } from "../data/products";
+import { Place } from "../router";
 
 const CODE = PROMO.code;
 
@@ -74,7 +75,24 @@ function SaleText() {
   );
 }
 
+/* Is the sale still on? Told by the server's clock, never the shopper's, and checked again while the page stays open. */
+function useSaleOn() {
+  const { now, promoEnds } = useContext(Place);
+  const [on, setOn] = useState(promoEnds > now);
+
+  useEffect(() => {
+    const opened = Date.now();
+    const check = () => setOn(promoEnds > now + Date.now() - opened);
+    check();
+    const timer = setInterval(check, 10_000);
+    return () => clearInterval(timer);
+  }, [now, promoEnds]);
+
+  return on;
+}
+
 export default function Announcement() {
+  if (!useSaleOn()) return null;
   return (
     <aside aria-label={PROMO.tag} className="sale-bar ann">
       {/* Tablet and desktop: everything on one centred line */}
