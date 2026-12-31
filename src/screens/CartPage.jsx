@@ -42,7 +42,7 @@ export default function CartPage() {
         <div>
         <GiftStrip className="mb-5" />
         <ul className="divide-y divide-ink/10 border-y border-ink/10">
-          {lines.map(({ key, product, variant, shown: quantity, pending: updating, removing, total, full, tier, next }) => (
+          {lines.map(({ key, product, variant, shown: quantity, pending: updating, removing, total, full, tier, next, backorder }) => (
             <li key={key} aria-busy={updating || undefined} inert={removing || undefined} className={`flex gap-4 py-5 transition-opacity sm:gap-5${removing ? " opacity-50" : ""}`}>
               <a href={product.url} className="size-24 shrink-0 overflow-hidden rounded-2xl bg-soft sm:size-28">
                 <img
