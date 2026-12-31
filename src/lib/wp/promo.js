@@ -1,6 +1,7 @@
 import "server-only";
 import { storeUrl } from "./backend";
 import { publicJson } from "./store-api";
+import { changedAt } from "./changes";
 import { promoEnds } from "../../data/promos";
 
 /*
@@ -15,9 +16,9 @@ let askedAt = 0;
 let asking = null;
 
 export async function getPromoEnds() {
-  if (storeUrl() && Date.now() - askedAt >= EVERY) {
+  if (storeUrl() && !asking && (Date.now() - askedAt >= EVERY || (await changedAt()) > askedAt)) {
     askedAt = Date.now();
-    asking = publicJson("/wp-json/peaklab/v1/promo", { revalidate: 300 })
+    asking = publicJson("/wp-json/peaklab/v1/promo", { revalidate: 300, tags: ["promo"] })
       .then((data) => {
         answer = data;
       })
@@ -26,6 +27,6 @@ export async function getPromoEnds() {
         asking = null;
       });
   }
-  if (asking && !answer) await Promise.race([asking, new Promise((resolve) => setTimeout(resolve, 1500))]);
+  if (asking) await Promise.race([asking, new Promise((resolve) => setTimeout(resolve, 1500))]);
   return promoEnds(answer);
 }

@@ -33,3 +33,11 @@ test("after a slow read, retries wait for quiet hours", () => {
 test("first read with nothing saved is allowed when not marked slow", () => {
   assert.equal(refreshDue({}, BUSY, POLICY).due, true);
 });
+
+test("a change WordPress reports is read at once, but not over and over", () => {
+  const state = { fetchedAt: BUSY - 60_000, lastAttempt: BUSY - 60_000 };
+  assert.equal(refreshDue(state, BUSY, { ...POLICY, changedAt: BUSY - 1000 }).reason, "changed");
+  assert.equal(refreshDue(state, BUSY, { ...POLICY, changedAt: BUSY - 90_000 }).due, false, "the copy is newer than the change");
+  assert.equal(refreshDue({ ...state, lastAttempt: BUSY - 5000 }, BUSY, { ...POLICY, changedAt: BUSY - 1000 }).due, false, "tried 5 seconds ago");
+  assert.equal(refreshDue({ ...state, slow: true, lastAttempt: BUSY - 30_000 }, BUSY, { ...POLICY, changedAt: BUSY }).due, false, "a slow store is left alone for a minute");
+});

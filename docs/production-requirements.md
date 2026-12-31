@@ -107,19 +107,20 @@ must match what WooCommerce actually charges:
 - Needs only the bridge key on the server. Until an isolated test WordPress is configured, the local
   emulator validates the same way and prints the message to the dev-server log (no email).
 
-## R9. Catalogue change notices (revalidation) — prepared on the storefront, off on WordPress
+## R9. Instant updates (WordPress tells the storefront what changed)
 
-NVM Headless Core 2.3.13 already contains the sender (`includes/catalogue-revalidation.php`):
-on a price, sale, stock status, name, slug, visibility, image or description change it posts once to
-`{frontend}/api/revalidate` with `x-revalidate-secret` (30 s cooldown, non-blocking, 3 s timeout,
-never retried). The storefront route exists (`src/app/api/revalidate/route.js`, constant-time
-secret check, refreshes the cached catalogue).
+Our plugin **Storefront Updates** (`integrations/wordpress/storefront-updates`, the same file as in the StrikePoint
+repository) posts one short message to `{frontend}/api/revalidate` when something the storefront shows is saved:
+products, prices, pictures, stock status, certificates, posts, pages, the sale banner's code, deal and gift settings.
+A sale that only lowers the count sends nothing. It is sent after the visitor's answer, so no save or order waits.
 
-- **Production change needed (not made):** `define( 'NVM_REVALIDATE_SECRET', '<≥32 chars>' );` in
-  wp-config.php and an `https://` frontend URL in WooCommerce → Headless Core; the same value as
-  `REVALIDATE_SECRET` on the storefront.
-- Impact: one small outgoing request from WordPress per product save; nothing on page loads.
-- Rollback: remove the constant (no hook is registered without it).
+- Address and key are NVM Headless Core's own (Frontend URL and bridge key). The header carries an HMAC of the key,
+  never the key; the storefront works out the same from `NVM_BRIDGE_KEY`. No new environment variable.
+- The storefront reads that part again on the next view (`src/lib/wp/changes.js`), at most every 10 seconds, once a
+  minute while WordPress is slow. The timed refresh stays, so a lost message only means waiting for it.
+- Last result and an "Update the website now" button: WooCommerce > Website updates.
+- NVM Headless Core's older sender (`NVM_REVALIDATE_SECRET`) stays off; it misses edits made in the classic editor.
+- Rollback: deactivate the plugin.
 
 ## R10. Store API response time on production (observed 2026-12-21)
 
@@ -159,7 +160,7 @@ WordPress-side change and are therefore **off** until go-live:
 | Return-from-WordPress sign-in (`/api/auth/begin|callback`) | Same Frontend URL setting (NVM `redeem-auth`) | Off; storefront sign-in works directly |
 | Contact / wholesale forms (NVM `/contact`) | Not on the owner's live-route list (would email support@) | Form shows an error; allow by adding `contact` to `LIVE_BRIDGE_ROUTES` when approved |
 | Rewards balance in the account | A read route (R2) | Not shown; earned/redeemed at WooCommerce checkout as today |
-| Catalogue change notices | `NVM_REVALIDATE_SECRET` in wp-config (R9) | Catalogue refreshes hourly instead |
+| Instant updates | Plugin Storefront Updates (R9) | The timed refresh only |
 
 ## R13. Signed-in members' prices in the storefront cart (not changed, needs approval)
 

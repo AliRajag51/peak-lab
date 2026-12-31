@@ -7,6 +7,10 @@
  *    hours (default 01:00–06:00 America/New_York, the US store's night); the
  *    last good copy keeps being served meanwhile.
  *
+ *  - When WordPress reports a change (src/lib/wp/changes.js) the copy is read
+ *    again at once, whatever the hour: at most every 10 seconds, or once a
+ *    minute while the store is slow.
+ *
  * Pure: the clock and settings are passed in, so it is tested directly.
  */
 
@@ -32,9 +36,10 @@ export function inQuietWindow(date, { from, to }, timeZone = "America/New_York")
  * state: { fetchedAt (ms|null), lastAttempt (ms|null), slow (bool) }
  * Returns { due, reason }.
  */
-export function refreshDue(state, now, { revalidateMs, quiet, timeZone }) {
+export function refreshDue(state, now, { revalidateMs, quiet, timeZone, changedAt = 0 }) {
   const fetchedAt = Number(state?.fetchedAt) || 0;
   const lastAttempt = Number(state?.lastAttempt) || 0;
+  if (changedAt > fetchedAt && now - lastAttempt >= (state?.slow ? 60_000 : 10_000)) return { due: true, reason: "changed" };
   if (fetchedAt && now - fetchedAt < revalidateMs) return { due: false, reason: "fresh" };
   if (lastAttempt && now - lastAttempt < revalidateMs) return { due: false, reason: "attempted_recently" };
   if (state?.slow && !inQuietWindow(new Date(now), quiet, timeZone)) return { due: false, reason: "waiting_for_quiet_hours" };

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseCoaLibrary, decodeEntities } from "../src/lib/coa/parse-library.js";
-import { validRevalidateSecret } from "../src/lib/wp/revalidate-secret.js";
+import { updatesSecret, validRevalidateSecret } from "../src/lib/wp/revalidate-secret.js";
 
 const card = (report, { category = "single", type = "Single Peptide", shown = report.batch } = {}) => `
   <div class="coa-card" data-category="${category}" data-report="${JSON.stringify(report).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" onclick="openLightbox(this)">
@@ -46,9 +46,14 @@ test("HTML entities decode", () => {
 
 test("revalidate secret: constant-time match, refused when unset or short", () => {
   const secret = "s".repeat(40);
-  assert.equal(validRevalidateSecret(secret, secret), true);
-  assert.equal(validRevalidateSecret("wrong", secret), false);
-  assert.equal(validRevalidateSecret(null, secret), false);
-  assert.equal(validRevalidateSecret("short", "short"), false);
-  assert.equal(validRevalidateSecret("x", undefined), false);
+  const key = "k".repeat(64);
+  assert.equal(validRevalidateSecret(secret, { key: "", secret }), true);
+  assert.equal(validRevalidateSecret("wrong", { key, secret }), false);
+  assert.equal(validRevalidateSecret(null, { key, secret }), false);
+  assert.equal(validRevalidateSecret("short", { key: "", secret: "short" }), false);
+  assert.equal(validRevalidateSecret("x", { key: "", secret: "" }), false);
+  // what the Storefront Updates plugin sends; never the key itself
+  assert.equal(validRevalidateSecret(updatesSecret(key), { key, secret: "" }), true);
+  assert.equal(validRevalidateSecret(key, { key, secret: "" }), false);
+  assert.equal(validRevalidateSecret(updatesSecret("short"), { key: "short", secret: "" }), false);
 });

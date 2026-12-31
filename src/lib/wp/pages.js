@@ -55,11 +55,11 @@ async function refresh() {
     const slugs = Object.values(POLICY_SLUGS).join(",");
     const rows = await publicJson(
       `/wp-json/wp/v2/pages?slug=${slugs}&per_page=20&_fields=slug,title,content,modified`,
-      { revalidate: DAY / 1000, timeoutMs: 45_000 },
+      { revalidate: DAY / 1000, tags: ["wp-pages"], timeoutMs: 45_000 },
     );
     if (!Array.isArray(rows) || !rows.length) throw new Error("no pages returned");
     const pages = rows.map((p) => ({ slug: p.slug, title: p.title?.rendered || "", modified: p.modified, content: p.content?.rendered || "" }));
-    state = { fetchedAt: Date.now(), pages, source: "live" };
+    state = { fetchedAt: attemptedAt, pages, source: "live" };
     await mkdir(path.dirname(SAVED), { recursive: true });
     await writeFile(`${SAVED}.tmp`, JSON.stringify({ fetchedAt: new Date().toISOString(), pages }));
     await rename(`${SAVED}.tmp`, SAVED);
@@ -72,14 +72,19 @@ async function refresh() {
 export async function getPolicy(key) {
   const slug = POLICY_SLUGS[key];
   if (!slug) return null;
-  const current = await load();
+  await load();
   const live = Boolean(storeUrl());
-  const stale = Date.now() - current.fetchedAt > DAY;
-  if (live && stale && !refreshing && Date.now() - attemptedAt > 30 * 60_000) {
+  // Told by WordPress that something changed: read again now.
+  const changed = live && (await changedAt()) > Math.max(state.fetchedAt, attemptedAt);
+  const stale = Date.now() - state.fetchedAt > DAY;
+  if (live && !refreshing && (changed || (stale && Date.now() - attemptedAt > 30 * 60_000))) {
     refreshing = refresh().finally(() => {
       refreshing = null;
     });
+    keepAlive(refreshing);
+    if (changed) await atMost(refreshing, 3000);
   }
+  const current = state;
   const page = current.pages.find((p) => p.slug === slug);
   if (!page) return null;
   const blocks = pageBlocks(page.content);

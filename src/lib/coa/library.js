@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { bridgeApi, publicJson } from "../wp/store-api";
 import { storeUrl } from "../wp/backend";
+import { changedAt } from "../wp/changes";
 import { parseCoaLibrary } from "./parse-library";
 import { mergeBatches } from "./merge-batches";
 
@@ -59,10 +60,6 @@ function keep(name, read) {
       }
       return value;
     },
-    forget() {
-      value = null;
-      failedAt = 0;
-    },
   };
 }
 
@@ -71,13 +68,8 @@ const list = keep("batch list", readList);
 let memo = null; // { until, value }
 let reading = null;
 
-export function forgetCoaLibrary() {
-  memo = null;
-  page.forget();
-  list.forget();
-}
-
 async function read() {
+  const started = Date.now();
   const [reports, batches] = await Promise.all([page.get(), list.get()]);
   if (!reports && !batches) return memo?.value || null;
   const value = {
@@ -86,14 +78,14 @@ async function read() {
     reports: mergeBatches(reports || [], batches || []),
   };
   // With one of the two missing, look again sooner.
-  memo = { until: Date.now() + (reports && batches ? 60_000 : RETRY_MS), value };
+  memo = { at: started, until: Date.now() + (reports && batches ? 60_000 : RETRY_MS), value };
   return value;
 }
 
 /** { source, fetchedAt, reports }, or null when WordPress has not answered yet. */
 export async function getCoaLibrary() {
   if (!storeUrl()) return null;
-  if (memo && Date.now() < memo.until) return memo.value;
+  if (memo && Date.now() < memo.until && memo.at >= (await changedAt())) return memo.value;
   // Pages asked for at the same moment share one read.
   reading ||= read().finally(() => {
     reading = null;

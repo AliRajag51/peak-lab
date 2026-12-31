@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import path from "node:path";
 import { storeUrl } from "./backend";
 import { publicJson } from "./store-api";
+import { atMost, changedAt, keepAlive } from "./changes";
 import { mediaUrl } from "../catalog/map";
 import { decodeEntities, headingsOf, parseRichText } from "../rich-text";
 
@@ -72,7 +73,7 @@ async function readAll() {
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const batch = await publicJson(
       `/wp-json/wp/v2/posts?per_page=${PER_PAGE}&page=${page}&_embed=wp:featuredmedia,wp:term,author&_fields=${FIELDS}`,
-      { revalidate: 600, timeoutMs: 30_000 },
+      { revalidate: 600, tags: ["wp-posts"], timeoutMs: 30_000 },
     );
     if (!Array.isArray(batch)) throw new Error("posts: not a list");
     posts.push(...batch.map(toPost));
@@ -94,7 +95,7 @@ async function refresh() {
   attemptedAt = Date.now();
   try {
     const posts = await readAll();
-    state = { fetchedAt: Date.now(), posts };
+    state = { fetchedAt: attemptedAt, posts };
     await mkdir(path.dirname(SAVED), { recursive: true });
     await writeFile(`${SAVED}.tmp`, JSON.stringify({ fetchedAt: new Date().toISOString(), posts }));
     await rename(`${SAVED}.tmp`, SAVED);
@@ -107,11 +108,15 @@ async function refresh() {
 async function allPosts() {
   if (!storeUrl()) return [];
   await loadSaved();
+  // Told by WordPress that something changed: read again now.
+  const changed = Boolean(state) && (await changedAt()) > Math.max(state.fetchedAt, attemptedAt);
   const stale = !state || Date.now() - state.fetchedAt > FRESH_MS;
-  if (stale && !refreshing && Date.now() - attemptedAt > RETRY_MS) {
+  if (!refreshing && (changed || (stale && Date.now() - attemptedAt > RETRY_MS))) {
     refreshing = refresh().finally(() => {
       refreshing = null;
     });
+    keepAlive(refreshing);
+    if (changed) await atMost(refreshing, 3000);
   }
   // Nothing read yet: wait for the first read; afterwards visitors never wait.
   if (!state && refreshing) await refreshing;

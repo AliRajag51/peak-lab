@@ -11,6 +11,7 @@ import { PRESENTATION } from "../../data/presentation";
 import { certificates, setCoaLibrary } from "../../data/certificates";
 import { getCoaLibrary } from "../coa/library";
 import { getShippingRule } from "./shipping-rule";
+import { atMost, changedAt, keepAlive } from "./changes";
 import { getReviewSummary } from "../reviews/wiser";
 import { LOCAL_ALIASES, REPLACED_SLUGS } from "../../data/merchandising";
 
@@ -29,6 +30,8 @@ import { LOCAL_ALIASES, REPLACED_SLUGS } from "../../data/merchandising";
  *  - At most one refresh per CATALOG_REVALIDATE, in the background; pages are
  *    served from the last good live read meanwhile (kept in memory and in a
  *    state file, .local/ locally, the temp folder on Vercel).
+ *  - When WordPress reports a change it is read again on the next view
+ *    (src/lib/wp/changes.js), which waits a few seconds for it at most.
  *  - A read slower than CATALOG_SLOW_MS (default 20 s) or failing stops at
  *    once. With a good copy in hand the next try waits for the store's quiet
  *    hours (CATALOG_QUIET_HOURS, default 1-6 America/New_York); with none, it
@@ -144,7 +147,8 @@ async function refresh() {
   try {
     const raw = await readLive();
     if (!raw.products.length) throw Object.assign(new Error("empty catalogue"), { code: "catalog_empty" });
-    live = { raw, fetchedAt: Date.now(), lastAttempt: live.lastAttempt, slow: false, lastError: null, source: storeUrl() };
+    // As old as its start: a change saved while it was being read is not in it.
+    live = { raw, fetchedAt: live.lastAttempt, lastAttempt: live.lastAttempt, slow: false, lastError: null, source: storeUrl() };
     console.info(`[catalog] live catalogue read: ${raw.products.length} products, ${raw.variations.length} variations`);
   } catch (error) {
     live.slow = true;
@@ -154,31 +158,27 @@ async function refresh() {
   await saveState().catch((error) => console.warn(`[catalog] could not save ${SAVED}: ${error.message}`));
 }
 
-function due(state, now) {
+function dueBecause(state, now, changed) {
   // Nothing to show yet: try again, but at most once a minute.
-  if (!state.raw) return !state.lastAttempt || now - state.lastAttempt > COLD_RETRY_MS;
-  return refreshDue(state, now, POLICY).due;
+  if (!state.raw) return !state.lastAttempt || now - state.lastAttempt > COLD_RETRY_MS ? "first_read" : null;
+  const { due, reason } = refreshDue(state, now, { ...POLICY, changedAt: changed });
+  return due ? reason : null;
 }
 
 /** Last good live copy (or null), starting a refresh when one is due. */
 async function liveCatalogue() {
   const state = await loadState();
-  if (!refreshing && due(state, Date.now())) {
+  const why = refreshing ? null : dueBecause(state, Date.now(), await changedAt());
+  if (why && !refreshing) {
     refreshing = refresh().finally(() => {
       refreshing = null;
     });
+    keepAlive(refreshing);
+    if (why === "changed") await atMost(refreshing, 3000);
   }
   // Nothing saved yet: wait for this read.
   if (!state.raw && refreshing) await refreshing;
   return live.raw ? live : null;
-}
-
-/** For /api/revalidate: the next view refreshes (still subject to quiet hours after a slow read). */
-export async function forgetLiveCatalog() {
-  const state = await loadState();
-  state.fetchedAt = null;
-  state.lastAttempt = null;
-  await saveState().catch(() => {});
 }
 
 /** Status for diagnostics (no data). */
