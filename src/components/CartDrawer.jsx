@@ -8,7 +8,7 @@ import PromoCode from "./PromoCode";
 import CartLoading from "./CartLoading";
 import { FREE_SHIPPING, shippingFor } from "../data/rewards";
 import { lineTotal } from "../data/pricing";
-import { canBuy, openingSize } from "../data/stock";
+import { backorderText, canBuy, openingSize } from "../data/stock";
 import RewardsMeter from "./RewardsMeter";
 import { CheckoutButton } from "./ProductBits";
 import { BusyLabel } from "./Busy";
@@ -280,7 +280,7 @@ export default function CartDrawer() {
                       {/* Variant & Unit Price */}
                       <div className="mt-1 flex flex-wrap items-center gap-2">
                         <span className="rounded-md border border-blue/15 bg-blue/5 px-2 py-0.5 text-[11px] font-semibold text-blue-deep">
-                          {variant.size}{backorder && " · On backorder"}
+                          {variant.size}{backorder && ` · ${backorderText(variant)}`}
                         </span>
 
                         <span className="text-xs text-muted tnum">

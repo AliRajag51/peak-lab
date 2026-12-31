@@ -4,7 +4,7 @@ import { useSite } from "../SiteContext";
 import { products, bestsellers, money } from "../data/products";
 import { VOLUME_TIERS, hasVolume, lineTotal, nextTier } from "../data/pricing";
 import { FREE_SHIPPING } from "../data/rewards";
-import { canBuy, hasPrice, NOTIFY_ID, openingSize, sizeNamed, stockState } from "../data/stock";
+import { canBuy, hasPrice, NOTIFY_ID, openingSize, shipDay, sizeNamed, stockState } from "../data/stock";
 import useDispatchClock from "../useDispatchClock";
 import { useSearch } from "../router";
 import ProductCard from "../components/ProductCard";
@@ -161,7 +161,7 @@ function Product({ product }) {
                 <Truck size={19} className="mt-0.5 shrink-0 text-blue-deep" aria-hidden="true" />
                 <span>
                   {!state && <ShipsLine />}{" "}
-                  {state === "backorder" ? "Ships as soon as new stock arrives." : "Same-day shipping before 6pm ET, Monday to Friday."} Free over {money(FREE_SHIPPING)}.
+                  {state === "backorder" ? (shipDay(variant) ? `Expected to ship around ${shipDay(variant)}.` : "Ships as soon as new stock arrives.") : "Same-day shipping before 6pm ET, Monday to Friday."} Free over {money(FREE_SHIPPING)}.
                 </span>
               </li>
               {product.coa && (<li className="flex gap-3">

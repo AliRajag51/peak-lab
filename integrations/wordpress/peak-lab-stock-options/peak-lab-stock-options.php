@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Peak Lab Stock Options
  * Description: One choice per product or size: out of stock, out of stock and in testing, or out of stock with backorders allowed. Keeps the "Notify me" list and emails people once when their size is back. See WooCommerce > Notify me list.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires Plugins: woocommerce
  * Requires PHP: 8.0
  *
@@ -13,9 +13,11 @@
  *  - Any other choice wins over them, whatever the stock count says. WooCommerce itself is told, so the cart and the
  *    checkout follow it as well. The stock count and the saved WooCommerce settings are never changed.
  *  - A choice on the product counts for all its sizes. A size with its own choice keeps that one.
+ *  - "Backorders allowed" can carry a day it is expected to ship again (Devin, 31 Dec 2026). The day belongs to the
+ *    choice: a size with its own choice has its own day. It is not shown any more once that day has passed.
  *
  * What the website reads: the Store API's stock_availability. Its class says "pl-in-testing" for a product in testing,
- * and "pl-notify" where people can ask for the email. No route or field of WooCommerce is changed.
+ * "pl-notify" where people can ask for the email, and "pl-ships-2027-01-15" for the expected day. No route or field of WooCommerce is changed.
  *
  * The list (built the way NextGen Peptides does it)
  *  - POST peaklab/v1/restock, only for the website (NVM Headless Core's own key check).
@@ -33,6 +35,7 @@ defined( 'ABSPATH' ) || exit;
 final class Peak_Lab_Stock_Options {
 
 	const META      = '_pl_stock_option';
+	const DATE      = '_pl_stock_date'; // 2027-01-15
 	const CHOICES   = array( 'out', 'testing', 'backorder' );
 	const PAGE      = 'pl-notify-list';
 	const DB        = 'pl_stock_options_db';
@@ -61,6 +64,10 @@ final class Peak_Lab_Stock_Options {
 		add_action( 'woocommerce_variation_options_pricing', array( self::class, 'size_field' ), 10, 3 );
 		add_action( 'woocommerce_admin_process_variation_object', array( self::class, 'save_size' ), 10, 2 );
 		add_filter( 'woocommerce_admin_stock_html', array( self::class, 'admin_column' ), 10, 2 );
+		add_action( 'admin_footer', array( self::class, 'date_script' ) );
+		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $event ) {
+			add_action( $event, array( self::class, 'date_changed' ), 10, 3 );
+		}
 
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
 		add_action( 'admin_init', array( self::class, 'install' ) );
@@ -84,6 +91,32 @@ final class Peak_Lab_Stock_Options {
 
 	private static function clean( $choice ) {
 		return is_string( $choice ) && in_array( $choice, self::CHOICES, true ) ? $choice : '';
+	}
+
+	/** A real day as 2027-01-15, else ''. */
+	private static function clean_date( $date ) {
+		return is_string( $date ) && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $d ) && checkdate( (int) $d[2], (int) $d[3], (int) $d[1] ) ? $date : '';
+	}
+
+	/** The day a size on backorder is expected to ship again, from the place its choice comes from. '' when none is given or it has passed. */
+	public static function ships( $product ) {
+		if ( 'backorder' !== self::choice( $product ) ) {
+			return '';
+		}
+		$own  = 'backorder' === self::clean( $product->get_meta( self::META ) );
+		$date = self::clean_date( $own ? $product->get_meta( self::DATE ) : get_post_meta( $product->get_parent_id(), self::DATE, true ) );
+		return $date >= wp_date( 'Y-m-d' ) ? $date : '';
+	}
+
+	private static function readable( $date ) {
+		return date_i18n( 'F j, Y', strtotime( $date . ' 12:00:00' ) );
+	}
+
+	/** The website is told about a new day as it is about a new choice (plugin Storefront Updates). */
+	public static function date_changed( $meta_id, $id, $key ) {
+		if ( self::DATE === $key && is_callable( array( 'Storefront_Updates', 'on_meta' ) ) ) {
+			Storefront_Updates::on_meta( $meta_id, $id, self::META );
+		}
 	}
 
 	/** The size's own choice, else the one of its product. '' is automatic. */
@@ -138,6 +171,12 @@ final class Peak_Lab_Stock_Options {
 		if ( ! is_array( $availability ) || ! $product instanceof WC_Product ) {
 			return $availability;
 		}
+		$ships = self::ships( $product );
+		if ( '' !== $ships ) {
+			$availability['availability'] = 'Available on backorder, expected to ship around ' . self::readable( $ships );
+			$availability['class']        = trim( ( $availability['class'] ?? '' ) . ' pl-ships-' . $ships );
+			return $availability;
+		}
 		$state = self::state( $product );
 		if ( 'out' !== $state && 'testing' !== $state ) {
 			return $availability;
@@ -163,16 +202,43 @@ final class Peak_Lab_Stock_Options {
 				'label'       => 'Website stock option',
 				'value'       => self::clean( $product_object->get_meta( self::META ) ),
 				'options'     => self::labels(),
+				'class'       => 'select short pl-stock-choice',
 				'desc_tip'    => true,
 				'description' => 'Anything but Automatic wins over the stock count, for this product and all its sizes. Set it back to Automatic when it is in stock again: people on the Notify me list then get their email.',
 			)
 		);
+		self::date_field( self::DATE, self::DATE, $product_object->get_meta( self::META ), $product_object->get_meta( self::DATE ), '' );
 		echo '</div>';
+	}
+
+	private static function date_field( $id, $name, $choice, $date, $wrapper ) {
+		woocommerce_wp_text_input(
+			array(
+				'id'            => $id,
+				'name'          => $name,
+				'type'          => 'date',
+				'label'         => 'Expected to ship again',
+				'value'         => self::clean_date( $date ),
+				'wrapper_class' => trim( $wrapper . ' pl-stock-date' . ( 'backorder' === $choice ? '' : ' pl-off' ) ),
+				'desc_tip'      => true,
+				'description'   => 'Optional. Customers see "expected to ship around" this day. It goes away by itself once the day has passed.',
+			)
+		);
+	}
+
+	/** The day is only asked for where backorders are allowed. */
+	public static function date_script() {
+		$screen = get_current_screen();
+		if ( ! $screen || 'product' !== $screen->id ) {
+			return;
+		}
+		echo '<style>.pl-stock-date.pl-off{display:none!important}</style>';
+		echo "<script>jQuery(document).on('change','.pl-stock-choice',function(){jQuery(this).closest('.form-field').next('.pl-stock-date').toggleClass('pl-off',this.value!=='backorder')});</script>";
 	}
 
 	public static function save_product( $product ) {
 		if ( isset( $_POST[ self::META ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce checked it.
-			self::keep( $product, wp_unslash( $_POST[ self::META ] ) ); // phpcs:ignore
+			self::keep( $product, wp_unslash( $_POST[ self::META ] ), wp_unslash( $_POST[ self::DATE ] ?? '' ) ); // phpcs:ignore
 		}
 	}
 
@@ -186,19 +252,27 @@ final class Peak_Lab_Stock_Options {
 				'label'         => 'Website stock option',
 				'value'         => self::clean( get_post_meta( $post->ID, self::META, true ) ),
 				'options'       => $labels,
+				'class'         => 'select short pl-stock-choice',
 				'wrapper_class' => 'form-row form-row-full',
 			)
 		);
+		self::date_field( 'pl_stock_date_' . $loop, 'pl_stock_date[' . $loop . ']', get_post_meta( $post->ID, self::META, true ), get_post_meta( $post->ID, self::DATE, true ), 'form-row form-row-full' );
 	}
 
 	public static function save_size( $variation, $i ) {
 		if ( isset( $_POST['pl_stock_option'][ $i ] ) ) { // phpcs:ignore
-			self::keep( $variation, wp_unslash( $_POST['pl_stock_option'][ $i ] ) ); // phpcs:ignore
+			self::keep( $variation, wp_unslash( $_POST['pl_stock_option'][ $i ] ), wp_unslash( $_POST['pl_stock_date'][ $i ] ?? '' ) ); // phpcs:ignore
 		}
 	}
 
-	private static function keep( $product, $choice ) {
+	private static function keep( $product, $choice, $date = '' ) {
 		$choice = self::clean( $choice );
+		$date   = 'backorder' === $choice ? self::clean_date( $date ) : '';
+		if ( '' === $date ) {
+			$product->delete_meta_data( self::DATE );
+		} else {
+			$product->update_meta_data( self::DATE, $date );
+		}
 		if ( '' === $choice ) {
 			$product->delete_meta_data( self::META );
 		} else {
@@ -209,7 +283,8 @@ final class Peak_Lab_Stock_Options {
 	/** The Stock column of the product list. */
 	public static function admin_column( $html, $product ) {
 		$choice = self::choice( $product );
-		return '' === $choice ? $html : '<mark class="' . ( 'backorder' === $choice ? 'onbackorder' : 'outofstock' ) . '">' . esc_html( self::labels()[ $choice ] ) . '</mark>';
+		$ships  = self::ships( $product );
+		return '' === $choice ? $html : '<mark class="' . ( 'backorder' === $choice ? 'onbackorder' : 'outofstock' ) . '">' . esc_html( self::labels()[ $choice ] ) . '</mark>' . ( '' === $ships ? '' : '<br><small>Ships around ' . esc_html( self::readable( $ships ) ) . '</small>' );
 	}
 
 	/* ------------------------------------------------------------ the list */

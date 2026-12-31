@@ -134,7 +134,9 @@ and size, "Website stock option": Automatic; out of stock; out of stock, in test
   but notify customer" shows the backorder note.
 - "Notify me": `/api/notify` -> `POST /peaklab/v1/restock` (key check of NVM Headless Core) -> its own table. One email
   through WooCommerce's mailer about 10 to 15 minutes after the size can be bought again. List: WooCommerce > Notify me list.
-- **Status:** tested on staging; live install waits for the owner's word.
+- 1.1.0: "backorders allowed" can carry a day it is expected to ship again (`pl-ships-2027-01-15` in the class). Product page,
+  quick view and cart show it. It goes away by itself once the day has passed.
+- **Status:** 1.0.0 live since 31 Dec 2026.
 - Rollback: deactivate the plugin.
 
 ## R10. Store API response time on production (observed 2026-12-21)

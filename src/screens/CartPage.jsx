@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Trash2 } from "lucide-react";
 import { useSite } from "../SiteContext";
 import { money } from "../data/products";
+import { backorderText } from "../data/stock";
 import useCartLines from "../useCartLines";
 import OrderSummary from "../components/OrderSummary";
 import PromoCode from "../components/PromoCode";
@@ -58,7 +59,7 @@ export default function CartPage() {
                       {product.name}
                     </a>
                     <p className="mt-0.5 text-[13.5px] text-muted">
-                      {variant.size} · {money(variant.price)}{backorder && " · On backorder"}
+                      {variant.size} · {money(variant.price)}{backorder && ` · ${backorderText(variant)}`}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">

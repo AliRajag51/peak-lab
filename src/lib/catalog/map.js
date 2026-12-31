@@ -138,8 +138,11 @@ function stockOf(entity) {
   const stock = !inStock
     ? /\bpl-in-testing\b/.test(marks) ? "testing" : "out"
     : text && /\bavailable-on-backorder\b/.test(marks) ? "backorder" : null;
+  // The day it is expected to ship again, where Devin gave one.
+  const ships = stock === "backorder" ? marks.match(/\bpl-ships-(\d{4}-\d{2}-\d{2})\b/)?.[1] : null;
   return {
     inStock,
+    ...(ships ? { ships } : {}),
     ...(stock ? { stock } : {}),
     ...(!inStock && /\bpl-notify\b/.test(marks) ? { notify: true } : {}),
     purchasable: inStock && entity.is_purchasable !== false,

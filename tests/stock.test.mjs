@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canBuy, hasPrice, notifyHref, openingSize, sizeNamed, stockState } from "../src/data/stock.js";
+import { canBuy, hasPrice, notifyHref, backorderText, openingSize, shipDay, sizeNamed, stockState } from "../src/data/stock.js";
 import { mapCatalog } from "../src/lib/catalog/map.js";
 
 test("a size that is sold out or not priced yet cannot be bought", () => {
@@ -30,6 +30,15 @@ test("the three stock options reach the size, and a silent backorder is sold as 
   const backorder = size({ is_on_backorder: true, stock_availability: { text: "Available on backorder", class: "available-on-backorder wd-style-default" } });
   assert.equal(stockState(backorder), "backorder");
   assert.equal(canBuy(backorder), true);
+
+  assert.equal(shipDay(backorder), "");
+  assert.equal(backorderText(backorder), "On backorder");
+
+  const dated = size({ is_on_backorder: true, stock_availability: { text: "Available on backorder, expected to ship around January 15, 2027", class: "available-on-backorder pl-ships-2027-01-15" } });
+  assert.equal(stockState(dated), "backorder");
+  assert.equal(shipDay(dated), "January 15, 2027");
+  assert.equal(backorderText(dated), "On backorder, ships around Jan 15");
+  assert.equal(shipDay({ ...dated, inStock: false }), "");
 
   const silent = size({ is_on_backorder: true, stock_availability: { text: "", class: "available-on-backorder" } });
   assert.equal(stockState(silent), null);

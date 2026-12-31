@@ -1,6 +1,6 @@
 import React, { useId, useState } from "react";
 import { Bell, Check, FlaskConical, PackageOpen } from "lucide-react";
-import { NOTIFY_ID, stockState } from "../data/stock";
+import { NOTIFY_ID, shipDay, stockState } from "../data/stock";
 import { BusyLabel } from "./Busy";
 
 /* On the picture of a sold out size: "Out of stock", and "Currently in testing" under it (short on a phone's small card). */
@@ -29,12 +29,15 @@ const NOTES = {
 export function StockNote({ size }) {
   const [Icon, title, text] = NOTES[stockState(size)] || [];
   if (!title) return null;
+  const day = shipDay(size);
   return (
     <div className="stock-note">
       <Icon size={19} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0 text-blue-deep" />
       <p>
         <strong>{title}</strong>
-        <span>{text}</span>
+        <span>
+          {day ? <>This size is out of stock right now. You can still order it. We expect it to ship around <b className="font-semibold text-ink">{day}</b>.</> : text}
+        </span>
       </p>
     </div>
   );

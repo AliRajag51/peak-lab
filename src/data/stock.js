@@ -14,6 +14,17 @@ export const hasPrice = (size) => size?.price > 0;
  */
 export const stockState = (size) => (canBuy(size) ? size.stock || null : size?.stock === "testing" ? "testing" : "out");
 
+/** The day a size on backorder is expected to ship again: "January 15, 2027", short "Jan 15". Empty when none is given. */
+export function shipDay(size, short = false) {
+  if (stockState(size) !== "backorder" || !size.ships) return "";
+  const day = new Date(`${size.ships}T12:00:00Z`);
+  if (Number.isNaN(day.getTime())) return "";
+  return day.toLocaleDateString("en-US", short ? { month: "short", day: "numeric", timeZone: "UTC" } : { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+/** A cart line's words about a backorder. */
+export const backorderText = (size) => `On backorder${shipDay(size) ? `, ships around ${shipDay(size, true)}` : ""}`;
+
 /** The size a card or page opens on: the first one that can be bought. */
 export const openingSize = (sizes) => Math.max(0, sizes.findIndex(canBuy));
 
